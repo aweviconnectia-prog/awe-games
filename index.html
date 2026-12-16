@@ -131,7 +131,7 @@ body.go .game.sel .float{animation:none;transform:translateX(-50%) scale(2.4);tr
   </section>
 
   <div id="foot" class="abs"><button id="inst" type="button" hidden>Installer l'appli</button></div>
-  <div id="ver">AWE Games · v3</div>
+  <div id="ver">AWE Games · v3.1</div>
 </main>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
@@ -172,7 +172,12 @@ $('inst').onclick=async()=>{
 $('shok').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{ if(e.target.id==='sheet')$('sheet').classList.remove('on'); };
 // fonctionnement hors ligne
-if('serviceWorker' in navigator&&location.protocol==='https:'){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
+if('serviceWorker' in navigator&&location.protocol==='https:'){ try{
+  // v3.1 : quand une nouvelle version de l'appli prend la main, la page se recharge une fois pour l'afficher tout de suite
+  const had=!!navigator.serviceWorker.controller; let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had&&!done){ done=true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{ reg.update().catch(()=>{}); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible')reg.update().catch(()=>{}); }); }).catch(()=>{});
+}catch(e){} }
 })();
 </script>
 </body>
