@@ -1,10 +1,10 @@
 // AWE Games : garde l'appli et les jeux en cache pour qu'ils s'ouvrent même sans réseau.
 // Pages : réseau d'abord (pour recevoir les mises à jour), cache sinon. Le reste : cache d'abord, rempli au fil des visites.
-const CACHE='awegames-v1';
-const CORE=['./','index.html','manifest.webmanifest','img/salle.jpg','img/astromine.jpg','img/icon-192.png','img/icon-180.png',
+const CACHE='awegames-v2';
+const CORE=['./','index.html','manifest.webmanifest','img/salle.jpg','img/astromine.jpg','img/karcher.jpg','img/icon-192.png','img/icon-180.png',
   'fonts/fredoka-latin-500-normal.woff2','fonts/fredoka-latin-600-normal.woff2','fonts/fredoka-latin-700-normal.woff2',
-  'astromine/index.html','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
-self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{mode:u.startsWith('http')?'no-cors':'same-origin'})).catch(()=>{})))).then(()=>self.skipWaiting())); });
+  'astromine/index.html','karcher/index.html','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'];
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{mode:u.includes('jsdelivr')?'cors':u.startsWith('http')?'no-cors':'same-origin'})).catch(()=>{})))).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())); });
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET'||r.headers.has('range'))return;
