@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AWE Games</title>
+<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. On choisit un jeu posé sur un socle dans une salle de jeux chaleureuse, façon étagère de jouets, puis on lance la partie. Premier jeu : Astromine, un jeu de minage et de construction en 3D.">
+<meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
+<meta name="theme-color" content="#1d4f52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AWE Games">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<style>
+@font-face{font-family:Fredoka;font-weight:500;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Fredoka;font-weight:700;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2');font-display:swap}
+:root{--cream:#f7ebd3;--cream2:#e9d3ad;--ink:#163b3d;--red:#e8492b;--red2:#b9301a;--teal:#1d5356;--sun:#ffbf3c;
+  --H:100vh;--u:min(calc(var(--H)*.005625),1.15vw);--off:min(calc(var(--H)*.5625*.21),25vw)}
+@supports(height:100dvh){:root{--H:100dvh}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#173f42;font-family:Fredoka,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+#blur{position:fixed;inset:-40px;background:url(img/salle.jpg) center/cover;filter:blur(28px) brightness(.62);transform:scale(1.1)}
+#stage{position:fixed;top:0;left:50%;height:var(--H);width:calc(var(--H)*.5625);transform:translateX(-50%);background:url(img/salle.jpg) center/100% 100% no-repeat;overflow:hidden}
+.abs{position:absolute;left:50%;transform:translateX(-50%)}
+
+/* logo */
+#logo{top:7.2%;width:68%;text-align:center;pointer-events:none}
+#plate{position:relative;display:inline-block;padding:calc(var(--u)*3) calc(var(--u)*8.5) calc(var(--u)*3.6);background:linear-gradient(#f0603c,#d63c22);border-radius:calc(var(--u)*11);
+  box-shadow:0 calc(var(--u)*1.6) 0 #9e2a16,0 calc(var(--u)*3.4) calc(var(--u)*5) rgba(0,0,0,.35),inset 0 calc(var(--u)*.8) 0 rgba(255,255,255,.25);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+#plate b{display:block;font-weight:700;color:var(--cream);line-height:.86;letter-spacing:calc(var(--u)*.3);
+  text-shadow:0 calc(var(--u)*.55) 0 var(--cream2),0 calc(var(--u)*1.1) 0 #c9ac7c,0 calc(var(--u)*1.9) calc(var(--u)*1.6) rgba(80,20,5,.45)}
+#plate .a{font-size:calc(var(--u)*15.5)}
+#plate .g{font-size:calc(var(--u)*10.8);margin-top:calc(var(--u)*.6)}
+.ray{position:absolute;width:calc(var(--u)*6.2);height:calc(var(--u)*2.2);border-radius:99px;background:var(--sun);box-shadow:0 calc(var(--u)*.5) 0 #d88f12}
+.r1{left:calc(var(--u)*-9);top:26%;transform:rotate(-24deg)}.r2{left:calc(var(--u)*-9.5);top:58%;transform:rotate(16deg)}
+.r3{right:calc(var(--u)*-9);top:26%;transform:rotate(24deg)}.r4{right:calc(var(--u)*-9.5);top:58%;transform:rotate(-16deg)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+/* jeux */
+.game{position:absolute;top:0;height:100%;width:44%;transform:translateX(-50%)}
+#g1{left:calc(50% - var(--off))}#g2{left:calc(50% + var(--off))}
+.float{position:absolute;left:50%;top:39%;width:calc(var(--u)*36);aspect-ratio:1;transform:translateX(-50%);animation:bob 4.2s ease-in-out infinite}
+#g2 .float{top:auto;bottom:38.6%;animation:none}
+@keyframes bob{50%{transform:translate(-50%,calc(var(--u)*-1.8))}}
+.globe{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#cfd3d4;
+  box-shadow:0 0 0 calc(var(--u)*1.2) var(--cream),0 0 0 calc(var(--u)*2) #c79f63,0 calc(var(--u)*4) calc(var(--u)*7) rgba(0,0,0,.4),0 0 calc(var(--u)*12) rgba(255,214,140,.35)}
+.globe img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12);transition:transform .6s}
+.globe:after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.75) 0,rgba(255,255,255,.18) 13%,rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 56%,rgba(10,30,32,.42) 100%)}
+.beam{position:absolute;left:50%;top:58.2%;width:calc(var(--u)*26);height:calc(var(--u)*13);transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,215,120,.75),rgba(255,215,120,0) 70%);filter:blur(calc(var(--u)*1));animation:glow 4.2s ease-in-out infinite}
+#g2 .beam{animation-delay:-2.1s}
+@keyframes glow{50%{opacity:.6}}
+.ped{position:absolute;left:50%;top:60.2%;width:calc(var(--u)*33);height:calc(var(--u)*9.4);transform:translateX(-50%)}
+.ped i{position:absolute;left:0;right:0;border-radius:50%}
+.ped .base{top:calc(var(--u)*2.6);height:calc(var(--u)*6.8);background:linear-gradient(90deg,#d9c29a,#f6e8cc 38%,#e5cfa6 70%,#c8ab7c);border-radius:0 0 50% 50%/0 0 calc(var(--u)*3.4) calc(var(--u)*3.4);box-shadow:0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.35)}
+.ped .rim{top:calc(var(--u)*.6);height:calc(var(--u)*4.4);background:linear-gradient(#ee5a35,#c33a1f)}
+.ped .top{top:0;height:calc(var(--u)*4);background:radial-gradient(ellipse at 50% 50%,#fff4c8 0,#ffd57a 45%,#f2a33a 80%);box-shadow:0 0 calc(var(--u)*4) rgba(255,200,90,.8)}
+.ped .top:after{content:"";position:absolute;inset:16% 10%;border-radius:50%;border:calc(var(--u)*.5) solid rgba(255,255,255,.65)}
+.cloth{position:absolute;inset:-6% -2% 0;width:104%;height:106%}
+.label{position:absolute;left:50%;top:69.6%;transform:translateX(-50%);min-width:calc(var(--u)*31);padding:calc(var(--u)*1.5) calc(var(--u)*3.4) calc(var(--u)*1.3);text-align:center;
+  background:linear-gradient(#fbf2df,#ecdcbc);border-radius:99px;box-shadow:0 calc(var(--u)*.9) 0 #bfa47a,0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.3);white-space:nowrap}
+.label b{display:block;font-weight:600;font-size:calc(var(--u)*5);letter-spacing:calc(var(--u)*.25);color:var(--ink)}
+.label small{display:block;font-weight:500;font-size:calc(var(--u)*3.05);color:#6a5a40;margin-top:calc(var(--u)*.2)}
+.play{position:absolute;left:50%;top:79.2%;transform:translateX(-50%);border:calc(var(--u)*.9) solid var(--cream);border-radius:99px;padding:calc(var(--u)*1.7) calc(var(--u)*7.5) calc(var(--u)*1.5);
+  font:700 calc(var(--u)*5.8)/1 Fredoka,ui-rounded,system-ui,sans-serif;letter-spacing:calc(var(--u)*.35);color:#fff8ea;background:linear-gradient(#ff7346,#e0401f);cursor:pointer;
+  box-shadow:0 calc(var(--u)*1.4) 0 #8f2412,0 calc(var(--u)*3) calc(var(--u)*4) rgba(0,0,0,.4);text-shadow:0 calc(var(--u)*.4) 0 rgba(120,30,10,.5);transition:transform .12s}
+.play:active{transform:translateX(-50%) translateY(calc(var(--u)*1));box-shadow:0 calc(var(--u)*.4) 0 #8f2412,0 calc(var(--u)*1.5) calc(var(--u)*2) rgba(0,0,0,.4)}
+#g1 .float{cursor:pointer}
+#g1 .float:active .globe img{transform:scale(1.2)}
+
+/* bas */
+#foot{top:89.6%;display:flex;gap:calc(var(--u)*3);align-items:center}
+#inst{border:none;border-radius:99px;padding:calc(var(--u)*1.7) calc(var(--u)*4.6);font:600 calc(var(--u)*3.6)/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--cream);box-shadow:0 calc(var(--u)*.9) 0 #bfa47a,0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.3);cursor:pointer}
+#ver{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*2.2 + env(safe-area-inset-bottom));font-size:calc(var(--u)*2.7);font-weight:500;color:rgba(255,240,220,.75);white-space:nowrap}
+
+/* fiche d'installation */
+#sheet{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(10,25,27,.55);z-index:5}
+#sheet.on{display:flex}
+#card{width:min(92vw,420px);margin-bottom:calc(18px + env(safe-area-inset-bottom));padding:22px 22px 18px;border-radius:26px;background:var(--cream);box-shadow:0 10px 40px rgba(0,0,0,.4);animation:up .35s cubic-bezier(.2,1.3,.5,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#card h2{font-size:22px;font-weight:700;margin-bottom:10px}
+#card ol{padding-left:22px;font-size:17px;line-height:1.45;font-weight:500}
+#card li{margin-bottom:4px}
+#card p{font-size:14px;color:#6a5a40;margin-top:8px;line-height:1.35}
+#card button{margin-top:14px;width:100%;border:none;border-radius:99px;padding:13px;font:700 18px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff8ea;background:linear-gradient(#ff7346,#e0401f);box-shadow:0 4px 0 #8f2412}
+
+/* passage vers le jeu */
+#warp{position:fixed;inset:0;background:#0d1a1f;opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}
+body.go #warp{opacity:1}
+body.go #g1 .float{animation:none;transform:translateX(-50%) scale(2.4);transition:transform .55s cubic-bezier(.5,0,.8,.4)}
+</style>
+</head>
+<body>
+<div id="blur"></div>
+<main id="stage">
+  <div id="logo" class="abs" aria-label="AWE Games"><span id="plate"><i class="ray r1"></i><i class="ray r2"></i><i class="ray r3"></i><i class="ray r4"></i><b class="a">AWE</b><b class="g">GAMES</b></span></div>
+
+  <section class="game" id="g1" aria-label="Astromine">
+    <div class="beam"></div>
+    <div class="ped"><i class="base"></i><i class="rim"></i><i class="top"></i></div>
+    <div class="float" id="open1" role="button" aria-label="Jouer à Astromine"><div class="globe"><img src="img/astromine.jpg" alt=""></div></div>
+    <div class="label"><b>ASTROMINE</b><small id="st1">Minage · Construction</small></div>
+    <button class="play" id="play1" type="button">JOUER</button>
+  </section>
+
+  <section class="game" id="g2" aria-label="Prochain jeu">
+    <div class="beam" style="opacity:.55"></div>
+    <div class="ped"><i class="base"></i><i class="rim"></i><i class="top" style="filter:saturate(.6) brightness(.9)"></i></div>
+    <div class="float"><svg class="cloth" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><linearGradient id="cl" x1="0" x2="1"><stop offset="0" stop-color="#dcc79f"/><stop offset=".35" stop-color="#fbf1dc"/><stop offset=".7" stop-color="#efe0c2"/><stop offset="1" stop-color="#cbb184"/></linearGradient>
+      <linearGradient id="sh" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#6b4f2a" stop-opacity=".28"/></linearGradient></defs>
+      <path d="M100 18C62 18 46 40 42 70C38 100 36 128 24 150C18 162 14 176 10 192C40 186 60 196 82 190C102 196 120 186 140 192C160 196 176 186 190 192C186 176 182 162 176 150C164 128 162 100 158 70C154 40 138 18 100 18Z" fill="url(#cl)"/>
+      <path d="M70 60C66 100 60 140 52 190M100 40C100 90 98 140 96 192M130 60C134 100 140 140 150 190" stroke="#b99a68" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M10 192C40 186 60 196 82 190C102 196 120 186 140 192C160 196 176 186 190 192L190 200L10 200Z" fill="url(#sh)"/>
+      <ellipse cx="82" cy="44" rx="22" ry="12" fill="#fff" opacity=".45"/></svg></div>
+    <div class="label" id="g2l"><b>BIENTÔT</b><small>Prochain jeu</small></div>
+  </section>
+
+  <div id="foot" class="abs"><button id="inst" type="button" hidden>Installer l'appli</button></div>
+  <div id="ver">AWE Games · v1</div>
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
+  <h2 id="sht">Installer AWE Games</h2>
+  <ol id="steps"></ol>
+  <p>L'appli s'ouvre ensuite en plein écran, comme une vraie appli. Tes parties restent enregistrées sur ce téléphone.</p>
+  <button id="shok" type="button">Compris</button>
+</div></div>
+<div id="warp"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+// partie en cours d'Astromine, lue dans la sauvegarde du jeu
+try{ const s=JSON.parse(localStorage.getItem('astromine3d-save-v1')||'null');
+  if(s&&s.up&&(s.v|0)>=33){ const m=s.money||0,f=m>=1e9?(m/1e9).toFixed(1)+' Md':m>=1e6?(m/1e6).toFixed(1)+' M':m>=1e3?(m/1e3).toFixed(1)+' k':Math.round(m)+'';
+    $('st1').textContent=m>=1?'Partie en cours · '+f.replace('.0','').replace('.',','):'Partie en cours'; $('play1').textContent='CONTINUER'; } }catch(e){}
+// lancement avec un petit passage
+let going=false;
+const go=()=>{ if(going)return; going=true; document.body.classList.add('go'); setTimeout(()=>{ try{sessionStorage.setItem('awe','1')}catch(e){} location.href='astromine/index.html#awe'; },560); };
+$('play1').onclick=go; $('open1').onclick=go;
+addEventListener('pageshow',e=>{ if(e.persisted){ going=false; document.body.classList.remove('go'); } });
+// installation sur l'écran d'accueil
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; if(!standalone)$('inst').hidden=false; });
+if(!standalone&&ios)$('inst').hidden=false;
+$('inst').onclick=async()=>{
+  if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; return; }
+  $('steps').innerHTML=ios?'<li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (carré avec une flèche).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li>'
+    :'<li>Ouvre le menu du navigateur (⋮).</li><li>Choisis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</li>';
+  $('sheet').classList.add('on'); };
+$('shok').onclick=()=>$('sheet').classList.remove('on');
+$('sheet').onclick=e=>{ if(e.target.id==='sheet')$('sheet').classList.remove('on'); };
+// fonctionnement hors ligne
+if('serviceWorker' in navigator&&location.protocol==='https:'){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
+})();
+</script>
+</body>
+</html>
