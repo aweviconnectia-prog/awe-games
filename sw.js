@@ -1,9 +1,9 @@
 // AWE Games : garde l'appli et les jeux en cache pour qu'ils s'ouvrent même sans réseau.
 // Pages : réseau d'abord (pour recevoir les mises à jour), cache sinon. Le reste : cache d'abord, rempli au fil des visites.
-const CACHE='awegames-v7';
+const CACHE='awegames-v8';
 const CORE=['./','index.html','manifest.webmanifest','img/salle.jpg','img/globe-astromine.jpg','img/globe-karcher.jpg','img/globe-prisme.jpg','img/globe-quaipop.jpg','img/icon-192.png','img/icon-180.png',
   'fonts/fredoka-latin-500-normal.woff2','fonts/fredoka-latin-600-normal.woff2','fonts/fredoka-latin-700-normal.woff2',
-  'astromine/index.html','karcher/index.html','prisme/index.html','quai-pop/index.html','quai-pop/levels.js','quai-pop/engine.js','quai-pop/game.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'];
+  'astromine/index.html','karcher/index.html','prisme/index.html','quai-pop/index.html','quai-pop/levels.js','quai-pop/engine.js','quai-pop/game.js','quai-pop/render3d.js','quai-pop/vendor/three.module.min.js','quai-pop/vendor/RoundedBoxGeometry.js','quai-pop/vendor/BufferGeometryUtils.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{mode:u.includes('jsdelivr')?'cors':u.startsWith('http')?'no-cors':'same-origin'})).catch(()=>{})))).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())); });
 self.addEventListener('fetch',e=>{

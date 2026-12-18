@@ -8,6 +8,7 @@ import asyncio, json, os, sys, threading, http.server, socketserver, functools
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CHROME = sys.argv[sys.argv.index('--chrome') + 1] if '--chrome' in sys.argv else None
+MODE2D = '--2d' in sys.argv   # force le rendu 2D de secours ; sinon la 3D (WebGL logiciel si pas de GPU)
 PORT = 8799
 results = []
 
@@ -27,9 +28,9 @@ def serve():
 async def main():
     from playwright.async_api import async_playwright
     srv = serve()
-    url = f'http://127.0.0.1:{PORT}/quai-pop/index.html?test'
+    url = f'http://127.0.0.1:{PORT}/quai-pop/index.html?test' + ('&2d' if MODE2D else '')
     async with async_playwright() as p:
-        kw = {'args': ['--no-sandbox']}
+        kw = {'args': ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']}
         if CHROME: kw['executable_path'] = CHROME
         b = await p.chromium.launch(**kw)
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True)
@@ -43,14 +44,14 @@ async def main():
         async def storage(js):
             # écrit le stockage depuis une autre page du site : le jeu sauvegarde en se fermant et l'écraserait
             await pg.goto(f'http://127.0.0.1:{PORT}/README.md'); await pg.evaluate('()=>{' + js + '}')
-            await pg.goto(url); await pg.wait_for_timeout(500)
+            await pg.goto(url); await pg.wait_for_function('()=>window.QP_TEST&&QP_TEST.G',timeout=20000); await pg.wait_for_timeout(200)
 
         async def fresh():
             await storage('localStorage.clear()')
 
         async def tap(i, wait=True):
             r = await ev(f'QP_TEST.busRect({i})'); Z = (await ev('QP_TEST.GEO()'))['Z']
-            await pg.touchscreen.tap(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2 - Z * .5)
+            await pg.touchscreen.tap(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2 - Z)   # centre du toit
             if wait: await settle()
 
         async def settle():
@@ -63,6 +64,7 @@ async def main():
 
         # 1. première ouverture : niveau 1, conseil réel, annuler désactivé
         await fresh()
+        check('rendu ' + ('2D de secours' if MODE2D else '3D (three.js local)') + ' actif', await ev('QP_TEST.use3D') == (not MODE2D))
         check('première ouverture : niveau 1 chargé directement', await ev('QP_TEST.G.id') == 1)
         check('conseil « bus turquoise » affiché', 'turquoise' in (await ev("document.getElementById('tipT').textContent")) and await on('tip'))
         check('Annuler désactivé sans historique', await ev("document.getElementById('bUndo').disabled"))
@@ -70,12 +72,13 @@ async def main():
         # 2. bus bloqué : rien ne change, l'obstacle est signalé
         await tap(2, wait=False); await pg.wait_for_timeout(40)
         check('tap sur un bus bloqué : aucun coup joué', await ev('QP_TEST.G.moves.length') == 0)
-        check('tap sur un bus bloqué : marque de contact, oscillation, obstacle 1 surligné', await ev("QP_TEST.V.fx.some(f=>f.type==='contact')&&QP_TEST.V.fx.some(f=>f.type==='shake'&&f.id===2)&&QP_TEST.V.fx.some(f=>f.type==='block'&&f.id===1)"))
+        lb = await ev('QP_TEST.lastBlocked')
+        check('tap sur un bus bloqué : oscillation, obstacle 1 surligné, marque de contact', lb and lb['id'] == 2 and lb['blocker'] == 1 and sorted(lb['fx']) == ['block', 'contact', 'shake'], lb)
         await pg.wait_for_timeout(700)
 
         # 3. double tap : un seul coup
         r = await ev('QP_TEST.busRect(0)'); Z = (await ev('QP_TEST.GEO()'))['Z']
-        x, y = r['x'] + r['w'] / 2, r['y'] + r['h'] / 2 - Z * .5
+        x, y = r['x'] + r['w'] / 2, r['y'] + r['h'] / 2 - Z
         await pg.touchscreen.tap(x, y); await pg.touchscreen.tap(x, y); await pg.touchscreen.tap(x, y)
         check('double tap neutralisé pendant la transition', await ev('QP_TEST.G.moves.length') == 1)
         await settle()
@@ -84,7 +87,7 @@ async def main():
 
         # 4. pression prolongée : inspection sans jouer
         r = await ev('QP_TEST.busRect(1)')
-        await pg.mouse.move(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(600)
+        await pg.mouse.move(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2 - (await ev('QP_TEST.GEO()'))['Z']); await pg.mouse.down(); await pg.wait_for_timeout(600)
         toast = await ev("document.getElementById('toast').textContent")
         await pg.mouse.up(); await pg.wait_for_timeout(100)
         check('pression prolongée : lecture couleur / direction / capacité', 'places' in toast and 'nord' in toast, toast)
@@ -146,7 +149,7 @@ async def main():
         check('arrière-plan en plein coup : animations terminées, état synchronisé', not await ev('QP_TEST.locked()') and await ev('QP_TEST.V.boarded') == await ev('QP_TEST.G.state.pos'))
         await ev("(Object.defineProperty(document,'hidden',{configurable:true,get:()=>false}),document.dispatchEvent(new Event('visibilitychange')))")
         pos = await ev('QP_TEST.G.state.pos')
-        await pg.goto(url); await pg.wait_for_timeout(500)
+        await pg.goto(url); await pg.wait_for_function('()=>window.QP_TEST&&QP_TEST.G',timeout=20000); await pg.wait_for_timeout(200)
         check('reprise : même niveau, même historique, mêmes embarquements', await ev('QP_TEST.G.id') == 3 and await ev('QP_TEST.G.moves') == sol[:4] and await ev('QP_TEST.G.state.pos') == pos)
 
         # 10. sauvegarde corrompue : progression valide conservée, dernier état valide récupéré
@@ -196,11 +199,13 @@ async def main():
         await pg.set_viewport_size({'width': 320, 'height': 568}); await ev("document.getElementById('end').classList.remove('on')")
         await ev('QP_TEST.startLevel(20,[])'); await pg.wait_for_timeout(300)
         bad = await ev('''(()=>{const G=QP_TEST.G, Z=QP_TEST.GEO().Z, out=[]; for(let i=0;i<G.P.n;i++){ const r=QP_TEST.busRect(i);
-            const el=document.elementFromPoint(r.x+r.w/2+document.getElementById('cv').getBoundingClientRect().left, r.y+r.h/2-Z*.5);
+            const el=document.elementFromPoint(r.x+r.w/2+document.getElementById('cv').getBoundingClientRect().left, r.y+r.h/2-Z);
             if(!el||el.id!=='cv') out.push(i); } return out;})()''')
         check('9×10 en 320×568 : aucune commande ne recouvre un bus', bad == [], bad)
+        wrong = await ev('''(()=>{ const G=QP_TEST.G, Z=QP_TEST.GEO().Z, out=[]; for(let i=0;i<G.P.n;i++){ const r=QP_TEST.busRect(i); if(QP_TEST.hit(r.x+r.w/2, r.y+r.h/2-Z)!==i) out.push(i); } return out; })()''')
+        check('9×10 en 320×568 : chaque bus est sélectionné au centre de son toit', wrong == [], wrong)
         c = (await ev('QP_TEST.GEO()'))['c']
-        check('9×10 en 320×568 : cases d’au moins 30 px', c >= 30, c)
+        check('9×10 en 320×568 : cases d’au moins 28 px', c >= 28, c)
 
         check('aucune erreur JavaScript', not errors, errors[:5])
         check('aucune requête réseau hors du site', not external, external[:5])

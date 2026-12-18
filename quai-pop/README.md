@@ -1,6 +1,6 @@
-# Quai Pop · v1.0
+# Quai Pop · v1.1
 
-Jeu de logique en portrait : on libère les bus du parking dans le bon ordre pour faire monter tous les voyageurs sans saturer le quai. 20 niveaux, 4 destinations (Riviera, Sakura, Alpes, Néon). Gratuit, sans publicité, sans compte, jouable hors ligne, aucune requête réseau.
+Jeu de logique en portrait : on libère les bus du parking dans le bon ordre pour faire monter tous les voyageurs sans saturer le quai. 20 niveaux, 4 destinations (Riviera, Sakura, Alpes, Néon). Gratuit, sans publicité, sans compte, jouable hors ligne, aucune requête réseau. Rendu 3D façon jouets ; sans WebGL (ou avec `?2d`), le jeu bascule sur un rendu 2D de secours.
 
 Jouer : depuis l'accueil d'AWE Games (boule « Quai Pop »), ou directement `quai-pop/index.html`.
 
@@ -11,7 +11,8 @@ Jouer : depuis l'accueil d'AWE Games (boule « Quai Pop »), ou directement `qua
 | `cahier-des-charges.json` | Cahier des charges d'origine (référence des règles et des 20 niveaux) |
 | `levels.js` | Les 20 niveaux, couleurs, capacités, mondes, importés tels quels du cahier des charges |
 | `engine.js` | Moteur déterministe pur : `apply(état, bus)` → nouvel état + liste d'événements ; validation, rejeu, solveur, indice |
-| `game.js` | Présentation : rendu canvas en couches, animations rejouant les événements, saisie, menus, sauvegarde, sons |
+| `game.js` | Présentation : animations rejouant les événements, saisie, menus, sauvegarde, sons ; rendu 2D de secours |
+| `render3d.js` | Rendu 3D (three.js r160 copié dans `vendor/`, licence MIT) : anneau de foule qui tourne, quai, parking, bus |
 | `index.html` | Page du jeu (styles, commandes accessibles, superpositions) |
 | `tests/engine.test.mjs` | Tests obligatoires du moteur et des données (Node, sans dépendance) |
 | `tests/ui_check.py` | Vérifications d'interface dans un vrai navigateur (Playwright) |
@@ -22,7 +23,7 @@ La logique ne dépend jamais du rendu, du temps ou d'une animation : un coup est
 
 ```
 node --test quai-pop/tests/*.test.mjs          # données, règles, solutions, minBays, cas limites
-python3 quai-pop/tests/ui_check.py              # interface (pip install playwright ; --chrome /chemin si besoin)
+python3 quai-pop/tests/ui_check.py [--2d]       # interface en 3D, ou en 2D de secours (pip install playwright ; --chrome /chemin si besoin)
 ```
 
 ## Sauvegarde

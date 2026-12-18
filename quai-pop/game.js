@@ -2,7 +2,7 @@
 // La logique vit dans engine.js : ici on ne fait qu'afficher l'état et rejouer, en animation, la liste d'événements d'un coup.
 (function(){
 'use strict';
-const VERSION='1.0';
+const VERSION='1.1';
 const D=window.QP_DATA, E=window.QP_ENGINE;
 const $=id=>document.getElementById(id);
 const app=$('app'), cv=$('cv'), ctx=cv.getContext('2d');
@@ -80,6 +80,7 @@ function vib(p){ if(SV.settings.vib&&canVib) try{ navigator.vibrate(p); }catch(e
 
 // ---------- état de la partie et état affiché ----------
 let G=null;            // {id, level, P, moves, states, state}
+let B3=null, M3=null, use3D=false, lastBlocked=null;   // rendu 3D (three.js local) ; repli 2D si WebGL indisponible
 const V={mask:0,dock:[],qpos:0,qTarget:0,boarded:0,movers:[],flyers:[],fx:[]};
 let hintId=null, hintTok=0, insp=null, focus=null, tipKey=null, tipTimer=0;
 function syncView(){ const s=G.state; V.mask=s.mask; V.dock=s.dock.map(d=>d?{id:d.id,load:d.load,yo:0}:null);
@@ -88,6 +89,7 @@ function syncView(){ const s=G.state; V.mask=s.mask; V.dock=s.dock.map(d=>d?{id:
 // ---------- mise en page ----------
 let Wd=0,Hd=0,dpr=1; const R={}; let GEO=null, Q=null, ST=null;
 function layout(){
+  if(use3D) return layout3D();
   const r=app.getBoundingClientRect(); Wd=r.width; Hd=r.height; dpr=Math.min(window.devicePixelRatio||1,3);
   cv.width=Math.round(Wd*dpr); cv.height=Math.round(Hd*dpr);
   const cs=getComputedStyle($('safe')); const sT=parseFloat(cs.paddingTop)||0, sB=parseFloat(cs.paddingBottom)||0;
@@ -111,7 +113,7 @@ function layout(){
   ST={s,rows,per,sp,x0,x1:x0+(per-1)*sp,yb:bot,rg:(bot-top)/Math.max(1,rows-1||1),vis:rows*per};
   if(rows===1) ST.rg=0;
   const px=v=>v+'px';
-  Object.assign($('top').style,{top:px(R.top.y),height:px(R.top.h)});
+  Object.assign($('top').style,{top:px(R.top.y),height:px(R.top.h),left:'0',right:'0',width:'auto',paddingRight:'70px'}); Object.assign($('bPause').style,{top:px(R.top.y+(R.top.h-46)/2),right:'12px'});
   Object.assign($('next').style,{top:px(R.st.y+4),height:px(24)});
   Object.assign($('qHit').style,{top:px(R.st.y),height:px(R.st.h)});
   Object.assign($('ctl').style,{top:px(R.ctl.y),height:px(R.ctl.h)});
@@ -125,8 +127,32 @@ function placeTip(){ if(!GEO) return; const {c,Z,oy,gh,K}=GEO, H=gh*K*c, th=$('t
   if(below>=th+4) y=oy+H+c*.2+(below-th)/2; else if(above>=th+4) y=R.g.y+(above-th)/2;
   else y=focus==='bay4'?R.st.y+R.st.h-th-14:R.q.y+(R.q.h-th)/2;
   $('tip').style.top=y+'px'; }
+function layout3D(){
+  const r=app.getBoundingClientRect(); Wd=r.width; Hd=r.height; dpr=Math.min(window.devicePixelRatio||1,3);
+  cv.width=Math.round(Wd*dpr); cv.height=Math.round(Hd*dpr);
+  const cs=getComputedStyle($('safe')); const sT=parseFloat(cs.paddingTop)||0, sB=parseFloat(cs.paddingBottom)||0;
+  const U=Hd-sT-sB; let y=sT;
+  const hSt=U*(U<700?.29:.35), hQ=Math.max(72,U*.115), hCtl=Math.max(80,U*.115), hG=U-hSt-hQ-hCtl;
+  R.top={y:sT,h:0}; R.st={y,h:hSt}; y+=hSt; R.q={y,h:hQ}; y+=hQ; R.g={y,h:hG}; y+=hG; R.ctl={y,h:hCtl};
+  const [gw,gh]=G.level.grid, K=M3.K, LIFT=M3.LIFT;
+  const c=Math.max(8,Math.floor(Math.min(Wd*.92/gw,(hG-14)/(gh*K+LIFT+.15)))), H=gh*K*c, Z=LIFT*c;
+  GEO={c,K,Z,gw,gh,ox:Math.round((Wd-gw*c)/2),oy:Math.round(R.g.y+Math.min((hG-H-Z)/2,16)+Z),pw:(1-M3.BUS_W)/2*c,pl:M3.BUS_GAP/2*c};
+  Q={n:G.P.bays}; ST=null;
+  B3.layout({W:Wd,H:Hd,dpr,k:c,ox:GEO.ox,oy:GEO.oy});
+  B3.build({level:G.level,P:G.P,world:G.level.world,R,bays:G.P.bays});
+  const is=B3.ring.island, hp=B3.ring.pS*1.25, px=v=>v+'px';   // les têtes de la voie du bas dépassent vers le haut
+  const top=is.y0+4, bot=is.y1-hp; G.chipMax=Math.max(1,Math.floor((is.x1-is.x0-112)/44));
+  Object.assign($('top').style,{left:px(is.x0),right:'auto',width:px(is.x1-is.x0),top:px(top),height:px(Math.max(60,bot-top-28)),paddingRight:'0'});
+  Object.assign($('next').style,{left:px(is.x0),right:'auto',width:px(is.x1-is.x0),top:px(bot-26),height:px(24)});
+  Object.assign($('bPause').style,{top:px(sT+8),right:'10px'});
+  Object.assign($('qHit').style,{top:px(R.st.y),height:px(R.st.h)});
+  Object.assign($('ctl').style,{top:px(R.ctl.y),height:px(R.ctl.h)});
+  placeTip(); $('toast').style.top=px(Math.max(R.g.y+2,GEO.oy-Z-36));
+  for(const b of ['lose','help']) $(b).style.bottom=px(Hd-R.ctl.y+6);
+  layerKey=''; dirty=true;
+}
 // rectangle au sol (projeté) d'un bus du parking, déjà réduit à 90 % de la voie
-function busRect(b){ const {c,K,ox,oy}=GEO, pw=c*.07, pl=c*.06, horiz=b.dir==='E'||b.dir==='O';
+function busRect(b){ const {c,K,ox,oy}=GEO, pw=GEO.pw!=null?GEO.pw:c*.07, pl=GEO.pl!=null?GEO.pl:c*.06, horiz=b.dir==='E'||b.dir==='O';
   const x=ox+b.x*c+(horiz?pl:pw), y=oy+b.y*c*K+(horiz?pw:pl)*K;
   const w=(horiz?b.len:1)*c-2*(horiz?pl:pw), h=((horiz?1:b.len)*c-2*(horiz?pw:pl))*K; return {x,y,w,h}; }
 function cellCenter(x,y){ return {x:GEO.ox+(x+.5)*GEO.c,y:GEO.oy+(y+.5)*GEO.c*GEO.K}; }
@@ -368,6 +394,7 @@ const SCENE={
 // ---------- rendu image par image ----------
 let dirty=true, raf=0, lastT=0;
 function draw(now){
+  if(use3D) return draw3D(now);
   const c=ctx; c.setTransform(1,0,0,1,0,0); c.drawImage(bg,0,0); c.setTransform(dpr,0,0,dpr,0,0);
   const w=G.level.world, sym=SV.settings.sym, calm=SV.settings.calm, P=G.P;
   const pulse=.5+.5*Math.sin(now/220);
@@ -425,6 +452,31 @@ function draw(now){
     if(d){ const sp=personSprite(f.color,(f.person*7+3)%SKIN.length,w,sym,s); c.drawImage(sp,x-sp.W*sc/2,y-sp.fy*sc,sp.W*sc,sp.H*sc); } }
   return !!(V.fx.length||hintId!=null||focus||insp!=null);
 }
+// Rendu 3D + calque 2D transparent (badges, anneaux, indices, marques de contact, trajet inspecté)
+function draw3D(now){
+  const c=ctx, P=G.P, {c:cs,K,Z,ox,oy}=GEO, pulse=.5+.5*Math.sin(now/220), calm=SV.settings.calm, sh={};
+  for(const f of V.fx) if(f.type==='shake'&&now-f.t0<f.dur){ const p=(now-f.t0)/f.dur, a=Math.sin(p*Math.PI*6)*(1-p)*cs*.09; sh[f.id]={dx:f.dir==='E'||f.dir==='O'?a:0,dy:f.dir==='S'||f.dir==='N'?a*K:0}; }
+  B3.update(V,now,sh); B3.render();
+  c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); c.setTransform(dpr,0,0,dpr,0,0);
+  if(insp!=null&&E.has(G.state,insp)){ const b=P.buses[insp], ob=E.firstObstacle(P,G.state,insp);
+    for(const [x,y] of b.ray){ const hit=ob&&ob.cell[0]===x&&ob.cell[1]===y; c.fillStyle=hit?'rgba(255,88,85,.5)':'rgba(255,255,255,.55)'; rr(c,ox+x*cs+3,oy+y*cs*K+3,cs-6,cs*K-6,6); c.fill(); if(hit) break; } }
+  for(const f of V.fx) if(f.type==='block'&&now-f.t0<f.dur&&((V.mask>>>f.id)&1)) ringAround(c,f.id,'rgba(255,88,85,'+(1-(now-f.t0)/f.dur)+')');
+  if(hintId!=null&&((V.mask>>>hintId)&1)){ ringAround(c,hintId,'rgba(255,191,60,'+(.55+.45*pulse)+')'); const r=busRect(P.buses[hintId]), x=r.x+r.w/2, y=r.y-Z-8-(calm?0:pulse*5);
+    c.fillStyle='#ffbf3c'; c.strokeStyle='#14294b'; c.lineWidth=2; c.beginPath(); c.moveTo(x-9,y-12); c.lineTo(x+9,y-12); c.lineTo(x,y); c.closePath(); c.fill(); c.stroke(); }
+  if(focus&&focus.startsWith('bus')){ const id=+focus.slice(3); if((V.mask>>>id)&1) ringAround(c,id,'rgba(255,255,255,'+(.55+.45*pulse)+')'); }
+  if(insp!=null&&((V.mask>>>insp)&1)) ringAround(c,insp,'#ffffff');
+  if(focus==='bay4'&&Q.n>3){ const p=B3.slotPx(3), w=Wd*.88/Q.n*.8, h=R.q.h*.9; c.strokeStyle='rgba(255,191,60,'+(.5+.5*pulse)+')'; c.lineWidth=4; rr(c,p.x-w/2,p.y-h/2,w,h,12); c.stroke(); }
+  if(focus==='queue'){ c.strokeStyle='rgba(255,191,60,'+(.45+.5*pulse)+')'; c.lineWidth=4; rr(c,6,R.st.y+2,Wd-12,R.st.h-8,26); c.stroke(); }
+  for(const f of V.fx) if(f.type==='contact'){ const p=(now-f.t0)/f.dur; if(p>=1) continue; c.strokeStyle='rgba(255,88,85,'+(1-p)+')'; c.lineWidth=3;
+    for(let i=0;i<6;i++){ const a=i*Math.PI/3, r1=cs*(.12+.12*p), r2=cs*(.26+.16*p); c.beginPath(); c.moveTo(f.x+Math.cos(a)*r1,f.y+Math.sin(a)*r1*K); c.lineTo(f.x+Math.cos(a)*r2,f.y+Math.sin(a)*r2*K); c.stroke(); }
+    c.fillStyle='rgba(255,255,255,'+(1-p)+')'; ell(c,f.x,f.y,cs*.1,cs*.1*K); c.fill(); }
+  V.fx=V.fx.filter(f=>now-f.t0<f.dur);
+  // compteurs des bus à quai
+  c.font='700 13px Fredoka,system-ui'; c.textAlign='center';
+  V.dock.forEach((d,k)=>{ if(!d||d.yo<-.25||d.yo>.6) return; const b=P.buses[d.id], p=B3.badgePx(k,b.len), txt=d.load+'/'+b.cap, tw=c.measureText(txt).width+14, by=p.y+(d.bump||0);
+    c.fillStyle='#ffffff'; rr(c,p.x-tw/2,by-9,tw,19,9.5); c.fill(); c.strokeStyle=PAL[b.color].dark; c.lineWidth=1.5; c.stroke(); c.fillStyle='#14294b'; c.fillText(txt,p.x,by+5); });
+  return !!(V.fx.length||hintId!=null||focus||insp!=null||Math.abs(V.qTarget-V.qpos)>.01);
+}
 function frame(t){
   raf=requestAnimationFrame(frame); const dt=Math.min(64,t-(lastT||t)); lastT=t;
   const busy=stepAnims(t);
@@ -456,6 +508,7 @@ function fastForward(){
   anims=[]; if(moveDone){ const f=moveDone; moveDone=null; f(true); } dirty=true;
 }
 function exitDistance(b,r){ const {ox,oy,c,K,Z,gw,gh}=GEO;
+  if(use3D){ const g=M3.BUS_GAP/2, m=.32; return (b.dir==='E'?gw+m-(b.x+g):b.dir==='O'?b.x+b.len-g+m:b.dir==='S'?(gh+m-(b.y+g))*K:(b.y+b.len-g+m)*K)*c; }
   if(b.dir==='E') return ox+gw*c-r.x+4; if(b.dir==='O') return r.x+r.w-ox+4;
   if(b.dir==='S') return oy+gh*c*K-(r.y-Z)+4; return r.y+r.h-(oy-Z)+4; }
 function playEvents(evs){
@@ -489,11 +542,13 @@ function pt(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y
 function hitBus(x,y){
   const P=G.P, {c,K,Z,ox,oy,gw,gh}=GEO, s=G.state;
   const gx=Math.floor((x-ox)/c), gy=Math.floor((y-oy)/(c*K));
+  // 1) toit visible : les toits sont tous à la même hauteur et ne se chevauchent jamais
+  for(let i=0;i<P.n;i++){ if(!E.has(s,i)) continue; const r=busRect(P.buses[i]); if(x>=r.x&&x<=r.x+r.w&&y>=r.y-Z&&y<=r.y+r.h-Z) return i; }
+  // 2) flancs : le bus le plus proche de la caméra masque ceux de derrière
   const cand=[];
   for(let i=0;i<P.n;i++){ if(!E.has(s,i)) continue; const r=busRect(P.buses[i]);
     if(x>=r.x&&x<=r.x+r.w&&y>=r.y-Z&&y<=r.y+r.h) cand.push({i,front:r.y+r.h}); }
-  if(cand.length===1) return cand[0].i;
-  if(cand.length>1){ const byCell=cand.find(o=>P.buses[o.i].cells.some(([cx,cy])=>cx===gx&&cy===gy)); if(byCell) return byCell.i; cand.sort((a,b)=>b.front-a.front); return cand[0].i; }
+  if(cand.length){ cand.sort((a,b)=>b.front-a.front); return cand[0].i; }
   if(gx>=0&&gy>=0&&gx<gw&&gy<gh) for(let i=0;i<P.n;i++) if(E.has(s,i)&&P.buses[i].cells.some(([cx,cy])=>cx===gx&&cy===gy)) return i;
   const ds=[]; for(let i=0;i<P.n;i++){ if(!E.has(s,i)) continue; const r=busRect(P.buses[i]);
     const dx=Math.max(r.x-x,0,x-r.x-r.w), dy=Math.max(r.y-Z-y,0,y-r.y-r.h); ds.push({i,d:Math.hypot(dx,dy)}); }
@@ -524,7 +579,7 @@ function tapBus(id){
       const prev=(()=>{ const ray=b.ray; const k=ray.findIndex(([x,y])=>x===ev.cell[0]&&y===ev.cell[1]); return k>0?ray[k-1]:b.nose; })();
       const a=cellCenter(prev[0],prev[1]), z=cellCenter(ev.cell[0],ev.cell[1]);
       V.fx.push({type:'shake',id,dir:b.dir,t0:now,dur:SV.settings.calm?1:260},{type:'block',id:ev.blocker,t0:now,dur:650},{type:'contact',x:(a.x+z.x)/2,y:(a.y+z.y)/2-GEO.Z*.5,t0:now,dur:SV.settings.calm?350:450});
-      SFX.blocked(); vib(14); say('Bloqué par le bus '+COL[G.P.buses[ev.blocker].color].name+'.');
+      lastBlocked={id,blocker:ev.blocker,fx:V.fx.filter(f=>f.t0===now).map(f=>f.type)}; SFX.blocked(); vib(14); say('Bloqué par le bus '+COL[G.P.buses[ev.blocker].color].name+'.');
       if(G.id===2) showTip('l2',{bus:ev.blocker});
       dirty=true; startLoop(); }
     return;
@@ -598,7 +653,7 @@ function startLevel(id,moves){
   G={id,level,P,moves:rp.moves.slice(),states:rp.states,state:rp.state};
   if(G.state.status==='won'){ G.moves=[]; G.states=[E.initial(P)]; G.state=G.states[0]; }
   SV.active={id,moves:G.moves.slice()}; SV.last=id; save();
-  document.body.className='w-'+level.world+(SV.settings.calm?' calm':'');
+  document.body.className='w-'+level.world+(SV.settings.calm?' calm':'')+(use3D?' r3d':'');
   hintId=null; hintTok++; insp=null; focus=null; hideTip(); hideLose(); hideHelp();
   layout(); syncView(); hud(); srList(); updateButtons();
   if(G.state.status==='lost') showLose();
@@ -614,7 +669,7 @@ function hud(){
   const P=G.P, pos=V.qTarget, nx=$('next'); let h='';
   if(pos<P.total){ let gi=P.groupEnds.findIndex(e=>e>pos); const left=P.groupEnds[gi]-pos, ck=P.queue[pos];
     h+='<span class="lb">TÊTE</span><span class="chip head" style="--c:'+COL[ck].hex+'"><i>'+(SV.settings.sym?symSvg(ck):'')+'</i>'+left+'</span><span class="lb">PUIS</span>';
-    for(let g=gi+1;g<Math.min(P.groupEnds.length,gi+7);g++){ const c2=l.queue[g][0]; h+='<span class="chip" style="--c:'+COL[c2].hex+'"><i>'+(SV.settings.sym?symSvg(c2):'')+'</i>'+l.queue[g][1]+'</span>'; }
+    for(let g=gi+1;g<Math.min(P.groupEnds.length,gi+1+(use3D?G.chipMax||3:6));g++){ const c2=l.queue[g][0]; h+='<span class="chip" style="--c:'+COL[c2].hex+'"><i>'+(SV.settings.sym?symSvg(c2):'')+'</i>'+l.queue[g][1]+'</span>'; }
   } else h='<span class="lb">Tout le monde est à bord !</span>';
   nx.innerHTML=h;
   $('qHit').setAttribute('aria-label','Voir toute la file : '+(P.total-pos)+' personnes en attente');
@@ -725,7 +780,7 @@ function tutoAfterMove(){ const s=G.state, P=G.P;
   if(G.id===1&&!E.has(s,0)&&!s.dock.some(d=>d&&d.id===0)&&E.has(s,1)&&E.isClear(P,s,1)) showTip('l1b',{bus:1}); }
 
 // ---------- cycle de vie ----------
-function cleanup(){ stopLoop(); anims=[]; moveDone=null; try{ if(AU.c){ AU.c.close(); AU.c=null; } }catch(e){} }
+function cleanup(){ stopLoop(); anims=[]; moveDone=null; try{ if(B3) B3.dispose(); }catch(e){} try{ if(AU.c){ AU.c.close(); AU.c=null; } }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(locked()) fastForward(); stopLoop(); if(AU.c&&AU.c.state==='running') AU.c.suspend().catch(()=>{}); save(); }
   else { dirty=true; startLoop(); } });
 addEventListener('pagehide',()=>{ save(); cleanup(); });
@@ -744,8 +799,11 @@ function boot(){
   if(map) openMap();
 }
 const ready=document.fonts&&document.fonts.load?Promise.all(['500 12px Fredoka','600 12px Fredoka','700 12px Fredoka'].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve();
-Promise.race([ready,new Promise(r=>setTimeout(r,1200))]).then(boot);
+// La 3D se charge depuis les fichiers du jeu (aucun réseau). Sans WebGL ou avec ?2d, on garde le rendu 2D.
+function try3D(){ if(/[?&]2d\b/.test(location.search)) return Promise.resolve();
+  return import('./render3d.js').then(m=>{ const gl=$('gl'); M3=m; B3=new m.Board3D(gl,COL); use3D=true; document.body.classList.add('r3d'); gl.hidden=false; }).catch(e=>{ use3D=false; B3=null; console.warn('Quai Pop : rendu 3D indisponible, repli 2D', e&&e.message); }); }
+Promise.race([Promise.all([ready,try3D()]),new Promise(r=>setTimeout(r,4000))]).then(boot);
 
 // Petite interface de test (uniquement avec ?test dans l'adresse)
-if(/[?&]test\b/.test(location.search)) window.QP_TEST={get G(){return G;},get hintId(){return hintId;},get V(){return V;},SV:()=>SV,tapBus,undo,restart:()=>restart(true),hint,startLevel,fastForward,locked,openMap,busRect:i=>busRect(G.P.buses[i]),draw:{drawBus,drawPerson,palm,parasol,rr,ell},drawCost:n=>{ const t0=performance.now(); for(let i=0;i<n;i++) draw(t0+i*16); return (performance.now()-t0)/n; },GEO:()=>GEO,R,Q:()=>Q,VERSION};
+if(/[?&]test\b/.test(location.search)) window.QP_TEST={calls:()=>{ if(!B3) return null; B3.render(); return B3.r.info.render.calls; },hit:(x,y)=>hitBus(x,y),get lastBlocked(){return lastBlocked;},get use3D(){return use3D;},get B3(){return B3;},get G(){return G;},get hintId(){return hintId;},get V(){return V;},SV:()=>SV,tapBus,undo,restart:()=>restart(true),hint,startLevel,fastForward,locked,openMap,busRect:i=>busRect(G.P.buses[i]),draw:{drawBus,drawPerson,palm,parasol,rr,ell},drawCost:n=>{ const t0=performance.now(); for(let i=0;i<n;i++) draw(t0+i*16); return (performance.now()-t0)/n; },GEO:()=>GEO,R,Q:()=>Q,VERSION};
 })();
