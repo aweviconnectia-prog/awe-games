@@ -95,7 +95,10 @@ async def main():
 
         # 4. pression prolongée : inspection sans jouer
         r = await ev('QP_TEST.busRect(1)')
-        await pg.mouse.move(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2 - Z); await pg.mouse.down(); await pg.wait_for_timeout(600)
+        await pg.mouse.move(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2 - Z); await pg.mouse.down()
+        for _ in range(60):   # le rendu logiciel des tests peut retarder le minuteur de 380 ms
+            await pg.wait_for_timeout(100)
+            if await ev("document.getElementById('toast').classList.contains('on')"): break
         toast = await ev("document.getElementById('toast').textContent")
         await pg.mouse.up(); await pg.wait_for_timeout(100)
         check('pression prolongée : lecture couleur / direction / capacité', '24 places' in toast and 'nord' in toast, toast)

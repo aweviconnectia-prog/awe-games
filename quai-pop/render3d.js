@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import MODELS from './models.js';
 
 export const K = Math.sin(Math.PI / 3);                  // plongée à 60° : aplatissement du sol à l'écran = sin(60°)
 const ELEV = Math.asin(K), CE = Math.cos(ELEV);
@@ -61,33 +62,23 @@ export class Board3D {
   mesh(geo, mat, x = 0, y = 0, z = 0, cast = true, recv = false) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv; return m; }
 
   // ---------- minibus : nez vers +x, centré ----------
+  // géométrie d'un modèle Blender ; `keep(yMax du triangle)` permet de n'en garder qu'une partie
+  modelGeo(name, keep) {
+    const d = MODELS[name], g = new THREE.BufferGeometry(); let idx = d.i;
+    if (keep) { idx = []; for (let t = 0; t < d.i.length; t += 3) { const a = d.i[t], b = d.i[t + 1], c = d.i[t + 2]; if (keep(Math.max(d.p[a * 3 + 1], d.p[b * 3 + 1], d.p[c * 3 + 1]))) idx.push(a, b, c); } }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(d.c, 3));
+    g.setIndex(idx); g.computeBoundingSphere(); return g;
+  }
   makeBus(L, ck, world) {
-    const out = new THREE.Group(), chassis = new THREE.Group(), g = new THREE.Group(), col = this.COLORS[ck].hex, th = WORLDS[world], W = BUS_W;
-    const body = this.plastic(col), lower = world === 'neon' ? this.plastic(th.lower) : this.plastic(tint(col, -.18).getHex());
-    const glass = this.mat('glass', () => new THREE.MeshPhysicalMaterial({ color: 0x1a2d45, roughness: .07, metalness: .2, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.1 }));
-    const dark = this.matte(0x1a1f2b, { roughness: .6 }), rim = this.matte(0xdfe4ea, { roughness: .4 });
-    const wg = this.geos.wheel || (this.geos.wheel = new THREE.CylinderGeometry(.13, .13, .1, 20).rotateX(Math.PI / 2));
-    const hub = this.geos.hub || (this.geos.hub = new THREE.CylinderGeometry(.055, .055, .105, 12).rotateX(Math.PI / 2));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = sx * (L / 2 - .3), z = sz * (W / 2 - .05);
-      chassis.add(this.mesh(wg, dark, x, .13, z)); chassis.add(this.mesh(hub, rim, x, .13, z * 1.02, false)); }
-    g.add(this.mesh(this.rbox(L, .3, W, .1), lower, 0, .27, 0));                       // bas de caisse
-    g.add(this.mesh(this.rbox(L - .04, .26, W - .02, .09), body, 0, .5, 0));          // caisse
-    g.add(this.mesh(this.rbox(L - .16, .17, W + .012, .05, 2), glass, -.02, .6, 0, false)); // rangée de vitres
-    const n = Math.max(2, Math.round((L - .55) / .36)), step = (L - .55) / n, post = this.rbox(.06, .17, W + .02, .02, 1);
-    for (let i = 1; i < n; i++) g.add(this.mesh(post, body, -L / 2 + .3 + i * step, .6, 0, false));
-    g.add(this.mesh(this.rbox(L - .02, .17, W, .085, 4), body, 0, .82, 0));          // toit bombé
-    g.add(this.mesh(this.rbox(.07, .3, W - .1, .03, 2), glass, L / 2 - .015, .58, 0, false)); // pare-brise
-    const lg = this.geos.lamp || (this.geos.lamp = new THREE.SphereGeometry(.05, 12, 8));
-    const lampM = this.mat('lamp' + world, () => new THREE.MeshStandardMaterial({ color: 0xfff6cf, emissive: world === 'neon' ? 0x7ff0ff : 0xffe7a0, emissiveIntensity: world === 'neon' ? 2.2 : .5 }));
-    for (const z of [-.24, .24]) g.add(this.mesh(lg, lampM, L / 2 + .01, .3, z, false));
-    const tail = this.mat('tail', () => new THREE.MeshStandardMaterial({ color: 0xff5a4a, emissive: 0xff2a1a, emissiveIntensity: .35 }));
-    for (const z of [-.26, .26]) g.add(this.mesh(this.rbox(.04, .07, .1, .015, 1), tail, -L / 2 - .005, .32, z, false));
-    if (world === 'neon') { const st = this.mat('strip' + ck, () => new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.5 })); for (const sz of [-1, 1]) g.add(this.mesh(this.rbox(L - .3, .03, .02, .01, 1), st, 0, .16, sz * (W / 2 + .004), false)); }
-    if (world === 'sakura') { const f = this.flower(); for (const sz of [-1, 1]) { const m = new THREE.Mesh(this.geos.flowerG, f); m.position.set(-L / 2 + .3, .4, sz * (W / 2 + .007)); m.rotation.y = sz > 0 ? 0 : Math.PI; g.add(m); } }
-    g.add(this.arrow(Math.min(L * .64, 1.2)));
-    const caisse = this.compact(g); caisse.name = 'body';
-    out.add(this.compact(chassis), caisse, this.blob(L + .3, W + .3));
-    out.userData.body = caisse;
+    const out = new THREE.Group(), body = new THREE.Group(), col = this.COLORS[ck].hex, W = BUS_W, key = L > 2.2 ? 'bus3' : 'bus2', G = this.geos;
+    if (!G[key]) G[key] = { paint: this.modelGeo(key + '_paint'), top: this.modelGeo(key + '_detail', y => y >= .31), low: this.modelGeo(key + '_detail', y => y < .31) };
+    const paint = this.mat('bp' + ck, () => new THREE.MeshPhysicalMaterial({ color: col, vertexColors: true, roughness: .34, clearcoat: .6, clearcoatRoughness: .22, envMapIntensity: .3 }));
+    const det = this.mat('bd', () => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .3, clearcoat: .6, clearcoatRoughness: .15, envMapIntensity: .45 }));
+    body.add(this.mesh(G[key].paint, paint), this.mesh(G[key].top, det, 0, 0, 0, false));
+    if (world === 'neon') { const st = this.mat('strip' + ck, () => new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.5 })); for (const sz of [-1, 1]) body.add(this.mesh(this.rbox(L - .3, .03, .02, .01, 1), st, 0, .16, sz * (W / 2 + .004), false)); }
+    if (world === 'sakura') { const f = this.flower(); for (const sz of [-1, 1]) { const m = new THREE.Mesh(this.geos.flowerG, f); m.position.set(-L / 2 + .3, .4, sz * (W / 2 + .007)); m.rotation.y = sz > 0 ? 0 : Math.PI; body.add(m); } }
+    body.name = 'body'; out.add(this.mesh(G[key].low, det), body, this.blob(L + .3, W + .3));
+    out.userData.body = body;
     return out;
   }
   // ombre de contact douce (occlusion au sol), partagée par tous les objets
@@ -214,12 +205,12 @@ export class Board3D {
   // Figurines monochromes instanciées : ombre de contact, corps, tête.
   peopleSet(n) {
     const G = this.geos, add = m => { m.frustumCulled = false; this.root.add(m); return m; };
-    if (!G.pBody) { G.pBody = new THREE.CapsuleGeometry(.15, .15, 8, 20); G.pHead = new THREE.SphereGeometry(.19, 24, 18); }
+    if (!G.pFig) G.pFig = this.modelGeo('fig_fig');
     if (!G.blobG) this.blob(1, 1);
     const fig = this.mat('fig', () => new THREE.MeshPhysicalMaterial({ roughness: .4, clearcoat: .45, clearcoatRoughness: .3, envMapIntensity: .25 }));
     const parts = [ { im: add(new THREE.InstancedMesh(G.blobG, this.mats.get('blob'), n)), off: [0, .006, 0], sc: [.6, 1, .5] },
-      { im: add(new THREE.InstancedMesh(G.pBody, fig, n)), off: [0, .3, 0], col: 0 }, { im: add(new THREE.InstancedMesh(G.pHead, fig, n)), off: [0, .68, 0], col: .1 } ];
-    parts[0].im.renderOrder = -1; parts[1].im.castShadow = parts[2].im.castShadow = true;
+      { im: add(new THREE.InstancedMesh(G.pFig, fig, n)), off: [0, .012, 0], sc: [1.2, 1.26, 1.2], col: 0 } ];
+    parts[0].im.renderOrder = -1; parts[1].im.castShadow = true;
     const set = { n, parts, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), sc: new THREE.Vector3(), c: new THREE.Color(), cols: new Array(n).fill(null) };
     for (let i = 0; i < n; i++) { this.hidePerson(set, i); for (const p of parts) if (p.col != null) p.im.setColorAt(i, set.c.set(0xffffff)); }
     return set;

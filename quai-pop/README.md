@@ -1,4 +1,4 @@
-# Quai Pop · v2.0
+# Quai Pop · v2.1
 
 Jeu de logique en portrait, en 3D : on libère les bus du parking dans le bon ordre pour vider la foule sans saturer le quai. 20 niveaux, 4 destinations. Gratuit, sans publicité, sans compte, hors ligne, aucune requête réseau.
 
@@ -35,3 +35,9 @@ Clé `localStorage` propre : `quaipop.save` (version 1) — niveaux terminés, d
 ## Mode test
 
 `index.html?test` expose `window.QP_TEST` (état, actions, géométrie) pour les vérifications automatiques. Rien n'est exposé sans ce paramètre.
+
+## Modèles 3D (v2.1)
+
+Les bus (2 et 3 cases) et la figurine sont modelés dans Blender (`quai-pop-modeles.blend`, scène « Jeu »), puis exportés dans `models.js` :
+positions, normales et couleur de base par sommet. `render3d.js` les charge sans dépendance supplémentaire. La peinture du bus est teintée
+par la couleur du niveau ; vitres, roues, phares et flèche gardent leur couleur propre. Créations originales.

@@ -2,7 +2,7 @@
 // La logique vit dans engine.js : ici on ne fait qu'afficher l'état et rejouer, en animation, la liste d'événements d'un coup.
 (function(){
 'use strict';
-const VERSION='2.0';
+const VERSION='2.1';
 const D=window.QP_DATA, E=window.QP_ENGINE;
 const $=id=>document.getElementById(id);
 const app=$('app'), cv=$('cv'), ctx=cv.getContext('2d');
