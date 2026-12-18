@@ -246,7 +246,7 @@ const $=id=>document.getElementById(id);
 if(!window.THREE){ $('err').style.display='flex'; return; }
 const T3=THREE,glc=$('gl'),fxc=$('fx'),fx=fxc.getContext('2d');
 const CS=8,K3=7,WS=7632,C=WS/2,GW=WS/CS,GH=WS/CS,GC=48,GN=WS/GC;
-const RZ=[230,1170,1970,2670,3330,3800],EDGE=RZ[5],NZ=[12,18,21,24],MAXD=80,RMAX=[208,178,152,142],NCR=22,NCRAT=384,VERSION='v38';   // v33 : carte deux fois plus large ; RZ[4] = bord jouable, RZ[5] = bord de l'anneau réservé à la 5e zone
+const RZ=[230,1170,1970,2670,3330,3800],EDGE=RZ[5],NZ=[12,18,21,24],MAXD=80,RMAX=[208,178,152,142],NCR=22,NCRAT=384,VERSION='v39';   // v33 : carte deux fois plus large ; RZ[4] = bord jouable, RZ[5] = bord de l'anneau réservé à la 5e zone
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const col=h=>new T3.Color(h).convertSRGBToLinear();
 const TYPES=[
@@ -1874,7 +1874,8 @@ function render(dt){ if(glc.clientWidth!==vw||glc.clientHeight!==vh)resize(); co
   if(tool>=3){ u.body.position.y=Math.sin(time*40)*P.dig*.8; for(const w of u.wh)w.rotation.y=-P.step*.6; u.drum.rotation.y=time*10*(P.dig>.1?1:.15); for(let i=0;i<u.teeth.length;i++){ const a=time*10*(P.dig>.1?1:.15)+i*1.3; u.teeth[i].position.y=14+Math.sin(a)*15; u.teeth[i].position.x=u.drum.position.x+Math.cos(a)*15; u.teeth[i].rotation.z=a-1.57; } }
   else { const sw=Math.sin(P.step)*.7; u.legL.rotation.z=sw;u.legR.rotation.z=-sw; u.body.position.y=Math.abs(Math.sin(P.step))*2.5;
     u.arm.rotation.z=tool===0?(P.dig>.2?Math.sin(time*20)*.9-.2:.2):0; if(u.bit)u.bit.rotation.x=time*30*P.dig; if(u.beam){ const L=T.R*.9*P.dig; u.beam.visible=L>4; u.beam.scale.y=Math.max(1,L); u.beam.position.x=26+L/2; } }
-  const sx=P.ax!==undefined?P.ax:P.x+P.fx*T.R*.5,sy=P.ay!==undefined?P.ay:P.y+P.fy*T.R*.5; digRing.visible=!pOn; digRing.position.set(sx,Math.max(1.5,hAt(sx,sy)*K3*.25+1.5),sy); digRing.scale.set(T.R,T.R,1); digRing.material.opacity=.25+.5*P.dig; digRing.rotation.z=time*.8;
+  const sx=P.ax!==undefined?P.ax:P.x+P.fx*T.R*.5,sy=P.ay!==undefined?P.ay:P.y+P.fy*T.R*.5; digRing.visible=!pOn&&!fpWas;   // v39 : le cercle de minage sert en vue aérienne ; en 1re personne le viseur suffit, le cercle ne faisait que barrer le sol
+   digRing.position.set(sx,Math.max(1.5,hAt(sx,sy)*K3*.25+1.5),sy); digRing.scale.set(T.R,T.R,1); digRing.material.opacity=.25+.5*P.dig; digRing.rotation.z=time*.8;
   // barrière et base
   { const R=RZ[Math.min(4,S.up.zone+1)]; barrier.visible=true; barrier.position.set(C,28,C); barrier.scale.set(R,56,R); const tx=barrier.userData.tx; tx.repeat.set(R/7,1); tx.offset.x=time*.25; }
   { const bp=baseG.userData.pop||0; if(bp>0){ baseG.userData.pop=Math.max(0,bp-dt*2.2); const k=1+Math.sin(bp*3.1416)*.1; baseG.scale.set(k,k,k); } }
