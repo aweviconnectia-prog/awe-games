@@ -170,6 +170,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   #bbtn,#ubtn{bottom:10px;font-size:15px;padding:8px 13px}
   #fpact{width:72px;height:72px;bottom:calc(78px + env(safe-area-inset-bottom));font-size:12px}
 }
+
+/* v38 : cadres mission et contrat réduits d'environ 40 %, en vertical comme en paysage */
+body #lcol{gap:4px;max-width:min(66vw,420px)}
+body #goal,body #ctr,body.hudB #goal,body.hudB #ctr{font-size:10px;line-height:1.25;padding:4px 8px 5px;border-radius:8px}
+body.hudB #goal{padding-left:13px}
+body.hudB #goal::before{left:5px;top:5px;bottom:5px;width:2px}
+body #goal small,body #ctr small,body.hudB #goal small{font-size:7.5px;letter-spacing:.1em;margin-bottom:1px}
+body #ctr i{height:3px;margin-top:3px}
+@media (orientation:landscape) and (max-height:540px){ body #lcol{max-width:min(46vw,420px)} }
 </style>
 </head>
 <body>
@@ -237,7 +246,7 @@ const $=id=>document.getElementById(id);
 if(!window.THREE){ $('err').style.display='flex'; return; }
 const T3=THREE,glc=$('gl'),fxc=$('fx'),fx=fxc.getContext('2d');
 const CS=8,K3=7,WS=7632,C=WS/2,GW=WS/CS,GH=WS/CS,GC=48,GN=WS/GC;
-const RZ=[230,1170,1970,2670,3330,3800],EDGE=RZ[5],NZ=[12,18,21,24],MAXD=80,RMAX=[208,178,152,142],NCR=22,NCRAT=384,VERSION='v37';   // v33 : carte deux fois plus large ; RZ[4] = bord jouable, RZ[5] = bord de l'anneau réservé à la 5e zone
+const RZ=[230,1170,1970,2670,3330,3800],EDGE=RZ[5],NZ=[12,18,21,24],MAXD=80,RMAX=[208,178,152,142],NCR=22,NCRAT=384,VERSION='v38';   // v33 : carte deux fois plus large ; RZ[4] = bord jouable, RZ[5] = bord de l'anneau réservé à la 5e zone
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const col=h=>new T3.Color(h).convertSRGBToLinear();
 const TYPES=[
