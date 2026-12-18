@@ -155,6 +155,21 @@ body.hudB #sbtn .hbtn,body.hudB #rot{width:32px;height:30px;padding:0;border:non
 body.hudB #ubtn{background:linear-gradient(180deg,rgba(84,30,18,.82),rgba(46,14,8,.82));border:1.5px solid #ff8563;color:#ffe2da;border-radius:4px 16px 4px 16px;box-shadow:0 0 18px rgba(255,133,99,.55),inset 0 0 14px rgba(255,133,99,.28)}
 body.hudB #bbtn{background:linear-gradient(180deg,rgba(11,64,68,.84),rgba(6,34,40,.84));border:1.5px solid #6ff0e0;color:#dffaf6;border-radius:16px 4px 16px 4px;box-shadow:0 0 18px rgba(79,216,207,.6),inset 0 0 14px rgba(79,216,207,.28)}
 #ppause.on{background:#ff8563;color:#12171d;border-color:#ff8563}
+
+/* v37 : rotation d'écran. iOS grossit le texte en paysage si on ne le bloque pas : c'est ce qui écrasait l'interface */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (orientation:landscape) and (max-height:540px){
+  #hud{padding:6px 12px;gap:5px}
+  #lcol{max-width:min(62vw,560px);gap:4px}
+  #goal,#ctr,#off,#wav{font-size:12px;padding:4px 9px;line-height:1.25}
+  #goal small,#ctr small,#off small,#wav small{font-size:9.5px}
+  #ctr i{margin-top:3px}
+  #money{font-size:17px}
+  .chip{padding:4px 9px}
+  #radar{width:70px;height:70px}
+  #bbtn,#ubtn{bottom:10px;font-size:15px;padding:8px 13px}
+  #fpact{width:72px;height:72px;bottom:calc(78px + env(safe-area-inset-bottom));font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -222,7 +237,7 @@ const $=id=>document.getElementById(id);
 if(!window.THREE){ $('err').style.display='flex'; return; }
 const T3=THREE,glc=$('gl'),fxc=$('fx'),fx=fxc.getContext('2d');
 const CS=8,K3=7,WS=7632,C=WS/2,GW=WS/CS,GH=WS/CS,GC=48,GN=WS/GC;
-const RZ=[230,1170,1970,2670,3330,3800],EDGE=RZ[5],NZ=[12,18,21,24],MAXD=80,RMAX=[208,178,152,142],NCR=22,NCRAT=384,VERSION='v36';   // v33 : carte deux fois plus large ; RZ[4] = bord jouable, RZ[5] = bord de l'anneau réservé à la 5e zone
+const RZ=[230,1170,1970,2670,3330,3800],EDGE=RZ[5],NZ=[12,18,21,24],MAXD=80,RMAX=[208,178,152,142],NCR=22,NCRAT=384,VERSION='v37';   // v33 : carte deux fois plus large ; RZ[4] = bord jouable, RZ[5] = bord de l'anneau réservé à la 5e zone
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const col=h=>new T3.Color(h).convertSRGBToLinear();
 const TYPES=[
@@ -1423,11 +1438,24 @@ function hud(){ $('money').textContent=fmt(S.money); const c=cap(),n=held();
   $('ubtn').classList.toggle('can',Object.keys(UP).some(k=>S.up[k]<UP[k].max&&S.money>=cost(k))); }
 function quests(){ let q=QUESTS[S.q],n=0; while(q&&q.ok()&&n++<4){ S.money+=q.r; texts.push({x:P.x,y:P.y,h:110+n*26,t:-n*.4,s:'MISSION RÉUSSIE'+(q.r?'  +'+fmt(q.r):''),col:'#ffd166',big:true}); snd('mission',(n-1)*.55); S.q++; q=QUESTS[S.q]; hudT=0; } }
 
-function resize(){ const dpr=Math.min(window.devicePixelRatio||1,qual.pr); vw=glc.clientWidth;vh=glc.clientHeight; renderer.setPixelRatio(dpr); renderer.setSize(vw,vh,false);
+// v37 : focale de la vue 1re personne adaptée à l'orientation (en paysage, 72° de hauteur donnaient un grand-angle qui déformait tout)
+function fpFov(){ const a=(vw&&vh)?vw/vh:.5; if(a<1)return 72; return Math.max(48,Math.min(72,2*Math.atan(Math.tan(42.5*Math.PI/180)/a)*180/Math.PI)); }
+// l'outil tenu en main garde la même taille à l'écran et reste en bas à droite, quelle que soit l'orientation
+const vmB={x:9,y:-11,k:1};
+function vmPlace(){ const t=Math.tan(fpFov()*Math.PI/360),k=t/Math.tan(36*Math.PI/180),a=(vw&&vh)?vw/vh:.5,hw=28*t*a; vmB.k=k; vmB.y=-11*k; vmB.x=9*k+Math.max(0,hw-9.36*k)*.55; vm.scale.setScalar(.62*k); }
+function resize(){ const dpr=Math.min(window.devicePixelRatio||1,qual.pr); const nw=glc.clientWidth||innerWidth,nh=glc.clientHeight||innerHeight; if(!nw||!nh)return; const chg=nw!==vw||nh!==vh; vw=nw;vh=nh; renderer.setPixelRatio(dpr); renderer.setSize(vw,vh,false);
+  if(chg){ joy=null; look=null; try{ptrs.clear()}catch(_){} }
+  vmPlace(); if(fpWas){ camera.fov=fpFov(); camera.near=2; }
   fxc.width=Math.round(vw*Math.min(window.devicePixelRatio||1,2));fxc.height=Math.round(vh*Math.min(window.devicePixelRatio||1,2)); camera.aspect=vw/vh;
   const lift=shopOpen?.22:bm?(planOn()&&bm.t!=='sel'&&!bm.mv?.1:.07):0; if(lift)camera.setViewOffset(vw,vh,0,vh*lift,vw,vh); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
 const qual={pr:2,fps:60,t:0,n:0,step:0};
-addEventListener('resize',resize);
+// v37 : sur téléphone, l'événement de rotation arrive avant que l'écran ait sa nouvelle taille. On remesure donc plusieurs fois, et on vérifie à chaque image
+let rzT=[]; function rzBurst(){ rzT.forEach(clearTimeout); rzT=[50,150,350,700,1300].map(t=>setTimeout(resize,t)); resize(); }
+addEventListener('resize',rzBurst); addEventListener('orientationchange',rzBurst);
+if(window.visualViewport)visualViewport.addEventListener('resize',rzBurst);
+try{ if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',rzBurst); }catch(_){}
+try{ new ResizeObserver(()=>{ if(glc.clientWidth!==vw||glc.clientHeight!==vh)resize(); }).observe(glc); }catch(_){}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden)rzBurst(); });
 
 function moveTo(o,x,y,sp,dt){ const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy); if(d<8)return true; const s=Math.min(d,sp*dt); o.x+=dx/d*s;o.y+=dy/d*s; return false; }
 // creuse autour d'un point : abaisse le relief, renvoie le minerai retiré (out[zone])
@@ -1792,7 +1820,7 @@ const BLOOM=(function(){ try{ const qs=new T3.Scene(),qc=new T3.OrthographicCame
       mB.uniforms.t.value=A.texture; mB.uniforms.d.value.set(1/A2.width,0); pass(mB,B2); mB.uniforms.t.value=B2.texture; mB.uniforms.d.value.set(0,1/A2.height); pass(mB,A2);
       mC.uniforms.a.value=A.texture; mC.uniforms.b.value=A2.texture; mC.uniforms.k.value=k; pass(mC,null); }catch(e){ bad=1; try{renderer.setRenderTarget(null)}catch(_){} } renderer.autoClear=keep; }; }catch(e){ return null; } })();
 const shA=new T3.Vector3(),shB=new T3.Vector3(); let bloomF=1;
-function render(dt){ const tool=S.up.tool,T=TOOLS[tool];
+function render(dt){ if(glc.clientWidth!==vw||glc.clientHeight!==vh)resize(); const tool=S.up.tool,T=TOOLS[tool];
   // jour et nuit
   const an=dayT/DAY*6.283,el=Math.sin(an),f=Math.max(0,Math.min(1,(el+.2)/.5)),ff=f*f*(3-2*f); bloomF=ff;
   scene.background.copy(cNight.bg).lerp(cDay.bg,ff); scene.fog.color.copy(cNight.hz).lerp(cDay.hz,ff); dome.material.color.copy(scene.fog.color); sun.color.copy(cNight.sun).lerp(cDay.sun,ff); sun.intensity=LOOK?.7+.5*ff:.7+.62*ff; fill.intensity=LOOK==='A'?.3-.06*ff:.3-.2*ff; if(Math.abs(ff-vigF)>.02){ vigF=ff; $('vig').style.opacity=(LOOK==='A'?1-.25*ff:LOOK==='B'?1-.75*ff:1-ff).toFixed(2); } craterMat.opacity=.16+.26*ff;
@@ -1800,7 +1828,7 @@ function render(dt){ const tool=S.up.tool,T=TOOLS[tool];
   hemi.color.copy(cNight.hs).lerp(cDay.hs,ff); hemi.groundColor.copy(cNight.hg).lerp(cDay.hg,ff); hemi.intensity=LOOK?.34-.04*ff:.34+.12*ff; stars.material.opacity=1-.8*ff; lamp.intensity=(1-ff)*(LOOK?1.2:2.1);
   decT-=dt; if(decT<=0){ decT=1.5; syncDecor(); syncPiles(); syncDepAO(); }
   // vue 1re personne : bascule de la caméra et de l'interface
-  const fpa=fpA(); if(fpa!==fpWas){ fpWas=fpa; document.body.classList.toggle('fpa',fpa); camera.fov=fpa?72:FOV; camera.near=fpa?2:10; camera.updateProjectionMatrix(); vm.visible=false; pl.visible=!fpa||!S.landed; joy=null; look=null; fpUI(); }
+  const fpa=fpA(); if(fpa!==fpWas){ fpWas=fpa; document.body.classList.toggle('fpa',fpa); camera.fov=fpa?fpFov():FOV; camera.near=fpa?2:10; camera.updateProjectionMatrix(); vmPlace(); vm.visible=false; pl.visible=!fpa||!S.landed; joy=null; look=null; fpUI(); }
   // caméra orbitale
   const pOn=planOn(); cam.pl+=((pOn?1:0)-cam.pl)*Math.min(1,dt*5); if(Math.abs(cam.pl-(pOn?1:0))<.002)cam.pl=pOn?1:0; const pe=cam.pl*cam.pl*(3-2*cam.pl);
   cam.yaw+=(cam.yawT-cam.yaw)*Math.min(1,dt*6); const dz=(tool>=4?1.25:tool>=3?1.1:1); cam.dist+=(cam.distT*dz-cam.dist)*Math.min(1,dt*4); cam.pd+=(cam.pdT-cam.pd)*Math.min(1,dt*10);
@@ -1822,7 +1850,7 @@ function render(dt){ const tool=S.up.tool,T=TOOLS[tool];
   WX.gT-=dt; if(WX.gT<=0){ WX.gust=WX.gust?0:1; WX.gT=WX.gust?14:70+Math.random()*60; } WX.g+=(WX.gust-WX.g)*Math.min(1,dt*.6); scene.fog.near-=WX.g*420*(1-pe);
   { const w=26+WX.g*150,wx=w*.94,wz=w*.34,p=dust.p; for(let i=0;i<dust.n;i++){ const k=i*3; p[k]+=wx*dt;p[k+2]+=wz*dt;p[k+1]+=Math.sin(time*.7+i)*3*dt; if(p[k]-lx>700)p[k]-=1400; else if(p[k]-lx<-700)p[k]+=1400; if(p[k+2]-lz>700)p[k+2]-=1400; else if(p[k+2]-lz<-700)p[k+2]+=1400; }
     dust.m.geometry.attributes.position.needsUpdate=true; dust.m.material.opacity=(.22+.5*WX.g)*(1-pe); }
-  if(fpa){ pl.visible=false; vm.visible=tool<3; fpShot=Math.max(0,fpShot-dt); const bob=Math.sin(P.step)*P.mv,sh=P.dig*Math.sin(time*42)*.35; vm.position.set(9+bob*.8+sh,-11-Math.abs(bob)*.9+sh*.6,-28+fpShot*14); vm.userData.tip.rotation.y=time*30*P.dig; vm.userData.flash.material.opacity=fpShot>0?fpShot*6:P.dig*.35;
+  if(fpa){ pl.visible=false; vm.visible=tool<3; fpShot=Math.max(0,fpShot-dt); const bob=Math.sin(P.step)*P.mv,sh=P.dig*Math.sin(time*42)*.35; vm.position.set(vmB.x+(bob*.8+sh)*vmB.k,vmB.y+(-Math.abs(bob)*.9+sh*.6)*vmB.k,-28+fpShot*14); vm.userData.tip.rotation.y=time*30*P.dig; vm.userData.flash.material.opacity=fpShot>0?fpShot*6:P.dig*.35;
     let tgt=0; if(bugs.length){ for(const g of bugs){ const dx=g.x-P.x,dy=g.y-P.y,d=Math.hypot(dx,dy); if(d>1&&d<170+BUG[g.k].r&&Math.acos(Math.max(-1,Math.min(1,(dx*P.fx+dy*P.fy)/d)))<.42){ tgt=2; break; } } } if(!tgt&&P.dig>.3)tgt=1;
     if(tgt!==fpTgt){ fpTgt=tgt; $('xh').className=tgt===2?'bug':tgt===1?'dig':''; $('fpact').textContent=tgt===2?'FRAPPER':'MINER'; }
     const fj=$('fjb'); if(joy){ fj.style.display='block'; fj.style.left=joy.ox+'px'; fj.style.top=joy.oy+'px'; const kx=joy.x-joy.ox,ky=joy.y-joy.oy,kl=Math.hypot(kx,ky),kk=kl>48?48/kl:1; fj.firstChild.style.transform='translate('+(kx*kk)+'px,'+(ky*kk)+'px)'; } else if(fj.style.display!=='none')fj.style.display='none'; }
