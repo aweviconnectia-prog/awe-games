@@ -115,11 +115,16 @@ function layout(){
   Object.assign($('next').style,{top:px(R.st.y+4),height:px(24)});
   Object.assign($('qHit').style,{top:px(R.st.y),height:px(R.st.h)});
   Object.assign($('ctl').style,{top:px(R.ctl.y),height:px(R.ctl.h)});
-  const below=R.g.y+hG-(GEO.oy+H+c*.2), above=GEO.oy-Z-c*.2-R.g.y;
-  $('tip').style.top=px(below>=50?GEO.oy+H+c*.2+(below-46)/2:above>=50?R.g.y+(above-46)/2:R.g.y+4); $('toast').style.top=px(Math.max(R.g.y+2,GEO.oy-Z-36));
+  placeTip(); $('toast').style.top=px(Math.max(R.g.y+2,GEO.oy-Z-36));
   for(const b of ['lose','help']) $(b).style.bottom=px(Hd-R.ctl.y+6);
   SPR.clear(); layerKey=''; buildBg(); dirty=true;
 }
+// Bulle de conseil : jamais sur un bus. Sous le plateau, sinon au-dessus, sinon sur le quai (ou sur la station si le conseil montre le quai).
+function placeTip(){ if(!GEO) return; const {c,Z,oy,gh,K}=GEO, H=gh*K*c, th=$('tip').offsetHeight||48;
+  const below=R.g.y+R.g.h-(oy+H+c*.2), above=oy-Z-c*.2-R.g.y; let y;
+  if(below>=th+4) y=oy+H+c*.2+(below-th)/2; else if(above>=th+4) y=R.g.y+(above-th)/2;
+  else y=focus==='bay4'?R.st.y+R.st.h-th-14:R.q.y+(R.q.h-th)/2;
+  $('tip').style.top=y+'px'; }
 // rectangle au sol (projeté) d'un bus du parking, déjà réduit à 90 % de la voie
 function busRect(b){ const {c,K,ox,oy}=GEO, pw=c*.07, pl=c*.06, horiz=b.dir==='E'||b.dir==='O';
   const x=ox+b.x*c+(horiz?pl:pw), y=oy+b.y*c*K+(horiz?pw:pl)*K;
@@ -709,7 +714,7 @@ const TIPS={
   l9:{text:'Nouvelle couleur : le vert pomme, avec sa feuille. Les symboles de couleur s’activent dans la pause.'},
   l15:{text:'Nouvelle couleur : le bleu roi, avec son étoile. Les symboles de couleur s’activent dans la pause.'}};
 function showTip(k,o){ if(SV.tuto[k]) return; SV.tuto[k]=true; save(); tipKey=k; $('tipT').textContent=TIPS[k].text; $('tip').classList.add('on'); say(TIPS[k].text);
-  focus=o&&o.bus!=null?'bus'+o.bus:o&&o.focus||null; clearTimeout(tipTimer); tipTimer=setTimeout(hideTip,o&&o.ms||7000); dirty=true; startLoop(); }
+  focus=o&&o.bus!=null?'bus'+o.bus:o&&o.focus||null; placeTip(); clearTimeout(tipTimer); tipTimer=setTimeout(hideTip,o&&o.ms||7000); dirty=true; startLoop(); }
 function hideTip(){ $('tip').classList.remove('on'); tipKey=null; focus=null; clearTimeout(tipTimer); dirty=true; }
 $('tipX').onclick=hideTip;
 function tutoStart(){ const id=G.id, s=G.state, P=G.P;
