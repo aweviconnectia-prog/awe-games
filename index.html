@@ -45,7 +45,7 @@ html,body{height:100%;overflow:hidden;background:#173f42;font-family:Fredoka,ui-
 #g1{left:calc(50% - var(--off3))}#g2{left:50%}#g3{left:calc(50% + var(--off3))}
 .float{position:absolute;left:50%;bottom:40.8%;width:calc(var(--gu)*36);aspect-ratio:1;transform:translateX(-50%);animation:bob 4.2s ease-in-out infinite}
 #g2 .float{animation-delay:-2.1s}
-#g3 .float{bottom:39.2%;animation:none;cursor:default}
+#g3 .float{animation-delay:-1s}
 @keyframes bob{50%{transform:translate(-50%,calc(var(--gu)*-1.8))}}
 .globe{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#cfd3d4;
   box-shadow:0 0 0 calc(var(--gu)*1.2) var(--cream),0 0 0 calc(var(--gu)*2) #c79f63,0 calc(var(--gu)*4) calc(var(--gu)*7) rgba(0,0,0,.4),0 0 calc(var(--gu)*12) rgba(255,214,140,.35)}
@@ -54,7 +54,7 @@ html,body{height:100%;overflow:hidden;background:#173f42;font-family:Fredoka,ui-
   background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.75) 0,rgba(255,255,255,.18) 13%,rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 56%,rgba(10,30,32,.42) 100%)}
 .beam{position:absolute;left:50%;top:58.2%;width:calc(var(--gu)*26);height:calc(var(--gu)*13);transform:translateX(-50%);
   background:radial-gradient(ellipse at 50% 100%,rgba(255,215,120,.75),rgba(255,215,120,0) 70%);filter:blur(calc(var(--gu)*1));animation:glow 4.2s ease-in-out infinite}
-#g2 .beam{animation-delay:-2.1s}#g3 .beam{animation-delay:-1s;opacity:.55}
+#g2 .beam{animation-delay:-2.1s}#g3 .beam{animation-delay:-1s}
 @keyframes glow{50%{opacity:.6}}
 .ped{position:absolute;left:50%;top:60.2%;width:calc(var(--gu)*33);height:calc(var(--gu)*9.4);transform:translateX(-50%)}
 .ped i{position:absolute;left:0;right:0;border-radius:50%}
@@ -117,21 +117,16 @@ body.go .game.sel .float{animation:none;transform:translateX(-50%) scale(2.4);tr
     <button class="play" id="play2" type="button">JOUER</button>
   </section>
 
-  <section class="game" id="g3" aria-label="Prochain jeu">
+  <section class="game" id="g3" aria-label="Prisme">
     <div class="beam"></div>
-    <div class="ped"><i class="base"></i><i class="rim"></i><i class="top" style="filter:saturate(.6) brightness(.9)"></i></div>
-    <div class="float"><svg class="cloth" viewBox="0 0 200 200" aria-hidden="true">
-      <defs><linearGradient id="cl" x1="0" x2="1"><stop offset="0" stop-color="#dcc79f"/><stop offset=".35" stop-color="#fbf1dc"/><stop offset=".7" stop-color="#efe0c2"/><stop offset="1" stop-color="#cbb184"/></linearGradient>
-      <linearGradient id="sh" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#6b4f2a" stop-opacity=".28"/></linearGradient></defs>
-      <path d="M100 18C62 18 46 40 42 70C38 100 36 128 24 150C18 162 14 176 10 192C40 186 60 196 82 190C102 196 120 186 140 192C160 196 176 186 190 192C186 176 182 162 176 150C164 128 162 100 158 70C154 40 138 18 100 18Z" fill="url(#cl)"/>
-      <path d="M70 60C66 100 60 140 52 190M100 40C100 90 98 140 96 192M130 60C134 100 140 140 150 190" stroke="#b99a68" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M10 192C40 186 60 196 82 190C102 196 120 186 140 192C160 196 176 186 190 192L190 200L10 200Z" fill="url(#sh)"/>
-      <ellipse cx="82" cy="44" rx="22" ry="12" fill="#fff" opacity=".45"/></svg></div>
-    <div class="label"><b>BIENTÔT</b><small>Prochain jeu</small></div>
+    <div class="ped"><i class="base"></i><i class="rim"></i><i class="top"></i></div>
+    <div class="float" id="open3" role="button" aria-label="Jouer à Prisme"><div class="globe"><img src="img/prisme.jpg" alt=""></div></div>
+    <div class="label"><b>PRISME</b><small id="st3">Empile la lumière</small></div>
+    <button class="play" id="play3" type="button">JOUER</button>
   </section>
 
   <div id="foot" class="abs"><button id="inst" type="button" hidden>Installer l'appli</button></div>
-  <div id="ver">AWE Games · v3.1</div>
+  <div id="ver">AWE Games · v4</div>
 </main>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
@@ -157,6 +152,8 @@ let going=false;
 const go=(sec,url)=>()=>{ if(going)return; going=true; $(sec).classList.add('sel'); document.body.classList.add('go'); setTimeout(()=>{ try{sessionStorage.setItem('awe','1')}catch(e){} location.href=url; },560); };
 $('play1').onclick=$('open1').onclick=go('g1','astromine/index.html#awe');
 $('play2').onclick=$('open2').onclick=go('g2','karcher/index.html#awe');
+try{ const q=JSON.parse(localStorage.getItem('prisme.save')||'null'); if(q&&q.best>0){ $('st3').textContent='Record · '+q.best+' étages'; } }catch(e){}
+$('play3').onclick=$('open3').onclick=go('g3','prisme/index.html#awe');
 addEventListener('pageshow',e=>{ if(e.persisted){ going=false; document.body.classList.remove('go'); for(const g of document.querySelectorAll('.game.sel'))g.classList.remove('sel'); } });
 // installation sur l'écran d'accueil
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
