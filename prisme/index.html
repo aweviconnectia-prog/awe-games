@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#05050a;color:var(--ink);font-family:Outfit,system-ui,sans-serif;font-weight:200;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-.hide{opacity:0!important;pointer-events:none!important}
+.hide{opacity:0!important;pointer-events:none!important}.hide *{pointer-events:none!important}
 .gone{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #zone.gold{color:var(--gold)}
 .rb{position:absolute;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;background:var(--glass);border:1px solid var(--line);pointer-events:auto;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rb svg{width:18px;height:18px}
-#snd{right:16px} #bHub{left:16px}
+#bMenu{right:16px} #bHub{left:16px}
 #ver{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:10px;letter-spacing:.14em;opacity:.45;pointer-events:none;font-weight:300}
 </style>
 <canvas id="cv"></canvas>
@@ -42,9 +42,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div id="perfect">PARFAIT</div>
   <div id="zone"></div>
   <button class="rb gone" id="bHub" aria-label="Retour à AWE Games"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
-  <button class="rb" id="snd" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13l-4.5-4H4z"/><path id="sw1" d="M15 9.2a4 4 0 0 1 0 5.6"/><path id="sw2" d="M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>
+  <button class="rb" id="bMenu" aria-label="Menu et pause"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 7v10M14.5 7v10"/></svg></button>
 </div>
-<div id="ver">PRISME · v0.5</div>
+<div id="ver">PRISME · v0.6</div>
 
 <style>
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .6s;padding:calc(9vh + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));pointer-events:none}
@@ -117,8 +117,48 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="sp" style="flex:1"></div>
   <button class="cta" id="bGlassBack" style="margin-top:14px;width:min(260px,70vw)">RETOUR</button>
 </div>
+<style>
+#menu .sc{width:100%;max-width:400px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mst{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left}
+.mst small{display:block;font-size:10.5px;letter-spacing:.2em;opacity:.6;font-weight:300}
+.mst b{display:block;font-size:24px;font-weight:200;margin-top:2px;font-variant-numeric:tabular-nums}
+.mst.now b{color:var(--gold)}
+.mst.wide{grid-column:span 2}.mst.wide b{font-size:13px;font-weight:300;letter-spacing:.04em;line-height:1.4}
+.mbtns{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.mbtns .cta{width:100%}
+.msec{font-size:10.5px;letter-spacing:.26em;opacity:.55;font-weight:300;text-align:left;margin-top:4px}
+.slid{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.slid span{width:74px;text-align:left;font-size:12px;letter-spacing:.16em;font-weight:300}
+.slid output{width:34px;text-align:right;font-size:12px;opacity:.7;font-variant-numeric:tabular-nums}
+.slid input{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:rgba(255,255,255,.2);outline:none;touch-action:pan-x}
+.slid input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 12px rgba(255,150,90,.6)}
+.slid input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
+.mrow{display:flex;gap:8px}.mrow .cta{flex:1;width:auto;padding:12px 0;font-size:11.5px}
+</style>
+<div id="menu" class="panel hide" role="dialog" aria-label="Menu">
+  <div class="head"><div class="ttl" id="mTtl">PAUSE</div><div class="cur" id="mShards">✦ 0</div></div>
+  <div class="sc">
+    <div class="mstats">
+      <div class="mst now" id="mNowBox"><small>EN COURS</small><b id="mNow">0</b></div>
+      <div class="mst"><small>RECORD</small><b id="mBest">0</b></div>
+      <div class="mst"><small>PARTIES</small><b id="mGames">0</b></div>
+      <div class="mst"><small>MEILLEURE SÉRIE</small><b id="mCombo">0</b></div>
+      <div class="mst wide"><small id="mDailyT">DÉFI DU JOUR</small><b id="mDaily"></b></div>
+    </div>
+    <div class="mbtns">
+      <button class="cta main" id="mResume">REPRENDRE</button>
+      <button class="cta" id="mNew">NOUVELLE PARTIE</button>
+      <div class="mrow"><button class="cta" id="mPhoto">PHOTO</button><button class="cta" id="mGlass">VERRES</button></div>
+    </div>
+    <div class="msec">SON</div>
+    <label class="slid"><span>MUSIQUE</span><input type="range" id="vMus" min="0" max="100" step="1"><output id="oMus"></output></label>
+    <label class="slid"><span>EFFETS</span><input type="range" id="vSfx" min="0" max="100" step="1"><output id="oSfx"></output></label>
+    <div class="mrow"><button class="cta" id="mMute">COUPER LE SON</button><button class="cta" id="mEco">QUALITÉ HAUTE</button></div>
+  </div>
+</div>
 <div id="story" class="panel hide">
-  <div class="head"><div class="ttl">STORY</div><div></div></div>
+  <div class="head"><div class="ttl" id="sTtl">PHOTO</div><div></div></div>
   <img id="sImg" alt="Image de ta partie à partager">
   <div class="lead" id="sHint">Appuie longuement sur l'image pour l'enregistrer dans tes photos</div>
   <div class="btns"><button class="cta main gone" id="bSShare">PARTAGER</button><button class="cta" id="bSClose">FERMER</button></div>
@@ -134,13 +174,13 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=id=>document.getElementById(id);
-const VERSION='0.5';
+const VERSION='0.6';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a);
 // dans AWE Games, le jeu vit dans le dossier prisme/ : un bouton ramène à l'accueil
 let HUB=false; try{ HUB=/\/prisme\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'||sessionStorage.getItem('awe')==='1'; }catch(e){}
 
 // ---------- sauvegarde (record, éclats, verres, défi du jour, réglages)
-const SV={best:0,shards:0,glass:'prisme',owned:['prisme'],daily:{d:'',done:false},eco:false,mute:false};
+const SV={best:0,shards:0,glass:'prisme',owned:['prisme'],daily:{d:'',done:false},eco:false,mute:false,vm:70,vs:60,games:0,bestCombo:0};
 try{ const o=JSON.parse(localStorage.getItem('prisme.save')||'null'); if(o)Object.assign(SV,o); else { SV.best=+localStorage.getItem('prisme.best')||0; SV.mute=localStorage.getItem('prisme.mute')==='1'; } }catch(e){}
 const persist=()=>{ try{ localStorage.setItem('prisme.save',JSON.stringify(SV)); }catch(e){} };
 
@@ -168,7 +208,7 @@ const TILT={uniforms:{tDiffuse:{value:null},dir:{value:new THREE.Vector2()},focu
     vec4 c=vec4(0.0); float w=0.0; for(int i=-4;i<=4;i++){ float f=float(i), g=exp(-f*f/8.0); c+=texture2D(tDiffuse,vUv+dir*f*s)*g; w+=g; } gl_FragColor=c/w; }`};
 const tiltH=new ShaderPass(TILT), tiltV=new ShaderPass(TILT); composer.addPass(tiltH); composer.addPass(tiltV);
 composer.addPass(new OutputPass());
-function applyEco(){ tiltH.enabled=tiltV.enabled=!SV.eco; bloom.strength=SV.eco?.3:.42; renderer.setPixelRatio(SV.eco?Math.min(DPR,1.4):DPR); resize(); $('bEco').textContent=SV.eco?'ÉCONOMIE':'HAUTE'; }
+function applyEco(){ tiltH.enabled=tiltV.enabled=!SV.eco; bloom.strength=SV.eco?.3:.42; renderer.setPixelRatio(SV.eco?Math.min(DPR,1.4):DPR); resize(); $('bEco').textContent=SV.eco?'ÉCONOMIE':'HAUTE'; if(PAUSED)$('mEco').textContent=SV.eco?'QUALITÉ ÉCO':'QUALITÉ HAUTE'; }
 
 // fond : dégradé de ciel qui change à chaque palier d'altitude (étoiles, aurore)
 const bgU={top:{value:new THREE.Color(0x0a0c1c)},bot:{value:new THREE.Color(0x020204)},hor:{value:new THREE.Color(0x000000)},horK:{value:0},glow:{value:new THREE.Color(0xff6a2a)},gk:{value:.07},stars:{value:0},aur:{value:0},time:{value:0}};
@@ -298,7 +338,7 @@ function audioInit(){ if(ac)return; try{ ac=new (window.AudioContext||window.web
   const comp=ac.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=3.5; comp.connect(ac.destination);
   master=ac.createGain(); master.gain.value=SV.mute?0:1; master.connect(comp);
   musicG=ac.createGain(); musicG.gain.value=0; musicG.connect(master);
-  sfxG=ac.createGain(); sfxG.gain.value=.9; sfxG.connect(master);
+  sfxG=ac.createGain(); sfxG.gain.value=sfxLvl(); sfxG.connect(master);
   rev=ac.createConvolver(); const L=ac.sampleRate*2.4, ir=ac.createBuffer(2,L,ac.sampleRate); for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2); } rev.buffer=ir;
   const rg=ac.createGain(); rg.gain.value=.32; rev.connect(rg); rg.connect(master);
   for(const n of['clink1','clink2','clink3','crystal','shards','smash','debris'])load('sfx/'+n+'.mp3').then(b=>BUF[n]=b).catch(()=>{});
@@ -309,7 +349,10 @@ function nextTrack(){ if(!ac)return; const T=TRACKS[trackI%TRACKS.length]; track
     musicG.gain.cancelScheduledValues(t); musicG.gain.setValueAtTime(0,t); musicG.gain.linearRampToValueAtTime(.55*duck,t+2.5);
     musicG.gain.setValueAtTime(.55*duck,t+Math.max(2.6,buf.duration-3)); musicG.gain.linearRampToValueAtTime(0,t+buf.duration);
     s.start(t); s.onended=()=>{ if(musicSrc===s)nextTrack(); }; musicSrc=s; }).catch(()=>{}); }
-function setDuck(v){ duck=v; if(!ac)return; const t=ac.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setTargetAtTime(.55*v,t,.4); }
+// v0.6 : niveaux réglables (menu) ; par défaut la musique passe devant et les chocs de verre sont adoucis
+const musLvl=()=>Math.pow(SV.vm/100,1.6)*.95, sfxLvl=()=>Math.pow(SV.vs/100,1.6)*1.15;
+function setDuck(v){ duck=v; if(!ac)return; const t=ac.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setTargetAtTime(musLvl()*v,t,.4); }
+function applyVol(){ if(!ac)return; const t=ac.currentTime; sfxG.gain.setTargetAtTime(sfxLvl(),t,.05); musicG.gain.cancelScheduledValues(t); musicG.gain.setTargetAtTime(musLvl()*duck,t,.05); }
 function play(name,vol=1,rate=1,delay=0){ if(!ac||!BUF[name])return; const s=ac.createBufferSource(),g=ac.createGain(); s.buffer=BUF[name]; s.playbackRate.value=rate; g.gain.value=vol; s.connect(g); g.connect(sfxG); s.start(ac.currentTime+delay); }
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function glassNote(midi,vol=.16,when=0,len=2.2){ if(!ac)return; const t=ac.currentTime+when, f=mtof(midi), g=ac.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.006); g.gain.exponentialRampToValueAtTime(.0006,t+len);
@@ -394,7 +437,7 @@ function gains(){ return S.score+S.perfects+4*S.gold+3*S.crackOk+2*S.ghostOk; }
 function gameOver(){ $('zone').classList.remove('on'); $('perfect').classList.remove('on'); S.mode='over'; S.endT=0; const c=cur; cur=null; S.combo=0; S.endShown=false;
   pieces.push({o:c,v:new THREE.Vector3(axis==='x'?dir*1.5:0,.4,axis==='z'?dir*1.5:0),w:new THREE.Vector3(rand(-2,2),rand(-.5,.5),rand(-2,2)),t:0,hit:false,big:3});
   play('smash',.6,.9); glassNote(deg(0,0),.12); glassNote(deg(2,0),.08,.12); vibrate([20,40,30]); setDuck(.45);
-  const best=S.score>SV.best; if(best)SV.best=S.score; const g=gains(); SV.shards+=g; persist();
+  const best=S.score>SV.best; if(best)SV.best=S.score; SV.games=(SV.games|0)+1; SV.bestCombo=Math.max(SV.bestCombo|0,S.maxCombo); const g=gains(); SV.shards+=g; persist();
   $('eScore').textContent=S.score; $('eRec').textContent=best&&S.score>0?'NOUVEAU RECORD':''; $('eGain').textContent='+'+g+' ✦ ÉCLATS'+(S.dailyNow?'  ·  DÉFI +50 ✦':''); $('eShards').textContent='✦ '+SV.shards; $('eBest').textContent='RECORD  '+SV.best;
   S.song={i:-1,t:0,iv:clamp(2.6/Math.max(1,stack.length),.045,.13)}; }
 // la tour qui chante : chaque étage s'allume de bas en haut avec sa note
@@ -415,35 +458,67 @@ $('gList').addEventListener('click',e=>{ const b=e.target.closest('.gc'); if(!b)
   if(!SV.owned.includes(g.id)){ if(SV.shards<g.cost){ glassNote(deg(0,-12),.06); return; } SV.shards-=g.cost; SV.owned.push(g.id); [0,2,4].forEach((d,i)=>glassNote(deg(d,12),.08,i*.08)); }
   G=g; SV.glass=g.id; persist(); glassUI(); if(S.mode==='title'){ reset(); cur.visible=false; syncMirror(cur); } });  // en fin de partie, le nouveau verre sert à la partie suivante
 $('bGlass').onclick=$('bGlassE').onclick=e=>{ e.stopPropagation(); audioInit(); glassUI(); $('glass').classList.remove('hide'); };
-$('bGlassBack').onclick=e=>{ e.stopPropagation(); $('glass').classList.add('hide'); titleUI(); $('eShards').textContent='✦ '+SV.shards; };
+$('bGlassBack').onclick=e=>{ e.stopPropagation(); $('glass').classList.add('hide'); titleUI(); $('eShards').textContent='✦ '+SV.shards; if(PAUSED)menuUI(); };
 $('bEco').onclick=e=>{ e.stopPropagation(); SV.eco=!SV.eco; SV.ecoAuto=false; persist(); applyEco(); };
 // image story 9:16 : la tour, le score, la marque
 let storyFile=null;
-function storyCanvas(){ composer.render(); const W=1080,H=1920,c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+function storyCanvas(){ const live=S.mode==='play';
+  // cadre toute la tour comme en fin de partie, sans la dalle qui glisse, le temps d'une image
+  const P=camera.position.clone(), Z=camera.zoom, vis=cur?cur.visible:false, ty=topY(), h=Math.max(2,ty-FLOOR), D=Math.max(16,h*1.75+8), L=FLOOR+h*.62+1.2, Y=L+D*.364, o=Math.PI/4;
+  camera.position.set(Math.cos(o)*D,Y,Math.sin(o)*D); camera.lookAt(0,L,0); camera.zoom=1; camera.updateProjectionMatrix(); if(cur)cur.visible=false;
+  const tmpH=[...rings.map(r=>r.o),...pieces.map(q=>q.o),cur&&cur.userData.mirror].filter(o=>o&&o.visible); tmpH.forEach(o=>o.visible=false); composer.render();
+  const W=1080,H=1920,c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
   const cw=cv.width,ch=cv.height,r=W/H; let sw=cw,sh=ch,sx=0,sy=0; if(cw/ch>r){ sw=ch*r; sx=(cw-sw)/2; } else { sh=cw/r; sy=(ch-sh)/2; }
   g.fillStyle='#05050a'; g.fillRect(0,0,W,H); g.drawImage(cv,sx,sy,sw,sh,0,0,W,H);
+  camera.position.copy(P); camera.lookAt(0,S.look??L,0); camera.zoom=Z; camera.updateProjectionMatrix(); if(cur)cur.visible=vis; tmpH.forEach(o=>o.visible=true); composer.render();
   let gr=g.createLinearGradient(0,0,0,H*.42); gr.addColorStop(0,'rgba(4,4,10,.85)'); gr.addColorStop(1,'rgba(4,4,10,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.42);
   gr=g.createLinearGradient(0,H*.8,0,H); gr.addColorStop(0,'rgba(4,4,10,0)'); gr.addColorStop(1,'rgba(4,4,10,.9)'); g.fillStyle=gr; g.fillRect(0,H*.8,W,H*.2);
   const spaced=(t,x,y,sp,font,col)=>{ g.font=font; g.fillStyle=col; let w=0; for(const ch of t)w+=g.measureText(ch).width+sp; w-=sp; let p=x-w/2; for(const ch of t){ g.fillText(ch,p,y); p+=g.measureText(ch).width+sp; } };
   g.textBaseline='alphabetic'; g.textAlign='left';
   spaced('PRISME',W/2,190,34,'200 64px Outfit, sans-serif','rgba(255,255,255,.9)');
   g.textAlign='center'; g.font='100 360px Outfit, sans-serif'; g.fillStyle='#fff'; g.shadowColor='rgba(255,150,90,.45)'; g.shadowBlur=40; g.fillText(String(S.score),W/2,560); g.shadowBlur=0; g.textAlign='left';
-  spaced('ÉTAGES',W/2,640,18,'300 34px Outfit, sans-serif','rgba(255,120,90,.95)');
+  spaced(live?'ÉTAGES · EN COURS':'ÉTAGES',W/2,640,18,'300 34px Outfit, sans-serif','rgba(255,120,90,.95)');
   spaced('AWE GAMES',W/2,H-120,14,'400 32px Outfit, sans-serif','rgba(255,255,255,.85)');
   spaced('aweviconnectia-prog.github.io/awe-games',W/2,H-70,2,'300 24px Outfit, sans-serif','rgba(255,255,255,.55)');
   return c; }
-$('bShare').onclick=async e=>{ e.stopPropagation(); try{ await document.fonts.ready; }catch(_){} const c=storyCanvas(); $('sImg').src=c.toDataURL('image/jpeg',.9); storyFile=null;
+let storyFrom=null;
+async function openStory(from){ storyFrom=from; try{ await document.fonts.ready; }catch(_){} const c=storyCanvas(); $('sImg').src=c.toDataURL('image/jpeg',.9); storyFile=null;
+  $('sHint').textContent='Appuie longuement sur l\'image pour l\'enregistrer dans tes photos';
   c.toBlob(b=>{ if(!b)return; try{ storyFile=new File([b],'prisme-'+S.score+'.jpg',{type:'image/jpeg'}); if(navigator.canShare&&navigator.canShare({files:[storyFile]}))$('bSShare').classList.remove('gone'); }catch(_){} },'image/jpeg',.92);
-  $('story').classList.remove('hide'); };
+  $('story').classList.remove('hide'); }
+$('bShare').onclick=e=>{ e.stopPropagation(); if(S.mode==='over'&&S.endShown)openStory('end'); };
 $('bSShare').onclick=async e=>{ e.stopPropagation(); try{ await navigator.share({files:[storyFile],title:'Prisme',text:S.score+' étages sur Prisme · AWE Games'}); }catch(_){ $('sHint').textContent='Le partage direct n\'est pas disponible ici : appuie longuement sur l\'image pour l\'enregistrer'; } };
-$('bSClose').onclick=e=>{ e.stopPropagation(); $('story').classList.add('hide'); $('bSShare').classList.add('gone'); };
+$('bSClose').onclick=e=>{ e.stopPropagation(); $('story').classList.add('hide'); $('bSShare').classList.add('gone'); if(storyFrom==='menu')menuUI(); };
 
 // ---------- commandes : toucher n'importe où, ou barre d'espace
-cv.addEventListener('pointerdown',e=>{ e.preventDefault(); tap(); });
-addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if($('glass').classList.contains('hide')&&$('story').classList.contains('hide'))tap(); } });
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(PAUSED)return; tap(); });
+addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(!PAUSED&&$('glass').classList.contains('hide')&&$('story').classList.contains('hide'))tap(); } if(e.code==='Escape'||e.code==='KeyP'){ e.preventDefault(); PAUSED?closeMenu():openMenu(); } });
 $('bAgain').onclick=e=>{ e.stopPropagation(); start(); };
-$('snd').onclick=e=>{ e.stopPropagation(); SV.mute=!SV.mute; persist(); if(master)master.gain.setTargetAtTime(SV.mute?0:1,ac.currentTime,.05); $('sw1').style.opacity=$('sw2').style.opacity=SV.mute?.15:1; };
-$('sw1').style.opacity=$('sw2').style.opacity=SV.mute?.15:1;
+// ---------- menu : pause, records, nouvelle partie, photo, verres, son
+let PAUSED=false;
+const pct=v=>Math.round(v)+'%';
+function menuUI(){ const live=S.mode==='play';
+  $('mTtl').textContent=live?'PAUSE':'MENU'; $('mShards').textContent='✦ '+SV.shards;
+  $('mNowBox').classList.toggle('gone',!live); $('mNow').textContent=S.score; $('mBest').textContent=SV.best; $('mGames').textContent=SV.games|0; $('mCombo').textContent=Math.max(SV.bestCombo|0,live?S.maxCombo:0);
+  const D=dailyCheck(); $('mDailyT').textContent='DÉFI DU JOUR'+(SV.daily.done?' · RÉUSSI':' · +50 ✦'); $('mDaily').textContent=D.t;
+  $('mResume').textContent=live?'REPRENDRE':'FERMER'; $('mNew').textContent=live?'RECOMMENCER':'NOUVELLE PARTIE';
+  $('mPhoto').disabled=!(live||S.mode==='over'); $('mPhoto').style.opacity=$('mPhoto').disabled?.35:1;
+  $('vMus').value=SV.vm; $('oMus').textContent=pct(SV.vm); $('vSfx').value=SV.vs; $('oSfx').textContent=pct(SV.vs);
+  $('mMute').textContent=SV.mute?'RÉTABLIR LE SON':'COUPER LE SON'; $('mEco').textContent=SV.eco?'QUALITÉ ÉCO':'QUALITÉ HAUTE';
+  $('menu').classList.remove('hide'); }
+function openMenu(){ if(PAUSED)return; audioInit(); PAUSED=true; if(ac)setDuck(Math.min(duck,.35)); menuUI(); }
+function closeMenu(){ if(!PAUSED)return; PAUSED=false; $('menu').classList.add('hide'); if(ac)setDuck(S.mode==='play'?1:S.mode==='over'?.45:1); last=performance.now(); }
+$('bMenu').onclick=e=>{ e.stopPropagation(); openMenu(); };
+$('mResume').onclick=e=>{ e.stopPropagation(); closeMenu(); };
+$('mNew').onclick=e=>{ e.stopPropagation(); PAUSED=false; $('menu').classList.add('hide'); start(); };
+$('mPhoto').onclick=e=>{ e.stopPropagation(); if($('mPhoto').disabled)return; $('menu').classList.add('hide'); openStory('menu'); };
+$('mGlass').onclick=e=>{ e.stopPropagation(); glassUI(); $('glass').classList.remove('hide'); };
+$('vMus').oninput=e=>{ SV.vm=+e.target.value; $('oMus').textContent=pct(SV.vm); applyVol(); };
+$('vSfx').oninput=e=>{ SV.vs=+e.target.value; $('oSfx').textContent=pct(SV.vs); applyVol(); };
+$('vMus').onchange=$('vSfx').onchange=e=>{ persist(); if(e.target.id==='vSfx')play('clink1',.75); };
+$('mMute').onclick=e=>{ e.stopPropagation(); SV.mute=!SV.mute; persist(); if(master)master.gain.setTargetAtTime(SV.mute?0:1,ac.currentTime,.05); menuUI(); };
+$('mEco').onclick=e=>{ e.stopPropagation(); SV.eco=!SV.eco; SV.ecoAuto=false; persist(); applyEco(); menuUI(); };
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&S.mode==='play')openMenu(); });
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=e=>{ e.stopPropagation(); persist(); location.href='../index.html'; }; }
 
 function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); composer.setSize(w,h); tiltH.uniforms.dir.value.set(2.4/w,0); tiltV.uniforms.dir.value.set(0,2.4/h); camera.aspect=w/h; camera.fov=w<h?38:30; camera.updateProjectionMatrix(); }
@@ -493,8 +568,8 @@ reset(); cur.visible=false; syncMirror(cur); titleUI(); applyEco();
 let last=performance.now(), ft=0, fn=0;
 function loop(t){ const dt=(t-last)/1000; last=t;
   if(S.mode==='play'&&!SV.eco&&SV.ecoAuto!==false&&dt<.5){ ft+=dt; fn++; if(fn>=150){ if(ft/fn>1/36){ SV.eco=true; SV.ecoAuto=true; persist(); applyEco(); } ft=0; fn=0; } }
-  step(dt); requestAnimationFrame(loop); }
-window.__p={force:k=>{ FORCE=k; },S,SV,step,tap,place,start,showEnd,newTheme,storyCanvas,setGlass:id=>{ G=GLASSES.find(g=>g.id===id); },setTheme:i=>{ themeI=i; },get themeI(){ return themeI; },get stack(){ return stack; },get cur(){ return cur; },get axis(){ return axis; },renderer,camera,scene,composer};
+  step(PAUSED?0:dt); requestAnimationFrame(loop); }
+window.__p={openMenu,closeMenu,get paused(){ return PAUSED; },get last(){ return last; },force:k=>{ FORCE=k; },S,SV,step,tap,place,start,showEnd,newTheme,storyCanvas,setGlass:id=>{ G=GLASSES.find(g=>g.id===id); },setTheme:i=>{ themeI=i; },get themeI(){ return themeI; },get stack(){ return stack; },get cur(){ return cur; },get axis(){ return axis; },renderer,camera,scene,composer};
 if(!window.__KTEST)requestAnimationFrame(loop);
 </script>
 </body>
