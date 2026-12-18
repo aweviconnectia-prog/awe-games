@@ -82,6 +82,9 @@ html,body{height:100%;overflow:hidden;background:#173f42;font-family:Fredoka,ui-
 .label b{display:block;font-weight:600;font-size:calc(var(--u)*5);letter-spacing:calc(var(--u)*.25);color:var(--ink)}
 .label small{display:block;font-weight:500;font-size:calc(var(--u)*3.05);color:#6a5a40;margin-top:calc(var(--u)*.2)}
 #l1{top:64.6%}
+#pg{position:absolute;z-index:5;left:50%;top:82.6%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*2.2);white-space:nowrap;font-weight:500;font-size:calc(var(--u)*3.1);color:#fff3dc;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+#pg b{font-weight:700}
+#pg button{width:calc(var(--u)*8.6);height:calc(var(--u)*8.6);border:none;border-radius:50%;font:700 calc(var(--u)*5.6)/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--ink);background:linear-gradient(#fbf2df,#ecdcbc);box-shadow:0 calc(var(--u)*.8) 0 #bfa47a,0 calc(var(--u)*1.6) calc(var(--u)*2.4) rgba(0,0,0,.3);cursor:pointer;padding:0 0 calc(var(--u)*.6)}
 .label.sm{min-width:0;padding:calc(var(--u)*1.1) calc(var(--u)*2.8) calc(var(--u)*1)}
 .label.sm b{font-size:calc(var(--u)*3.3)}
 #l2{top:70.4%;left:calc(50% - var(--sx))}#l3{top:70.4%;left:calc(50% + var(--sx))}
@@ -151,8 +154,9 @@ body.go #u1 .orb{animation:none;transform:scale(2.6);transition:transform .55s c
   <div class="label" id="l1"><b>ASTROMINE</b><small id="st1">Minage · Construction</small></div>
   <button class="play" id="play1" type="button">JOUER</button>
   <div class="label sm" id="l2"><b>KARCHER</b></div><div class="label sm" id="l3"><b>PRISME</b></div>
+  <div id="pg"><button id="pgL" type="button" aria-label="Jeux précédents">‹</button><span>Autres jeux <b id="pgN">1 / 3</b></span><button id="pgR" type="button" aria-label="Jeux suivants">›</button></div>
     <div id="foot" class="abs"><button id="inst" type="button" hidden>Installer l'appli</button></div>
-  <div id="ver">AWE Games · v5</div>
+  <div id="ver">AWE Games · v6</div>
 </main>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
@@ -171,28 +175,41 @@ const fmt=m=>(m>=1e9?(m/1e9).toFixed(1)+' Md':m>=1e6?(m/1e6).toFixed(1)+' M':m>=
 const G={
   astromine:{name:'ASTROMINE',sub:'Minage · Construction',img:'img/globe-astromine.jpg',url:'astromine/index.html#awe',btn:'JOUER'},
   karcher:{name:'KARCHER',sub:'Nettoyage · Lofi',img:'img/globe-karcher.jpg',url:'karcher/index.html#awe',btn:'JOUER'},
-  prisme:{name:'PRISME',sub:'Empile la lumière',img:'img/globe-prisme.jpg',url:'prisme/index.html#awe',btn:'JOUER'}};
+  prisme:{name:'PRISME',sub:'Empile la lumière',img:'img/globe-prisme.jpg',url:'prisme/index.html#awe',btn:'JOUER'},
+  elixir:{name:'ÉLIXIR',sub:'Fioles · Apothicaire',img:'img/globe-elixir.jpg',url:'elixir/index.html#awe',btn:'JOUER'},
+  maquette:{name:'MAQUETTE',sub:'Avale la ville en papier',img:'img/globe-maquette.jpg',url:'maquette/index.html#awe',btn:'JOUER'},
+  argile:{name:'ARGILE',sub:'Tour de potier',img:'img/globe-argile.jpg',url:'argile/index.html#awe',btn:'JOUER'},
+  ricochet:{name:'RICOCHET',sub:'Billes · Musique',img:'img/globe-ricochet.jpg',url:'ricochet/index.html#awe',btn:'JOUER'}};
 // progression lue dans la sauvegarde de chaque jeu
 try{ const s=JSON.parse(localStorage.getItem('astromine3d-save-v1')||'null');
   if(s&&s.up&&(s.v|0)>=33){ const m=s.money||0; G.astromine.sub=m>=1?'Partie en cours · '+fmt(m):'Partie en cours'; G.astromine.btn='CONTINUER'; } }catch(e){}
 try{ const k=JSON.parse(localStorage.getItem('karcher.save')||'null'); if(k&&k.m){ const n=k.m.filter(x=>x&&x.stars>0).length;
   if(n>0){ G.karcher.sub=n>=k.m.length?'Toutes les missions terminées':'Mission '+(n+1)+' sur '+k.m.length; G.karcher.btn='CONTINUER'; } } }catch(e){}
 try{ const q=JSON.parse(localStorage.getItem('prisme.save')||'null'); if(q&&q.best>0){ G.prisme.sub='Record · '+q.best+' étages'; } }catch(e){}
-let order=['astromine','karcher','prisme'];
+try{ const q=JSON.parse(localStorage.getItem('elixir.save')||'null'); if(q&&q.lvl>1){ G.elixir.sub='Fiole n° '+q.lvl; G.elixir.btn='CONTINUER'; } }catch(e){}
+try{ const q=JSON.parse(localStorage.getItem('maquette.save')||'null'); if(q&&q.best&&q.best[q.q]){ G.maquette.sub='Quartier '+q.q+' · '+q.best[q.q]+' %'; } }catch(e){}
+try{ const q=JSON.parse(localStorage.getItem('argile.save')||'null'); if(q&&q.order>1){ G.argile.sub='Commande n° '+q.order; G.argile.btn='CONTINUER'; } }catch(e){}
+try{ const q=JSON.parse(localStorage.getItem('ricochet.save')||'null'); if(q&&q.lvl>1){ G.ricochet.sub='Niveau '+q.lvl+' sur 12'; G.ricochet.btn='CONTINUER'; } }catch(e){}
+// v6 : sept jeux ; les deux petites boules montrent les autres jeux, deux par deux
+let order=['astromine','karcher','prisme','elixir','maquette','argile','ricochet'],win=0; const NR=order.length-1,side=j=>1+((win+j)%NR+NR)%NR;
 try{ const f=localStorage.getItem('awe.une'); if(G[f]){ order=[f,...order.filter(x=>x!==f)]; } }catch(e){}
 const img=u=>$(u).querySelector('.in img');
 const paint=()=>{ const f=G[order[0]];
   img('u1').src=f.img; $('l1').querySelector('b').textContent=f.name; $('st1').textContent=f.sub; $('play1').textContent=f.btn;
-  img('u2').src=G[order[1]].img; $('l2').querySelector('b').textContent=G[order[1]].name;
-  img('u3').src=G[order[2]].img; $('l3').querySelector('b').textContent=G[order[2]].name;
+  img('u2').src=G[order[side(0)]].img; $('l2').querySelector('b').textContent=G[order[side(0)]].name;
+  img('u3').src=G[order[side(1)]].img; $('l3').querySelector('b').textContent=G[order[side(1)]].name;
+  $('pgN').textContent=(Math.floor(((win%NR)+NR)%NR/2)+1)+' / '+Math.ceil(NR/2);
   $('open1').setAttribute('aria-label','Jouer à '+f.name.charAt(0)+f.name.slice(1).toLowerCase()); };
 paint();
 let busy=false;
 const pick=i=>()=>{ if(busy||going)return; busy=true; const u='u'+(i+1);
   $('u1').classList.add('out'); $(u).classList.add('out'); document.body.classList.add('fade');
-  setTimeout(()=>{ [order[0],order[i]]=[order[i],order[0]]; try{localStorage.setItem('awe.une',order[0])}catch(e){} paint();
+  setTimeout(()=>{ const k=side(i-1); [order[0],order[k]]=[order[k],order[0]]; try{localStorage.setItem('awe.une',order[0])}catch(e){} paint();
     requestAnimationFrame(()=>{ $('u1').classList.remove('out'); $(u).classList.remove('out'); document.body.classList.remove('fade'); setTimeout(()=>busy=false,240); }); },230); };
 $('u2').querySelector('.orb').onclick=pick(1); $('u3').querySelector('.orb').onclick=pick(2);
+const turn=d=>()=>{ if(busy||going)return; busy=true; $('u2').classList.add('out'); $('u3').classList.add('out'); setTimeout(()=>{ win=((win+d*2)%NR+NR)%NR; paint(); requestAnimationFrame(()=>{ $('u2').classList.remove('out'); $('u3').classList.remove('out'); setTimeout(()=>busy=false,240); }); },230); };
+$('pgL').onclick=turn(-1); $('pgR').onclick=turn(1);
+let sx0=null; addEventListener('touchstart',e=>{ sx0=e.touches[0].clientX; },{passive:true}); addEventListener('touchend',e=>{ if(sx0==null)return; const d=e.changedTouches[0].clientX-sx0; sx0=null; if(Math.abs(d)>60)turn(d<0?1:-1)(); },{passive:true});
 // lancement avec un petit passage
 let going=false;
 const go=()=>{ if(going||busy)return; going=true; document.body.classList.add('go'); const url=G[order[0]].url; setTimeout(()=>{ try{sessionStorage.setItem('awe','1')}catch(e){} location.href=url; },560); };
