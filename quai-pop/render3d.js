@@ -14,12 +14,12 @@ export const BUS_W = 0.74, BUS_GAP = 0.26;               // largeur (≤ 90 % de
 
 // ---------- ambiances : même style partout, teinté par monde ----------
 export const WORLDS = {
-  riviera: { bg: '#79c24f', grass: '#7cc657', floor: '#cdd6e4', quay: '#5e6880', slot: '#6f7a96', track: '#eef2f7', wall: '#ffffff', sun: 0xfff3dc, sunI: 2.6, hemi: [0xe6f6ff, 0x9fb88a, .75], prop: 'palm', lower: '#f6ecd6' },
-  sakura: { bg: '#8fca6a', grass: '#93cd6f', floor: '#dfd4c4', quay: '#686172', slot: '#7a7286', track: '#f6f0ec', wall: '#ffffff', sun: 0xfff0e8, sunI: 2.5, hemi: [0xfff0f4, 0xb0a07a, .75], prop: 'cherry', lower: '#7a4a2c' },
-  alpes: { bg: '#e9f0f8', grass: '#eef3fa', floor: '#c6d1df', quay: '#57627a', slot: '#68748f', track: '#ffffff', wall: '#dfe7f2', sun: 0xffe2c4, sunI: 2.5, hemi: [0xdfe9ff, 0xb9c3d6, .8], prop: 'pine', lower: '#e9eef5' },
-  neon: { bg: '#241c58', grass: '#2a2163', floor: '#35306a', quay: '#1b173f', slot: '#2c2766', track: '#3a347a', wall: '#7ff0ff', sun: 0xd7ccff, sunI: 1.9, hemi: [0xb8a8ff, 0x3a2f80, 1.1], prop: 'neonpost', lower: '#262046' }
+  riviera: { bg: '#79c24f', grass: '#7cc657', floor: '#cdd6e4', quay: '#5e6880', slot: '#6f7a96', track: '#5d6474', wall: '#ffffff', sun: 0xfff3dc, sunI: 2.6, hemi: [0xe6f6ff, 0x9fb88a, .75], prop: 'palm', lower: '#f6ecd6' },
+  sakura: { bg: '#8fca6a', grass: '#93cd6f', floor: '#dfd4c4', quay: '#686172', slot: '#7a7286', track: '#6a6170', wall: '#ffffff', sun: 0xfff0e8, sunI: 2.5, hemi: [0xfff0f4, 0xb0a07a, .75], prop: 'cherry', lower: '#7a4a2c' },
+  alpes: { bg: '#e9f0f8', grass: '#eef3fa', floor: '#c6d1df', quay: '#57627a', slot: '#68748f', track: '#5a6478', wall: '#dfe7f2', sun: 0xffe2c4, sunI: 2.5, hemi: [0xdfe9ff, 0xb9c3d6, .8], prop: 'pine', lower: '#e9eef5' },
+  neon: { bg: '#241c58', grass: '#2a2163', floor: '#35306a', quay: '#1b173f', slot: '#2c2766', track: '#1b1642', wall: '#7ff0ff', sun: 0xd7ccff, sunI: 1.9, hemi: [0xb8a8ff, 0x3a2f80, 1.1], prop: 'neonpost', lower: '#262046' }
 };
-const SKIN = [0xf6cfa9, 0xdca47b, 0xb07650, 0x7d4b2f, 0xefd6bd, 0xc98d63];
+export const FLY = 64;   // voyageurs en saut affichés en même temps, au plus
 const tint = (hex, f) => { const c = new THREE.Color(hex); return f > 0 ? c.lerp(new THREE.Color(0xffffff), f) : c.multiplyScalar(1 + f); };
 
 export class Board3D {
@@ -171,79 +171,76 @@ export class Board3D {
   moverGroup(id) { let g = this.moverBus[id]; if (!g) { const b = this.P.buses[id]; g = this.clipped(this.makeBus(b.len - BUS_GAP, b.color, this.world), this.parkPlanes, 'park');
       g.rotation.y = this.bus[id].rotation.y; this.root.add(g); this.moverBus[id] = g; } return g; }
 
-  // ---------- anneau : piste en stade, sortie en bas au centre, foule sur plusieurs voies ----------
+  // ---------- la boucle tournante et ses deux bras d'arrivée ----------
+  // Tout est calculé en pixels écran sur le plan du sol, puis converti en coordonnées monde.
   ringBuild(o, add, th) {
-    const R = this.R, W = this.W, total = this.P.total, top = R.st.y + 12, bot = R.st.y + R.st.h - 10, L = W * .03, Rr = W * .97;
+    const R = this.R, W = this.W, P = this.P, L = P.loop, top = R.st.y, bot = R.st.y + R.st.h - 10;
+    const loopH = Math.min(R.st.h * .5, W * .46), lx0 = W * .07, lx1 = W * .93, ly1 = bot, ly0 = bot - loopH, maxTw = Math.min(loopH * .36, W * .22);
     let best = null;
-    for (let pS = 34; pS >= 8 && !best; pS -= .5) for (const lanes of [2, 3, 4]) {
-      const sp = pS * .92, tw = lanes * sp + pS * .4, h = bot - top, w = Rr - L;
-      if (h - 2 * tw - pS * 1.25 < Math.min(112, h * .5)) continue;                                   // le centre accueille le titre du niveau
-      const rad = Math.min(tw * 1.2, (h - tw) / 2), cw = w - tw, ch = h - tw;
-      const len = 2 * (cw + ch) - (8 - 2 * Math.PI) * rad - pS * 1.4;
-      if (Math.floor(len / (pS * .86)) * lanes >= total) { best = { pS, lanes, sp, tw, rad }; break; } }
-    if (!best) { const pS = 8; best = { pS, lanes: 4, sp: pS * .92, tw: 4 * pS * .92 + pS * .4, rad: 30 }; }
-    const { pS, lanes, sp, tw, rad } = best, gap = pS * 1.4;
-    const x0 = L + tw / 2, x1 = Rr - tw / 2, y0 = top + tw / 2, y1 = bot - tw / 2, cx = (L + Rr) / 2;
-    const pts = rrect(x0, y0, x1, y1, rad, cx - gap / 2, cx + gap / 2);
-    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    this.ring = { pts, cum, pS, lanes, sp, tw, rowGap: pS * .86, s: pS / this.k / .46, gate: { x: cx, y: y1 + tw * .5 }, island: { x0: x0 + tw / 2, x1: x1 - tw / 2, y0: y0 + tw / 2, y1: y1 - tw / 2 } };
+    for (const lanes of [2, 3, 4, 5]) for (let pS = 40; pS >= 7; pS -= .5) {
+      const tw = lanes * pS * .9 + pS * .35; if (tw > maxTw) continue;
+      const w = lx1 - lx0 - tw, h = loopH - tw, rad = Math.min(h / 2, tw * 1.05), perim = 2 * (w + h) - (8 - 2 * Math.PI) * rad, rows = Math.ceil(L / lanes);
+      if (rows * pS * .78 > perim) continue;
+      const c = { lanes, pS, tw, rad, rows, dens: perim / rows / pS }; if (!best || c.dens < best.dens - .03 || (Math.abs(c.dens - best.dens) <= .03 && pS > best.pS)) best = c; break; }
+    const { lanes, pS, tw, rad, rows } = best, sp = pS * .9;
+    const x0 = lx0 + tw / 2, x1 = lx1 - tw / 2, y0 = ly0 + tw / 2, y1 = ly1 - tw / 2, cx = (lx0 + lx1) / 2;
+    const pts = rrect(x0, y0, x1, y1, rad, cx, cx), cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const perim = cum[cum.length - 1], near = (x, y) => { let bi = 0, bd = 1e9; pts.forEach((q, i) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; bi = i; } }); return cum[bi]; };
+    const gapA = pS * .8, armTop = top - pS * 2, armBot = ly0 - gapA * .15;
+    this.ring = { pts, cum, perim, lanes, pS, sp, tw, rows, rowGap: perim / rows, s: pS / this.k / .46, gapA, armX: [x0, x1], armTop, armBot,
+      gate: { x: cx, y: ly1 }, junc: [near(x0, y0 + rad), near(x1, y0 + rad)],
+      armVisible: Math.ceil((armBot - armTop) / gapA + 1) * lanes * 2,
+      title: { x0: x0 + tw / 2 + 4, x1: x1 - tw / 2 - 4, y0: top, y1: ly0 - 6 }, island: { x0: x0 + tw / 2, x1: x1 - tw / 2, y0: y0 + tw / 2, y1: y1 - tw / 2 } };
+    // sol de la piste (asphalte) : boucle + bras ; bordures blanches
+    const toV2 = q => new THREE.Vector2(this.wx(q[0]), this.wz(q[1]));
+    const edge = (inset, a, b2) => rrect(lx0 + inset, ly0 + inset, lx1 - inset, ly1 - inset, Math.max(4, rad + tw / 2 - inset), a, b2);
+    const shape = new THREE.Shape(edge(0, cx, cx).map(toV2)); shape.holes.push(new THREE.Path(edge(tw, cx, cx).map(toV2).reverse()));
+    const trackM = this.matte(th.track, { roughness: .9, side: THREE.DoubleSide });
+    const floor = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2), trackM); floor.position.y = -.012; floor.receiveShadow = true; add(floor);
+    for (const ax of [x0, x1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(tw / this.k, (ly0 + rad - armTop) / (this.k * K)).rotateX(-Math.PI / 2), trackM);
+      m.position.set(this.wx(ax), -.014, this.wz((armTop + ly0 + rad) / 2)); m.receiveShadow = true; add(m); }
+    const gateHalf = Math.max(pS * 1.6, tw * .7), inArm = q => q[1] < ly0 + rad + 2 && (Math.abs(q[0] - x0) < tw / 2 + 1 || Math.abs(q[0] - x1) < tw / 2 + 1);
+    const walls = segments(edge(0, cx - gateHalf, cx + gateHalf)).filter(([a2, b2]) => !inArm([(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2]));
+    walls.push(...segments(edge(tw, cx, cx)));
+    for (const sgn of [-1, 1]) for (const ax of [x0, x1]) { const outer = (ax === x0) === (sgn < 0), xw = ax + sgn * tw / 2; walls.push([[xw, armTop], [xw, outer ? ly0 + rad : ly0]]); }
     const wallM = o.world === 'neon' ? new THREE.MeshStandardMaterial({ color: 0x7ff0ff, emissive: 0x3fd6ff, emissiveIntensity: .9, roughness: .4 }) : this.plastic(th.wall, { clearcoat: .4, roughness: .4 });
-    const edge = (inset, a, b) => rrect(x0 - tw / 2 + inset, y0 - tw / 2 + inset, x1 + tw / 2 - inset, y1 + tw / 2 - inset, Math.max(4, rad + tw / 2 - inset), a, b);
-    const toV2 = p => new THREE.Vector2(this.wx(p[0]), this.wz(p[1]));
-    const outer = edge(0, cx, cx).map(toV2), inner = edge(tw, cx, cx).map(toV2);
-    const shape = new THREE.Shape(outer); shape.holes.push(new THREE.Path(inner.slice().reverse()));
-    const floor = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2), this.matte(th.track, { roughness: .8, side: THREE.DoubleSide })); floor.position.y = -.012; floor.receiveShadow = true; add(floor);
-    const gateL = cx - gap * .7, gateR = cx + gap * .7;
-    const walls = [...segments(edge(0, gateL, gateR)), ...segments(edge(tw, cx, cx))];
-    const wg = this.rbox(1, .26, .09, .04, 2), im = new THREE.InstancedMesh(wg, wallM, walls.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-    walls.forEach(([a, b], i) => { const A = toV2(a), B = toV2(b), dx = B.x - A.x, dz = B.y - A.y, len = Math.hypot(dx, dz) + .03;
-      q.setFromAxisAngle(up, -Math.atan2(dz, dx)); m4.compose(v.set((A.x + B.x) / 2, .13, (A.y + B.y) / 2), q, sc.set(len, 1, 1)); im.setMatrixAt(i, m4); });
+    const im = new THREE.InstancedMesh(this.rbox(1, .2, .08, .035, 2), wallM, walls.length), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    walls.forEach(([a2, b2], i) => { const A = toV2(a2), B = toV2(b2), dx = B.x - A.x, dz = B.y - A.y;
+      q4.setFromAxisAngle(up, -Math.atan2(dz, dx)); m4.compose(v.set((A.x + B.x) / 2, .1, (A.y + B.y) / 2), q4, sc.set(Math.hypot(dx, dz) + .03, 1, 1)); im.setMatrixAt(i, m4); });
     im.castShadow = true; im.receiveShadow = true; add(im);
-    const n = this.P.total;
-    this.crowd = this.peopleSet(n, o.world); this.walk = this.peopleSet(40, o.world);
-    for (let i = 0; i < n; i++) this.colorPerson(this.crowd, i, this.COLORS[this.P.queue[i]].hex, i);
+    this.crowd = this.peopleSet(L + this.ring.armVisible); this.walk = this.peopleSet(FLY);
   }
-  // Voyageurs chibis instanciés : ombre douce, corps, grosse tête, coiffe à la couleur du groupe, yeux ou accessoire.
-  peopleSet(n, world) {
+  // Figurines monochromes instanciées : ombre de contact, corps, tête.
+  peopleSet(n) {
     const G = this.geos, add = m => { m.frustumCulled = false; this.root.add(m); return m; };
-    if (!G.pBody) { G.pBody = new THREE.CapsuleGeometry(.14, .13, 8, 20); G.pHead = new THREE.SphereGeometry(.21, 28, 20); G.pCap = new THREE.SphereGeometry(.224, 28, 14, 0, Math.PI * 2, 0, Math.PI * .36);
-      const e1 = new THREE.SphereGeometry(.028, 12, 8).translate(-.075, 0, 0), e2 = new THREE.SphereGeometry(.028, 12, 8).translate(.075, 0, 0); G.pEyes = mergeGeometries([e1, e2]);
-      G.pGlasses = this.rbox(.3, .07, .05, .03, 3); G.pBall = new THREE.SphereGeometry(.065, 16, 12); G.pVisor = this.rbox(.28, .06, .05, .025, 3); }
-    const skin = this.mat('skin', () => new THREE.MeshPhysicalMaterial({ roughness: .5, clearcoat: .2, envMapIntensity: .35 }));
-    const cloth = this.mat('cloth', () => new THREE.MeshPhysicalMaterial({ roughness: .4, clearcoat: .4, clearcoatRoughness: .35, envMapIntensity: .45 }));
-    const parts = [
-      { im: add(new THREE.InstancedMesh(G.blobG || (this.blob(1, 1), G.blobG), this.mats.get('blob'), n)), off: [0, .006, 0], sc: [.62, 1, .5], shadow: false },
-      { im: add(new THREE.InstancedMesh(G.pBody, cloth, n)), off: [0, .28, 0], col: 'body' },
-      { im: add(new THREE.InstancedMesh(G.pHead, skin, n)), off: [0, .66, 0], col: 'skin' },
-      { im: add(new THREE.InstancedMesh(G.pCap, cloth, n)), off: [0, .675, -.03], col: 'cap' } ];
-    if (world === 'riviera') parts.push({ im: add(new THREE.InstancedMesh(G.pGlasses, this.mat('glassesM', () => new THREE.MeshPhysicalMaterial({ color: 0x111822, roughness: .15, clearcoat: 1, envMapIntensity: 1 })), n)), off: [0, .66, .19] });
-    else if (world === 'neon') parts.push({ im: add(new THREE.InstancedMesh(G.pVisor, this.mat('visor', () => new THREE.MeshStandardMaterial({ color: 0x7ff0ff, emissive: 0x7ff0ff, emissiveIntensity: 1.6 })), n)), off: [0, .66, .19] });
-    else parts.push({ im: add(new THREE.InstancedMesh(G.pEyes, this.mat('eyes', () => new THREE.MeshBasicMaterial({ color: 0x1d140f, toneMapped: false })), n)), off: [0, .655, .2] });
-    if (world === 'alpes') parts.push({ im: add(new THREE.InstancedMesh(G.pBall, this.matte(0xffffff, { roughness: .9 }), n)), off: [0, .9, -.01] });
-    if (world === 'sakura') parts.push({ im: add(new THREE.InstancedMesh(G.pBall, cloth, n)), off: [0, .9, -.05], col: 'body' });
-    for (const p of parts) p.im.castShadow = false;
-    parts[1].im.castShadow = parts[2].im.castShadow = true;
-    const set = { n, parts, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), sc: new THREE.Vector3(), c: new THREE.Color() };
-    for (let i = 0; i < n; i++) this.hidePerson(set, i);
+    if (!G.pBody) { G.pBody = new THREE.CapsuleGeometry(.15, .15, 8, 20); G.pHead = new THREE.SphereGeometry(.19, 24, 18); }
+    if (!G.blobG) this.blob(1, 1);
+    const fig = this.mat('fig', () => new THREE.MeshPhysicalMaterial({ roughness: .4, clearcoat: .45, clearcoatRoughness: .3, envMapIntensity: .25 }));
+    const parts = [ { im: add(new THREE.InstancedMesh(G.blobG, this.mats.get('blob'), n)), off: [0, .006, 0], sc: [.6, 1, .5] },
+      { im: add(new THREE.InstancedMesh(G.pBody, fig, n)), off: [0, .3, 0], col: 0 }, { im: add(new THREE.InstancedMesh(G.pHead, fig, n)), off: [0, .68, 0], col: .1 } ];
+    parts[0].im.renderOrder = -1; parts[1].im.castShadow = parts[2].im.castShadow = true;
+    const set = { n, parts, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), sc: new THREE.Vector3(), c: new THREE.Color(), cols: new Array(n).fill(null) };
+    for (let i = 0; i < n; i++) { this.hidePerson(set, i); for (const p of parts) if (p.col != null) p.im.setColorAt(i, set.c.set(0xffffff)); }
     return set;
   }
-  colorPerson(set, i, hex, k) { const c = set.c;
-    for (const p of set.parts) { if (!p.col) continue;
-      if (p.col === 'body') c.set(hex); else if (p.col === 'cap') c.copy(tint(hex, -.28)); else c.copy(tint(hex, .3));
-      p.im.setColorAt(i, c); if (p.im.instanceColor) p.im.instanceColor.needsUpdate = true; } }
+  colorPerson(set, i, ck) { if (set.cols[i] === ck) return; set.cols[i] = ck; const hex = this.COLORS[ck].hex;
+    for (const p of set.parts) if (p.col != null) { p.im.setColorAt(i, tint(hex, p.col)); p.im.instanceColor.needsUpdate = true; } }
   placePerson(set, i, x, y, z, s, sq = 0) { const { m4, q, v, sc } = set;
     for (const p of set.parts) { const k = p.sc || [1, 1, 1], ground = p.off[1] < .01;
-      m4.compose(v.set(x + p.off[0] * s, ground ? .006 : (p.off[1] * (1 - sq)) * s + y, z + p.off[2] * s), q, sc.set(s * k[0] * (1 + sq * .5), s * k[1] * (1 - sq), s * k[2] * (1 + sq * .5))); p.im.setMatrixAt(i, m4); } }
+      m4.compose(v.set(x, ground ? .006 : p.off[1] * (1 - sq) * s + y, z), q, sc.set(s * k[0] * (1 + sq * .5), s * k[1] * (1 - sq), s * k[2] * (1 + sq * .5))); p.im.setMatrixAt(i, m4); } }
   hidePerson(set, i) { const { m4, q, v, sc } = set; m4.compose(v.set(0, -9, 0), q, sc.set(0, 0, 0)); for (const p of set.parts) p.im.setMatrixAt(i, m4); }
   flush(set) { for (const p of set.parts) p.im.instanceMatrix.needsUpdate = true; }
-  ringAt(d) { const { pts, cum } = this.ring; d = Math.max(0, Math.min(cum[cum.length - 1], d));
+  ringAt(d) { const { pts, cum, perim } = this.ring; d = ((d % perim) + perim) % perim;
     let lo = 1, hi = cum.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < d) lo = mid + 1; else hi = mid; }
     const a = pts[lo - 1], b = pts[lo], t = (d - cum[lo - 1]) / Math.max(1e-6, cum[lo] - cum[lo - 1]), nx = -(b[1] - a[1]), ny = b[0] - a[0], nl = Math.hypot(nx, ny) || 1;
     return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, nx: nx / nl, ny: ny / nl }; }
-  // position écran (px) du voyageur i quand la file a avancé de qpos : chacun garde sa voie, l'anneau tourne
-  personPx(i, qpos) { const { lanes, sp, rowGap, cum } = this.ring, rel = i - qpos, lane = i % lanes;
-    const d = rowGap * .5 + rel / lanes * rowGap; if (d > cum[cum.length - 1]) return null;
-    const p = this.ringAt(d), off = (lane - (lanes - 1) / 2) * sp; return { x: p.x + p.nx * off, y: p.y + p.ny * off }; }
+  // abscisse curviligne (px) de la place i de la boucle pour une rotation donnée, et sa position écran
+  slotArc(i, rot) { const r = this.ring; return (((Math.floor(i / r.lanes) * r.rowGap + rot) % r.perim) + r.perim) % r.perim; }
+  loopPx(i, rot) { const r = this.ring, p = this.ringAt(this.slotArc(i, rot)), off = ((i % r.lanes) - (r.lanes - 1) / 2) * r.sp; return { x: p.x + p.nx * off, y: p.y + p.ny * off }; }
+  // position écran de la personne d'indice i de la file quand `sup` personnes sont déjà entrées dans la boucle
+  armPx(i, sup) { const r = this.ring, arm = Math.floor(i / r.lanes) % 2, rel = Math.max(0, i - sup), y = r.armBot - (rel / (2 * r.lanes) + .5) * r.gapA;
+    if (y < r.armTop) return null; return { x: r.armX[arm] + ((i % r.lanes) - (r.lanes - 1) / 2) * r.sp, y }; }
   slotPx(k) { const s = this.slots[k]; return this.project(s.x, 0, s.z); }
   badgePx(k, len) { const s = this.slots[k]; return this.project(s.x, 0, s.z + (len - BUS_GAP) / 2 * s.s + .12); }
 
@@ -258,21 +255,23 @@ export class Board3D {
     this.dockBus.forEach(g => { if (g) g.visible = false; });
     V.dock.forEach((d, i) => { if (!d) return; const g = this.dockGroup(d.id), s = this.slots[i], L = P.buses[d.id].len - BUS_GAP;
       g.visible = true; g.scale.setScalar(s.s); g.position.set(s.x, 0, s.z + d.yo * (L * s.s + this.R.q.h / Kz * .55)); });
-    const s = this.ring.s, moving = Math.abs(V.qTarget - V.qpos) > .01;
-    for (let i = 0; i < P.total; i++) {
-      const px = i >= V.qTarget ? this.personPx(i, V.qpos) : null;
-      if (!px) { this.hidePerson(this.crowd, i); continue; }
-      const ph = now / 85 + i * 1.7, hop = moving ? Math.abs(Math.sin(ph)) * .06 * s : 0, sq = moving ? Math.max(0, -Math.cos(ph * 2)) * .05 : 0;
-      this.placePerson(this.crowd, i, this.wx(px.x), hop, this.wz(px.y), s, sq); }
+    // la foule : places de la boucle (qui tourne), puis les prochains dans les bras
+    const r = this.ring, s = r.s, L = P.loop; let n = 0;
+    for (let i = 0; i < L; i++, n++) { const sl = V.loop[i];
+      if (!sl || !sl.c) { this.hidePerson(this.crowd, n); continue; }
+      const px = this.loopPx(i, V.rot), ph = now / 120 + i * 1.7, pop = sl.t0 ? Math.min(1, (now - sl.t0) / 160) : 1;
+      this.colorPerson(this.crowd, n, sl.c); this.placePerson(this.crowd, n, this.wx(px.x), Math.abs(Math.sin(ph)) * .035 * s, this.wz(px.y), s * (.4 + .6 * pop), Math.max(0, -Math.cos(ph * 2)) * .03); }
+    for (let i = V.sup; n < this.crowd.n; i++, n++) { const px = i < P.total ? this.armPx(i, V.supF) : null;
+      if (!px) { this.hidePerson(this.crowd, n); continue; }
+      this.colorPerson(this.crowd, n, P.queue[i]); this.placePerson(this.crowd, n, this.wx(px.x), 0, this.wz(px.y), s); }
     this.flush(this.crowd);
-    const gp = this.ring.gate;
-    for (let j = 0; j < 40; j++) { const f = V.flyers[j];
+    // voyageurs qui sautent de la sortie jusqu'à leur bus
+    for (let j = 0; j < FLY; j++) { const f = V.flyers[j];
       if (!f) { this.hidePerson(this.walk, j); continue; }
       const len = P.buses[f.id].len, sl = this.slots[f.slot], doorZ = sl.z - (len - BUS_GAP) / 2 * sl.s + .1;
-      const ax = this.wx(gp.x), az = this.wz(gp.y), t = f.p, e = 1 - (1 - t) * (1 - t);
-      const x = ax + (sl.x - ax) * e, z = az + (doorZ - az) * t, y = Math.sin(t * Math.PI) * .45 * s, sk = t > .85 ? s * (1 - (t - .85) * 4) : s;
-      if (f.k !== j) { this.colorPerson(this.walk, j, this.COLORS[f.color].hex, f.person); f.k = j; }
-      this.placePerson(this.walk, j, x, y, z, sk, t < .15 ? (.15 - t) * .8 : 0); }
+      const ax = this.wx(f.sx), az = this.wz(f.sy), t = f.p, e = t * t * (3 - 2 * t);
+      const x = ax + (sl.x - ax) * e, z = az + (doorZ - az) * e, y = Math.sin(t * Math.PI) * .7 * s, sk = t > .8 ? s * (1 - (t - .8) * 3.5) : s;
+      this.colorPerson(this.walk, j, f.color); this.placePerson(this.walk, j, x, y, z, sk, t < .12 ? (.12 - t) * 1.2 : 0); }
     this.flush(this.walk);
     // suspensions : ressort amorti sur le tangage et le rebond de chaque caisse
     const dt = Math.min(.05, Math.max(0, (now - (this.lastT || now)) / 1000)); this.lastT = now;

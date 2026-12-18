@@ -6,7 +6,7 @@
 
 const DIR={E:[1,0],O:[-1,0],S:[0,1],N:[0,-1]};
 const DIR_NAME={E:'est',O:'ouest',S:'sud',N:'nord'};
-const CAPACITY={2:4,3:6};
+const CAPACITY={2:4,3:6}, SCALE=6;
 
 // ---------- géométrie ----------
 function footprint(b){ const [x,y,d,len]=b, out=[];
@@ -65,38 +65,49 @@ function prepare(level, opts){
     for(const [x,y] of ray){ const o=owner[y*W+x]; if(o>=0&&!blockers.some(q=>q.id===o)){ blockers.push({id:o,cell:[x,y]}); bmask|=(1<<o); } }
     return {id:i,x:b[0],y:b[1],dir:b[2],len:b[3],color:b[4],cap:CAPACITY[b[3]],cells:footprint(b),nose:noseCell(b),ray,blockers,bmask:bmask>>>0};
   });
-  const queue=[]; for(const [c,k] of level.queue) for(let j=0;j<k;j++) queue.push(c);
-  const groupEnds=[]; let acc=0; for(const [,k] of level.queue){ acc+=k; groupEnds.push(acc); }
-  return {level,W,H,n,buses,queue,groupEnds,total:queue.length,bays:opts.bays!=null?opts.bays:level.bays,full:n===31?0x7fffffff:((1<<n)-1)>>>0};
+  // Règle « boucle » : chaque voyageur du niveau compte pour SCALE personnes (bus de 16 et 24 places).
+  // `loop` personnes tournent dans la boucle ; les suivantes attendent dans les bras, dans l'ordre de la file.
+  const scale=opts.scale||SCALE;
+  for(const b of buses) b.cap*=scale;
+  const queue=[]; for(const [c,k] of level.queue) for(let j=0;j<k*scale;j++) queue.push(c);
+  const groupEnds=[]; let acc=0; for(const [,k] of level.queue){ acc+=k*scale; groupEnds.push(acc); }
+  const loop=Math.min(queue.length,opts.loop||level.loop||64);
+  return {level,W,H,n,buses,queue,groupEnds,total:queue.length,scale,loop,solution:opts.solution||level.solutionLoop||level.solution,
+    bays:opts.bays!=null?opts.bays:level.bays,full:n===31?0x7fffffff:((1<<n)-1)>>>0};
 }
 
 // ---------- état ----------
-function initial(P){ return {mask:P.full,pos:0,dock:new Array(P.bays).fill(null),arr:0,status:'play',reason:null}; }
-function clone(s){ return {mask:s.mask,pos:s.pos,dock:s.dock.map(d=>d?{id:d.id,load:d.load,arr:d.arr}:null),arr:s.arr,status:s.status,reason:s.reason}; }
+// slots[i] : couleur de la personne à la place i de la boucle, ou null. pos : nombre de personnes déjà entrées dans la boucle.
+function initial(P){ const slots=new Array(P.loop).fill(null); for(let i=0;i<P.loop;i++) slots[i]=P.queue[i];
+  return {mask:P.full,pos:P.loop,slots,dock:new Array(P.bays).fill(null),arr:0,boarded:0,status:'play',reason:null}; }
+function clone(s){ return {mask:s.mask,pos:s.pos,slots:s.slots.slice(),dock:s.dock.map(d=>d?{id:d.id,load:d.load,arr:d.arr}:null),arr:s.arr,boarded:s.boarded,status:s.status,reason:s.reason}; }
 const has=(s,id)=>((s.mask>>>id)&1)===1;
 function freeSlot(s){ return s.dock.indexOf(null); }
 function isClear(P,s,id){ return (P.buses[id].bmask & s.mask)===0; }
 function firstObstacle(P,s,id){ for(const b of P.buses[id].blockers) if(has(s,b.id)) return b; return null; }
 function legalMoves(P,s){ if(s.status!=='play'||freeSlot(s)<0) return [];
   const out=[]; for(let i=0;i<P.n;i++) if(has(s,i)&&isClear(P,s,i)) out.push(i); return out; }
-function frontColor(P,s){ return s.pos<P.total?P.queue[s.pos]:null; }
-// Nombre de personnes restant dans le groupe de tête.
-function frontGroupLeft(P,s){ if(s.pos>=P.total) return 0; for(const e of P.groupEnds) if(e>s.pos) return e-s.pos; return 0; }
+function loopCounts(s){ const c={}; for(const x of s.slots) if(x) c[x]=(c[x]||0)+1; return c; }
+function waiting(P,s){ return P.total-s.boarded; }
 
-// Fait monter les voyageurs tant que c'est possible (bus le plus ancien d'abord), fait partir les bus pleins.
+// Tant que quelque chose bouge : chaque bus à quai (le plus ancien d'abord) prend les personnes de sa couleur présentes
+// dans la boucle, les bus pleins partent, puis les places libérées se remplissent depuis les bras, dans l'ordre de la file.
 function cascade(P,s,ev){
-  while(s.pos<P.total){
-    const c=P.queue[s.pos]; let best=-1;
-    for(let k=0;k<s.dock.length;k++){ const d=s.dock[k];
-      if(d&&P.buses[d.id].color===c&&d.load<P.buses[d.id].cap&&(best<0||d.arr<s.dock[best].arr)) best=k; }
-    if(best<0) break;
-    const d=s.dock[best]; d.load++; s.pos++;
-    if(ev) ev.push({type:'board',person:s.pos-1,color:c,id:d.id,slot:best,load:d.load,cap:P.buses[d.id].cap});
-    if(d.load===P.buses[d.id].cap){ s.dock[best]=null; if(ev) ev.push({type:'depart',id:d.id,slot:best}); }
-  }
+  for(;;){ let changed=false;
+    const order=[]; for(let k=0;k<s.dock.length;k++) if(s.dock[k]) order.push(k); order.sort((a,b)=>s.dock[a].arr-s.dock[b].arr);
+    for(const k of order){ const d=s.dock[k], b=P.buses[d.id], need=b.cap-d.load, idx=[];
+      for(let i=0;i<s.slots.length&&idx.length<need;i++) if(s.slots[i]===b.color) idx.push(i);
+      if(!idx.length) continue;
+      for(const i of idx) s.slots[i]=null; d.load+=idx.length; s.boarded+=idx.length; changed=true;
+      if(ev) ev.push({type:'take',id:d.id,slot:k,color:b.color,idx,load:d.load,cap:b.cap});
+      if(d.load===b.cap){ s.dock[k]=null; if(ev) ev.push({type:'depart',id:d.id,slot:k}); } }
+    if(s.pos<P.total){ const items=[];
+      for(let i=0;i<s.slots.length&&s.pos<P.total;i++) if(s.slots[i]===null){ s.slots[i]=P.queue[s.pos]; items.push([i,s.slots[i]]); s.pos++; }
+      if(items.length){ changed=true; if(ev) ev.push({type:'refill',items,pos:s.pos}); } }
+    if(!changed) break; }
 }
 function evaluate(P,s){
-  if(s.mask===0&&s.pos===P.total&&s.dock.every(d=>!d)){ s.status='won'; s.reason=null; return; }
+  if(s.mask===0&&s.boarded===P.total&&s.dock.every(d=>!d)){ s.status='won'; s.reason=null; return; }
   if(freeSlot(s)<0){ s.status='lost'; s.reason='full'; return; }
   for(let i=0;i<P.n;i++) if(has(s,i)&&isClear(P,s,i)){ s.status='play'; s.reason=null; return; }
   s.status='lost'; s.reason='stuck';
@@ -127,12 +138,12 @@ function replay(P,moves){
   for(const id of moves||[]){ const r=apply(P,s,id,false); if(!r.ok) break; s=r.state; states.push(s); ok.push(id); }
   return {state:s,states,moves:ok,complete:ok.length===(moves||[]).length};
 }
-function boardedCount(s){ return s.pos; }
+function boardedCount(s){ return s.boarded; }
 
 // ---------- solveur ----------
 function key(s){ let k=s.mask+'|'+s.pos; const d=s.dock.filter(Boolean).sort((a,b)=>a.arr-b.arr);
   for(const x of d) k+='|'+x.id+':'+x.load; return k; }
-// Recherche en profondeur, mémoïsation des états sans issue, coups qui servent le premier voyageur en priorité.
+// Recherche en profondeur, mémoïsation des états sans issue.
 // Renvoie {status:'win',path} | {status:'none'} | {status:'budget'}.
 function solve(P,s,opts){
   opts=opts||{}; const budget=opts.budget||Infinity, dead=opts.dead||new Set();
@@ -142,8 +153,8 @@ function solve(P,s,opts){
     if(st.status!=='play') return false;
     const k=key(st); if(dead.has(k)) return false;
     if(++nodes>budget){ out=true; return false; }
-    const fc=frontColor(P,st), mv=legalMoves(P,st);
-    mv.sort((a,b)=>(P.buses[b].color===fc)-(P.buses[a].color===fc));
+    const lc=loopCounts(st), mv=legalMoves(P,st);   // d'abord les bus dont la couleur est la plus présente dans la boucle
+    mv.sort((a,b)=>(lc[P.buses[b].color]||0)-(lc[P.buses[a].color]||0));
     for(const id of mv){ const r=apply(P,st,id,false); path.push(id);
       if(dfs(r.state)) return true; path.pop(); if(out) return false; }
     dead.add(k); return false;
@@ -155,7 +166,7 @@ function solve(P,s,opts){
 
 // Indice : si l'historique est un préfixe exact de la solution témoin, son coup suivant ; sinon recherche depuis l'état réel.
 function hint(P,s,history,opts){
-  const sol=P.level.solution;
+  const sol=P.solution;
   if(s.status!=='play') return {status:s.status==='won'?'won':'none'};
   if(history.length<sol.length&&history.every((v,i)=>v===sol[i])) return {status:'win',id:sol[history.length],source:'solution'};
   const r=solve(P,s,opts);
@@ -163,9 +174,9 @@ function hint(P,s,history,opts){
   return r;
 }
 // Longueur du plus long préfixe commun entre l'historique et la solution témoin.
-function solutionPrefix(P,history){ const sol=P.level.solution; let k=0; while(k<history.length&&k<sol.length&&history[k]===sol[k]) k++; return k; }
+function solutionPrefix(P,history){ const sol=P.solution; let k=0; while(k<history.length&&k<sol.length&&history[k]===sol[k]) k++; return k; }
 
 const api={DIR,DIR_NAME,CAPACITY,footprint,noseCell,rayCells,validateLevel,prepare,initial,clone,has,freeSlot,isClear,firstObstacle,
-  legalMoves,frontColor,frontGroupLeft,apply,replay,boardedCount,key,solve,hint,solutionPrefix};
+  legalMoves,loopCounts,waiting,SCALE,apply,replay,boardedCount,key,solve,hint,solutionPrefix};
 if(typeof module!=='undefined'&&module.exports) module.exports=api; else root.QP_ENGINE=api;
 })(typeof self!=='undefined'?self:this);
