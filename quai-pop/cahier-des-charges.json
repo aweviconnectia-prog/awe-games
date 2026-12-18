@@ -1,0 +1,503 @@
+{
+  "instruction_pour_Claude": "Intègre dans mon application de mini-jeux existante un jeu jouable complet en français nommé « Quai Pop » (titre modifiable), en respectant ce cahier des charges et les 20 niveaux fournis. Travaille directement dans le projet si tu y as accès. Commence par identifier son architecture puis réalise et teste le jeu. Livre une fonctionnalité terminée, avec ses fichiers et ses tests. Évite de t’arrêter à un plan ou à une démo du premier niveau.",
+  "version": "1.0",
+  "priorites": [
+    "Jeu original de logique en portrait. Libérer les bus dans le bon ordre et faire monter tous les voyageurs sans saturer le quai. Durée libre, aucune pénalité pour la réflexion.",
+    "Gratuit de bout en bout. Aucune publicité, boutique, monnaie, vie, énergie, compte obligatoire, récompense contre visionnage, attente imposée ou achat. Aucune collecte de données par ce module. Fonctionnement hors connexion une fois les ressources installées.",
+    "Préserve les autres mini-jeux, le menu, les réglages partagés, le stockage existant et la navigation de l’application. Isole les styles, les événements, les sons et les données de ce module.",
+    "Le JSON est la référence pour les règles et la géométrie. La planche à quatre décors sert uniquement à exprimer la direction artistique. Le nombre de bus, les places, les flèches et les files illustrés peuvent différer. Crée des éléments visuels indépendants et animables, sans utiliser la planche comme écran de jeu figé. N’importe aucun élément d’un jeu commercial."
+  ],
+  "integration": {
+    "strategie": "Inspecte les fichiers de configuration et un mini-jeu existant. Réutilise les conventions du projet, son langage, son moteur de rendu, sa navigation, ses composants et son système de sauvegarde. Garde son mode de lancement et sa compilation. Si tu n’as pas accès au projet, demande uniquement le manifeste technique, un mini-jeu exemple et le fichier du menu pour raccorder le module. Dans l’intervalle prépare le moteur de règles indépendant et les données.",
+    "decoupage": [
+      "Données des niveaux et validation du schéma",
+      "Moteur déterministe pur qui produit un état et une liste d’événements",
+      "Solveur utilisé par les tests et les indices",
+      "Présentation du plateau, animations et sons",
+      "Navigation, réglages, progression locale et tests"
+    ],
+    "entree_sortie": "Ajoute une tuile Quai Pop au sélecteur. À la première ouverture, charge directement le niveau 1. Ensuite, reprends la partie en cours ou le prochain niveau débloqué. La pause permet de revenir à la carte ou au menu des mini-jeux. Respecte le bouton retour système. Arrête les animations et libère le son à la sortie.",
+    "rendu": "Privilégie une caméra orthographique fixe légèrement inclinée et de petits modèles 3D stylisés si le projet dispose déjà d’un moteur 3D adapté. Sinon utilise des sprites en relief ou du dessin vectoriel en couches avec ombres, vitres, roues et reflets. Évite une migration de moteur. Les volumes doivent rester lisibles jusque sur la grille 9 × 10.",
+    "ressources": "Ressources locales originales ou sous licence compatible, sans dépendance distante. Si un asset manque, crée une alternative locale finie. Ne laisse ni bouton inactif sans raison, ni écran fictif, ni ressource manquante."
+  },
+  "schema": {
+    "levels": "20 objets à importer comme données fixes, sans génération aléatoire pendant le jeu. id va de 1 à 20. title est le nom français, world la clé du décor, finale signale un défi de fin de monde.",
+    "grid": "[largeur, hauteur] en cases. Origine (0,0) en haut à gauche. x augmente vers la droite, y vers le bas.",
+    "buses": "Chaque bus est [x,y,direction,longueur,couleur]. Son identifiant immuable est son index dans le tableau initial, à partir de 0. Ne jamais renuméroter après une sortie. (x,y) est la case la plus à gauche ou la plus haute, quelle que soit la flèche.",
+    "empreinte": "E et O occupent de x à x+longueur-1 inclus à y constant. S et N occupent de y à y+longueur-1 inclus à x constant. Largeur 1. L’avant est à droite pour E, à gauche pour O, en bas pour S et en haut pour N. O désigne l’ouest.",
+    "capacites": {
+      "2": 4,
+      "3": 6
+    },
+    "bays": "Nombre réel de places au quai. Trois aux niveaux 1 à 5. Quatre aux niveaux 6 à 20. Chaque bus utilise une place, quelle que soit sa longueur.",
+    "queue": "Liste ordonnée de groupes [couleur, nombre de personnes]. Lire depuis le premier groupe. Chaque personne embarque séparément. Un groupe peut dépasser la capacité d’un bus ou n’en remplir qu’une partie.",
+    "passengers": "Nombre total de voyageurs, égal à la somme des groupes et à la capacité totale. Égalité aussi requise par couleur.",
+    "solution": "Suite témoin d’identifiants à base zéro, jouable sans aide depuis le début. Plusieurs solutions sont possibles. Accepter toute trajectoire légale. Ne jamais déplacer un bus automatiquement pour faire suivre la solution.",
+    "minBays": "Minimum prouvé de places nécessaires pour au moins une solution, en comptant la place d’arrivée avant tout embarquement. Métadonnée de test uniquement. Toujours afficher bays. La solution témoin peut employer davantage que minBays."
+  },
+  "couleurs": {
+    "T": [
+      "turquoise",
+      "#02C9CC",
+      "cercle"
+    ],
+    "J": [
+      "jaune soleil",
+      "#FFC328",
+      "triangle"
+    ],
+    "C": [
+      "corail",
+      "#FF5855",
+      "cœur"
+    ],
+    "V": [
+      "violet",
+      "#AE61EB",
+      "losange"
+    ],
+    "G": [
+      "vert pomme",
+      "#75C932",
+      "feuille"
+    ],
+    "B": [
+      "bleu roi",
+      "#3262EA",
+      "étoile"
+    ]
+  },
+  "regles": [
+    "Au départ tous les bus sont sur la grille, le quai est libre et la file entière attend. Les quatre bords du parking sont ouverts. Les décors, la gare et les bus déjà au quai n’obstruent jamais une sortie.",
+    "Un tap sur un bus demande sa sortie complète en ligne droite, dans le sens de la flèche. Balayer les cases depuis celle juste devant son nez jusqu’au bord inclus. La moindre case occupée bloque le mouvement, même à distance. Aucun virage sur la grille, glissement partiel, saut ou rotation.",
+    "Si le trajet est bloqué, indiquer le premier obstacle par une brève oscillation et une marque de contact. Conserver intégralement l’état et l’historique. Une pression sur le sol n’a aucun effet.",
+    "Si la voie est libre et une place disponible, enregistrer l’état stable avant le coup, réserver la place libre la plus à gauche, retirer le bus du parking puis le faire arriver au quai, vide. Toute sortie exige une place, y compris si le bus va repartir instantanément.",
+    "Tant que le premier voyageur trouve au quai un bus non rempli de sa couleur, le faire monter dans le plus ancien bus compatible par ordre d’arrivée, indépendamment de la position de la place. Incrémenter sa charge et avancer la file d’une personne. Si le bus est plein, le faire partir immédiatement et libérer sa place. Répéter avec le nouveau premier voyageur sur tout le quai. Ne jamais sauter une personne.",
+    "Si aucune correspondance n’est possible, les bus partiellement remplis restent au quai. Attendre la prochaine sortie. Les rotations d’embarquement sont automatiques. Le joueur ne choisit ni passager ni place.",
+    "Après stabilisation uniquement, victoire si le parking, la file et le quai sont vides. Sinon, échec si toutes les places restent prises ou si aucune sortie légale ne subsiste. Proposer Annuler et Recommencer. Ne jamais déclencher une défaite lorsque la dernière place vient d’être réservée avant de résoudre les embarquements.",
+    "Un coup correspond à une sortie acceptée et toute la cascade qui suit. Pendant une transition, neutraliser les doubles taps et toute action concurrente sur le plateau. Ne jamais faire dépendre la logique d’une collision physique, de la fréquence d’affichage ou d’un délai d’animation."
+  ],
+  "interface": {
+    "composition": "Portrait plein écran, dans les zones sûres. Sur écran large centrer un plateau portrait. En haut, titre NIVEAU 01, progression et pause. Puis station et file en serpentin, quai horizontal, grande grille centrée et trois commandes en bas. Viser environ 9 %, 18 %, 10 %, 53 % et 10 % de la hauteur utile. Adapter ces ratios pour ne jamais rogner le plateau.",
+    "plateau": "Cases carrées avant projection. Calculer leur taille à partir de la largeur ET de la hauteur disponibles. Le véhicule occupe au plus 90 % de la largeur d’une voie et laisse un petit espace à chaque extrémité. Aucun décor entre les bus. Flèche blanche épaisse, contrastée par un filet foncé, orientée vers le pare-brise. Aucun autre symbole directionnel sur le toit.",
+    "file": "Animer les premiers voyageurs à taille lisible, les suivants pouvant entrer depuis une station hors champ. Rendre explicite la tête de file, côté embarquement. Afficher le nombre restant du premier groupe et les prochaines couleurs avec leurs effectifs. Un tap sur la file ouvre un aperçu de toute la file restante, dans l’ordre, et suspend les entrées de jeu. Indiquer clairement son sens de lecture.",
+    "quai": "Places vides délimitées en pointillés. Bus à quai rangés horizontalement et compteur de remplissage lisible comme 3/6. Afficher aussi une progression globale égale au nombre de voyageurs déjà embarqués, y compris ceux des bus partis, divisé par passengers.",
+    "commandes": "En bas, icônes avec libellés accessibles Annuler, Indice, Recommencer. En pause, Reprendre, Niveaux, Son, Vibrations si disponibles, Symboles de couleur, Réduire les animations et Quitter. Demander confirmation avant d’effacer une partie en cours lors d’un redémarrage volontaire ou d’un changement de niveau.",
+    "accessibilite": "Zones de commande de 44 points au moins. En cas de grille dense, tester d’abord la case touchée, puis la silhouette la plus proche dans une faible marge sans ambiguïté. Autoriser une pression prolongée pour surligner le trajet et lire couleur, direction et capacité sans jouer. Relâcher après cette inspection ne joue pas le coup. Ajouter le symbole associé à la couleur sur passagers, file et arrière des bus en mode accessible. Prévoir des libellés pour lecteur d’écran.",
+    "victoire": "Afficher le nom du niveau, les voyageurs transportés et Niveau suivant ou Rejouer. Après les niveaux 5, 10 et 15, montrer brièvement le nouveau monde. Après le 20, afficher le bilan des niveaux terminés et proposer la carte et Rejouer. Aucune ouverture vers un niveau 21 inexistant.",
+    "carte": "Quatre destinations de cinq niveaux. Distinguer visuellement niveaux terminés, disponibles et verrouillés. Autoriser de rejouer chaque niveau terminé. Débloquer le suivant dès la première victoire, même avec des indices. Conserver les déblocages si le joueur refait un niveau antérieur."
+  },
+  "mondes": {
+    "riviera": "1–5. Soleil méditerranéen, mer bleue, voiliers, palmiers et parasols rayés en périphérie. Dalles ivoire, minibus rétro bicolores, voyageurs en lunettes de soleil.",
+    "sakura": "6–10. Gare japonaise miniature, cerisiers, lanternes et pont rouge. Bois d’érable clair au sol, bus en bois laqué, passagers façon figurines sculptées.",
+    "alpes": "11–15. Station enneigée au coucher du soleil, chalets et télécabines. Sol dégagé gris bleuté, bonnets, bus de montagne. La neige ne recouvre ni toit coloré ni flèche.",
+    "neon": "16–20. Navettes de sortie de festival, scène lumineuse, ville nocturne et reflets sur l’asphalte indigo. Effets de lumière limités aux bords, sans flash. Préserver les six couleurs fonctionnelles et les contrastes."
+  },
+  "style_commun": "Miniatures 3D arrondies, lumière douce, ombres de contact, passagers expressifs, grosses flèches et boutons blancs en relief avec pictogrammes bleu nuit. Conserver cadrage, tailles de commande et codes couleur entre les mondes. Charger uniquement le décor actif. N’afficher les effets décoratifs que si les performances le permettent.",
+  "animation_et_son": [
+    "Viser 60 images par seconde sur mobile récent. Tap validé avec léger rebond du châssis. Rouler en ligne droite jusqu’à sortir entièrement du cadre du parking en 180 à 360 ms, puis rejoindre la place réservée depuis le bord extérieur du quai en 160 à 240 ms. Ne pas traverser les autres véhicules. Utiliser un masque ou un raccord hors champ.",
+    "Les passagers avancent à petits pas en décalage, puis entrent par la porte du bus correspondant. Intervalles de 45 à 75 ms, compteur mis à jour avec chaque embarquement. Accélérer les longues cascades en conservant l’ordre. Départ d’un bus plein en 200 ms. Maintenir une durée globale raisonnable, viser moins de 1,3 seconde par coup courant.",
+    "Sons brefs et doux au départ, à la montée et à la victoire, vibration discrète si autorisée. Respecter les réglages du téléphone et de l’app. En mode mouvements réduits utiliser des transitions brèves sans secousse ni particules. Mettre en pause en arrière-plan."
+  ],
+  "apprentissage": {
+    "1": "Montrer le bus turquoise d’index 0 et les premiers voyageurs. Texte « Touche le bus turquoise pour faire monter les voyageurs. » Après son départ, montrer le jaune d’index 1 si encore présent et libre. « Sa voie est libre ! » Afficher seulement les conseils qui correspondent à l’état réel. Laisser jouer librement.",
+    "2": "Lors du premier blocage, surligner le premier obstacle. « La flèche indique la sortie. Libère d’abord le passage. »",
+    "3": "« Un bus peut attendre au quai. Garde une place pour la prochaine couleur. »",
+    "5": "Premier défi. Les trois places seront utiles.",
+    "6": "« Les grands bus ont six sièges. Les petits en ont quatre. Un bus incomplet attend au quai. » Montrer la quatrième place permanente.",
+    "7": "« Une couleur peut revenir plus tard. Touche la file pour voir la suite. »",
+    "9": "Introduire le vert et rappeler le mode symboles. Au niveau 15 introduire le bleu roi.",
+    "rythme": "Conseils courts, non bloquants, affichés une seule fois et consultables ensuite depuis la pause. Aucune fenêtre récurrente imposée."
+  },
+  "aides": {
+    "annuler": "Retour gratuit illimité à l’état stable précédant la dernière sortie, y compris après un échec. Restaurer les positions, places, charges, ordre d’arrivée, file et progression du niveau. Désactiver si l’historique est vide. Ne jamais retirer un niveau déjà gagné.",
+    "recommencer": "Réinitialiser seulement le niveau courant à l’identique, y compris sa file et les identifiants. Aucun mélange aléatoire.",
+    "indice": "Surligner un seul bus menant à une victoire possible, sans le jouer. Si l’historique est un préfixe exact de solution, prendre l’index suivant. Sinon, chercher un chemin depuis l’état réel. Ne jamais proposer aveuglément solution[nombreDeCoups].",
+    "solveur": "Précalculer les identifiants bloquants par rayon. Recherche en profondeur avec mémoïsation des états sans issue. Clé comprenant les bus encore présents, la position dans la file et les bus au quai avec identifiants, charges et ordre d’arrivée. Utiliser exactement le même moteur de transition que pour le joueur. Prioriser les coups qui font monter le premier voyageur. Un coup retire définitivement un bus de la grille, la profondeur est donc bornée.",
+    "limites": "Pas de blocage de l’interface. Calculer en tâche de fond ou par tranches. Invalider tout résultat si l’état a changé. Si aucun chemin n’existe, proposer de revenir au dernier état gagnable connu. Si le budget de calcul est dépassé, ne pas annoncer une impasse. Proposer un retour facultatif au dernier préfixe connu de la solution avec le nombre de coups à annuler. Ne rien annuler sans accord."
+  },
+  "persistance": "Stockage local versionné sous une clé propre à Quai Pop. Conserver les niveaux terminés, le dernier niveau, les réglages, les tutoriels déjà vus et la liste des sorties validées de la partie active. Sauvegarder chaque coup résolu comme une transaction unique avant la lecture des animations. À la reprise, reconstruire l’état et l’historique par rejeu silencieux, sans dupliquer embarquement ou victoire. En cas de données invalides, garder la progression valide et récupérer le dernier état valide.",
+  "tests_obligatoires": [
+    "Valider les 20 identifiants, coordonnées, orientations, longueurs, teintes, bornes, absence de chevauchement, groupes positifs et égalité places-voyageurs pour chaque couleur. Vérifier 337 véhicules et 1 526 voyageurs au total.",
+    "Rejouer les 20 listes solution depuis zéro avec les règles de production, sans aide. Chaque index doit être unique, libre et encore présent, et disposer d’une place avant son arrivée. Exiger une victoire avec zéro passager et zéro bus restant. Vérifier par recherche qu’il existe une victoire avec minBays et aucune avec minBays - 1.",
+    "Niveau 1, index 2 bloqué par 1, lui-même bloqué par 0. Un tap sur 2 ne change rien. Jouer 0 puis 1 libère 2. Autre victoire légale à tester avec [3,0,1,2].",
+    "Niveau 2, jouer [0,4,5] remplit les trois places sans embarquement. Afficher le blocage avec 24 personnes en attente. Annuler la dernière sortie puis jouer 1, ce qui donne [0,4,1]. Le jaune et le turquoise partent. Il reste 16 personnes et seul le corail 0 occupe le quai. La suite [3,2,5] mène à la victoire.",
+    "Niveau 6, le premier bus de solution est un grand jaune. Après ce coup, quatre personnes sont montées, le bus jaune reste au quai avec 4/6 et la couleur suivante est violette. Annuler doit restaurer les 50 passagers et le quai vide.",
+    "Tester deux bus de même couleur avec l’arrivée la plus ancienne sur une place située à droite, un groupe plus grand qu’un bus, la dernière place immédiatement libérée, un quai saturé après stabilisation, un indice hors solution, un double tap, une interruption en plein départ, une reprise et le dernier écran du niveau 20.",
+    "Contrôler la lisibilité et la sélection aux niveaux 1, 5, 10, 15 et 20 sur formats 320 × 568, 390 × 844 et 430 × 932 ainsi que sur tablette. Tester zones sûres et pause. Vérifier menu, absence de régression dans les autres mini-jeux et absence de requête réseau du module."
+  ],
+  "livraison_attendue": "Importe toutes les données ci-dessous. Intègre le jeu, exécute les tests et la compilation disponibles, corrige les erreurs puis indique les fichiers modifiés, le chemin pour jouer et les résultats effectivement observés. Distingue clairement les tests exécutés et les vérifications restant à faire sur appareil. Si un blocage externe subsiste, fournis les modifications possibles et indique précisément ce qui manque.",
+  "levels": [
+    {
+      "id": 1,
+      "title": "Premier départ",
+      "world": "riviera",
+      "finale": false,
+      "grid": [5,5],
+      "bays": 3,
+      "passengers": 16,
+      "buses": [
+        [1,0,"E",2,"T"],[2,1,"N",2,"J"],[0,2,"E",2,"C"],[3,3,"S",2,"J"]
+      ],
+      "queue": [["T",4],["J",4],["C",4],["J",4]],
+      "solution": [0,1,2,3],
+      "minBays": 1
+    },
+    {
+      "id": 2,
+      "title": "En file indienne",
+      "world": "riviera",
+      "finale": false,
+      "grid": [5,5],
+      "bays": 3,
+      "passengers": 24,
+      "buses": [
+        [2,0,"O",2,"C"],[1,1,"O",2,"J"],[0,2,"E",2,"T"],[2,2,"S",2,"J"],
+        [3,2,"E",2,"T"],[3,3,"N",2,"C"]
+      ],
+      "queue": [["J",4],["T",4],["J",4],["T",4],["C",8]],
+      "solution": [1,4,3,2,0,5],
+      "minBays": 1
+    },
+    {
+      "id": 3,
+      "title": "Un temps d’avance",
+      "world": "riviera",
+      "finale": false,
+      "grid": [5,6],
+      "bays": 3,
+      "passengers": 32,
+      "buses": [
+        [2,0,"N",2,"T"],[0,2,"S",2,"C"],[1,2,"N",2,"J"],[2,2,"N",2,"T"],
+        [3,2,"E",2,"J"],[3,3,"O",2,"J"],[2,4,"N",2,"C"],[3,4,"N",2,"T"]
+      ],
+      "queue": [["C",4],["T",8],["J",4],["C",4],["J",4],["T",4],["J",4]],
+      "solution": [1,0,3,4,6,2,5,7],
+      "minBays": 2
+    },
+    {
+      "id": 4,
+      "title": "Virage au port",
+      "world": "riviera",
+      "finale": false,
+      "grid": [6,6],
+      "bays": 3,
+      "passengers": 40,
+      "buses": [
+        [1,0,"N",2,"T"],[2,0,"O",2,"C"],[2,1,"O",2,"J"],[1,2,"E",2,"V"],
+        [3,2,"N",2,"C"],[4,2,"S",2,"T"],[5,2,"N",2,"T"],[0,3,"E",2,"J"],
+        [2,3,"S",2,"J"],[2,5,"O",2,"V"]
+      ],
+      "queue": [["T",4],["C",4],["J",4],["V",4],["J",4],["T",8],["V",4],["J",4],["C",4]],
+      "solution": [5,0,1,2,9,8,6,4,3,7],
+      "minBays": 2
+    },
+    {
+      "id": 5,
+      "title": "Le dernier ferry",
+      "world": "riviera",
+      "finale": true,
+      "grid": [6,6],
+      "bays": 3,
+      "passengers": 48,
+      "buses": [
+        [4,0,"S",2,"T"],[1,1,"N",2,"V"],[2,1,"O",2,"C"],[0,2,"N",2,"C"],
+        [2,2,"N",2,"J"],[3,2,"N",2,"J"],[4,2,"S",2,"J"],[5,2,"N",2,"V"],
+        [1,3,"N",2,"C"],[2,4,"E",2,"T"],[4,4,"S",2,"V"],[2,5,"O",2,"T"]
+      ],
+      "queue": [["T",4],["C",8],["J",8],["T",4],["V",4],["J",4],["T",4],["C",4],["V",8]],
+      "solution": [11,3,10,1,2,6,5,0,4,9,8,7],
+      "minBays": 3
+    },
+    {
+      "id": 6,
+      "title": "Grand format",
+      "world": "sakura",
+      "finale": false,
+      "grid": [6,6],
+      "bays": 4,
+      "passengers": 50,
+      "buses": [
+        [2,0,"O",2,"C"],[1,1,"O",3,"J"],[0,2,"S",2,"T"],[1,2,"S",2,"J"],
+        [2,2,"O",3,"C"],[5,2,"S",2,"T"],[2,3,"O",3,"V"],[0,4,"O",2,"J"],
+        [2,4,"O",2,"V"],[4,4,"N",2,"T"],[2,5,"E",2,"C"]
+      ],
+      "queue": [["J",4],["V",4],["J",6],["C",4],["T",4],["V",6],["J",4],["C",6],["T",8],["C",4]],
+      "solution": [1,7,8,0,2,3,6,4,5,9,10],
+      "minBays": 2
+    },
+    {
+      "id": 7,
+      "title": "Correspondance",
+      "world": "sakura",
+      "finale": false,
+      "grid": [6,7],
+      "bays": 4,
+      "passengers": 60,
+      "buses": [
+        [2,0,"E",2,"J"],[4,0,"E",2,"T"],[2,1,"O",3,"V"],[0,2,"O",2,"J"],
+        [2,2,"S",3,"V"],[4,2,"N",3,"T"],[5,2,"N",2,"V"],[0,3,"N",2,"J"],
+        [1,3,"N",2,"C"],[3,3,"S",3,"T"],[0,5,"E",2,"C"],[4,5,"N",2,"C"],
+        [2,6,"O",2,"T"]
+      ],
+      "queue": [["V",6],["C",4],["J",4],["T",4],["V",1],["J",4],["T",12],["V",1],["T",4],["J",4],["C",4],["V",4],["C",4],["V",4]],
+      "solution": [2,3,8,12,4,7,9,1,5,0,11,10,6],
+      "minBays": 2
+    },
+    {
+      "id": 8,
+      "title": "Sous les lanternes",
+      "world": "sakura",
+      "finale": false,
+      "grid": [7,7],
+      "bays": 4,
+      "passengers": 68,
+      "buses": [
+        [0,0,"N",2,"V"],[3,0,"N",2,"T"],[4,0,"S",2,"C"],[1,1,"N",3,"J"],
+        [2,1,"S",3,"T"],[3,2,"N",3,"J"],[4,2,"S",3,"V"],[5,2,"S",2,"V"],
+        [6,2,"N",2,"J"],[0,3,"N",2,"C"],[1,4,"E",2,"C"],[5,4,"S",2,"T"],
+        [2,5,"O",2,"J"],[4,5,"S",2,"T"],[2,6,"E",2,"C"]
+      ],
+      "queue": [["V",6],["C",8],["T",4],["J",6],["T",4],["J",6],["T",4],["J",5],["T",2],["C",4],["V",4],["C",4],["V",4],["J",3],["T",4]],
+      "solution": [0,13,6,2,14,12,3,1,5,11,8,10,4,9,7],
+      "minBays": 3
+    },
+    {
+      "id": 9,
+      "title": "Le jardin des détours",
+      "world": "sakura",
+      "finale": false,
+      "grid": [7,7],
+      "bays": 4,
+      "passengers": 74,
+      "buses": [
+        [2,0,"E",2,"G"],[5,0,"S",2,"J"],[0,1,"N",2,"V"],[1,1,"S",2,"C"],
+        [2,1,"E",3,"T"],[2,2,"E",3,"V"],[5,2,"S",3,"T"],[6,2,"S",3,"J"],
+        [0,3,"O",2,"V"],[2,3,"E",3,"C"],[0,4,"E",2,"C"],[2,4,"E",2,"J"],
+        [4,4,"S",2,"T"],[2,5,"E",2,"T"],[5,5,"E",2,"G"],[3,6,"E",2,"G"]
+      ],
+      "queue": [["T",4],["V",3],["G",7],["J",4],["G",1],["T",4],["V",4],["T",6],["J",4],["V",6],["T",6],["V",1],["C",4],["G",1],["J",2],["G",3],["C",4],["J",4],["C",6]],
+      "solution": [2,15,12,14,7,13,8,6,1,5,4,9,0,11,10,3],
+      "minBays": 3
+    },
+    {
+      "id": 10,
+      "title": "Le train de minuit",
+      "world": "sakura",
+      "finale": true,
+      "grid": [7,7],
+      "bays": 4,
+      "passengers": 78,
+      "buses": [
+        [1,0,"S",2,"C"],[3,0,"E",2,"G"],[5,0,"N",2,"C"],[2,1,"E",3,"V"],
+        [0,2,"E",2,"T"],[2,2,"E",3,"G"],[5,2,"N",3,"V"],[6,2,"N",2,"C"],
+        [0,3,"E",2,"J"],[2,3,"N",3,"T"],[4,3,"N",2,"J"],[0,4,"O",2,"J"],
+        [3,4,"N",3,"G"],[0,5,"E",2,"T"],[4,5,"S",2,"V"],[5,5,"N",2,"T"],
+        [1,6,"O",2,"J"]
+      ],
+      "queue": [["J",4],["V",6],["G",6],["V",6],["J",4],["T",6],["C",1],["G",4],["C",2],["T",4],["C",1],["J",4],["G",6],["T",4],["V",2],["T",1],["J",4],["C",4],["V",2],["C",4],["T",3]],
+      "solution": [11,14,7,2,6,5,3,16,9,1,15,10,12,4,13,8,0],
+      "minBays": 4
+    },
+    {
+      "id": 11,
+      "title": "Première neige",
+      "world": "alpes",
+      "finale": false,
+      "grid": [7,7],
+      "bays": 4,
+      "passengers": 72,
+      "buses": [
+        [2,0,"O",2,"T"],[4,0,"O",2,"V"],[1,1,"N",2,"G"],[2,1,"E",2,"G"],
+        [4,1,"E",2,"V"],[6,1,"S",2,"C"],[2,2,"E",3,"T"],[5,2,"S",2,"T"],
+        [0,3,"O",2,"C"],[2,3,"E",3,"J"],[6,3,"S",2,"V"],[0,4,"E",2,"J"],
+        [2,4,"E",3,"T"],[2,5,"E",3,"C"],[5,5,"E",2,"J"],[2,6,"O",2,"G"]
+      ],
+      "queue": [["C",6],["T",4],["J",2],["V",1],["J",2],["V",3],["J",4],["T",2],["C",3],["G",2],["T",10],["C",1],["G",6],["V",1],["C",4],["V",3],["J",6],["G",4],["V",2],["T",4],["V",2]],
+      "solution": [8,14,13,7,10,2,12,11,0,5,6,15,4,9,3,1],
+      "minBays": 3
+    },
+    {
+      "id": 12,
+      "title": "Le col",
+      "world": "alpes",
+      "finale": false,
+      "grid": [7,8],
+      "bays": 4,
+      "passengers": 84,
+      "buses": [
+        [1,0,"O",2,"C"],[3,0,"O",2,"J"],[1,1,"N",2,"T"],[2,1,"E",3,"T"],
+        [5,1,"N",2,"C"],[0,2,"S",2,"G"],[2,2,"N",2,"T"],[4,2,"S",3,"G"],
+        [1,3,"N",2,"J"],[3,3,"S",3,"J"],[5,3,"N",3,"V"],[6,3,"S",2,"C"],
+        [0,4,"S",2,"V"],[2,4,"S",3,"G"],[1,5,"N",2,"C"],[6,5,"S",2,"T"],
+        [3,6,"E",2,"J"],[2,7,"E",3,"V"]
+      ],
+      "queue": [["V",6],["G",6],["C",4],["T",4],["V",3],["J",4],["G",3],["V",1],["C",4],["V",3],["C",3],["V",3],["J",4],["T",6],["C",1],["G",6],["T",4],["G",1],["J",8],["T",2],["C",4],["T",2],["J",2]],
+      "solution": [12,17,5,13,4,15,16,11,10,0,1,3,7,6,9,2,8,14],
+      "minBays": 3
+    },
+    {
+      "id": 13,
+      "title": "Chassé-croisé",
+      "world": "alpes",
+      "finale": false,
+      "grid": [7,8],
+      "bays": 4,
+      "passengers": 86,
+      "buses": [
+        [2,0,"O",2,"J"],[5,0,"O",2,"C"],[1,1,"E",2,"V"],[3,1,"E",2,"G"],
+        [5,1,"E",2,"J"],[1,2,"N",3,"T"],[3,2,"N",3,"C"],[4,2,"O",2,"G"],
+        [6,2,"N",2,"C"],[0,3,"S",2,"T"],[2,3,"N",3,"J"],[4,3,"N",3,"V"],
+        [5,3,"S",3,"T"],[6,4,"N",2,"G"],[1,5,"N",2,"C"],[3,5,"N",2,"V"],
+        [4,6,"N",2,"T"],[5,6,"E",2,"J"],[2,7,"O",2,"V"]
+      ],
+      "queue": [["G",4],["C",6],["V",4],["J",4],["C",2],["T",3],["C",6],["V",3],["J",5],["V",1],["G",3],["T",1],["G",5],["C",4],["J",3],["T",2],["J",2],["T",6],["V",10],["T",8],["J",4]],
+      "solution": [4,3,0,6,15,1,9,8,2,10,13,5,7,14,17,12,18,11,16],
+      "minBays": 3
+    },
+    {
+      "id": 14,
+      "title": "L’heure du ski",
+      "world": "alpes",
+      "finale": false,
+      "grid": [8,8],
+      "bays": 4,
+      "passengers": 98,
+      "buses": [
+        [1,0,"E",2,"C"],[3,0,"E",2,"T"],[5,0,"E",2,"V"],[1,1,"N",2,"J"],
+        [3,1,"E",3,"V"],[2,2,"N",3,"J"],[3,2,"S",3,"C"],[4,2,"N",3,"V"],
+        [5,2,"S",3,"C"],[6,2,"O",2,"G"],[0,3,"O",2,"T"],[6,3,"E",2,"J"],
+        [0,4,"N",2,"C"],[1,4,"N",2,"G"],[6,4,"S",2,"G"],[7,4,"N",2,"T"],
+        [2,5,"O",3,"T"],[1,6,"O",2,"T"],[3,6,"O",3,"V"],[1,7,"O",2,"J"],
+        [3,7,"O",2,"G"]
+      ],
+      "queue": [["C",1],["J",4],["G",4],["C",9],["V",3],["T",3],["V",3],["G",4],["T",4],["C",4],["V",4],["T",1],["J",3],["G",4],["J",5],["T",6],["C",5],["J",3],["C",1],["T",3],["V",5],["T",1],["J",1],["G",4],["V",6],["J",2],["V",1],["T",4]],
+      "solution": [10,12,19,14,17,18,8,20,2,1,0,5,3,13,16,6,11,4,7,9,15],
+      "minBays": 4
+    },
+    {
+      "id": 15,
+      "title": "Dernière cabine",
+      "world": "alpes",
+      "finale": true,
+      "grid": [8,8],
+      "bays": 4,
+      "passengers": 100,
+      "buses": [
+        [0,0,"S",2,"V"],[2,0,"N",2,"G"],[3,0,"N",2,"J"],[4,0,"S",2,"C"],
+        [5,1,"E",2,"C"],[7,1,"S",2,"C"],[0,2,"S",2,"V"],[1,2,"S",2,"V"],
+        [2,2,"E",3,"C"],[5,2,"S",2,"J"],[2,3,"O",3,"V"],[6,3,"S",3,"T"],
+        [7,3,"S",2,"B"],[0,4,"E",3,"B"],[3,4,"E",3,"J"],[0,5,"E",2,"B"],
+        [2,5,"E",3,"T"],[2,6,"E",2,"G"],[4,6,"S",2,"J"],[5,6,"S",2,"T"],
+        [6,6,"E",2,"T"],[2,7,"O",2,"G"]
+      ],
+      "queue": [["B",2],["T",1],["B",2],["J",1],["T",5],["J",2],["T",2],["J",1],["T",6],["G",4],["J",1],["T",1],["G",3],["B",1],["J",5],["C",4],["B",6],["C",4],["V",4],["T",4],["B",1],["V",4],["B",2],["J",2],["V",6],["J",4],["G",4],["C",6],["T",1],["V",1],["G",1],["J",2],["C",3],["V",3],["C",1]],
+      "solution": [21,20,12,2,11,16,14,1,15,5,13,4,7,19,6,18,10,9,17,8,0,3],
+      "minBays": 4
+    },
+    {
+      "id": 16,
+      "title": "Ouverture des portes",
+      "world": "neon",
+      "finale": false,
+      "grid": [8,8],
+      "bays": 4,
+      "passengers": 98,
+      "buses": [
+        [3,0,"N",2,"C"],[4,0,"O",2,"C"],[6,0,"O",2,"B"],[1,1,"O",2,"G"],
+        [5,1,"O",2,"B"],[1,2,"S",3,"B"],[2,2,"S",3,"J"],[3,2,"O",3,"C"],
+        [6,2,"O",2,"T"],[0,3,"S",2,"V"],[3,3,"O",3,"J"],[6,3,"S",2,"T"],
+        [7,3,"N",2,"J"],[3,4,"N",3,"J"],[4,4,"N",3,"T"],[5,4,"S",3,"V"],
+        [1,5,"O",2,"C"],[6,5,"O",2,"V"],[1,6,"O",2,"T"],[3,7,"E",2,"G"],
+        [5,7,"E",2,"G"]
+      ],
+      "queue": [["T",3],["J",4],["C",4],["B",6],["T",1],["C",4],["V",6],["G",4],["C",6],["B",4],["J",2],["T",4],["J",7],["V",4],["C",3],["J",5],["G",7],["B",4],["T",5],["C",1],["J",4],["G",1],["T",5],["V",4]],
+      "solution": [18,16,6,5,0,9,20,15,7,3,4,8,10,13,1,19,2,14,12,17,11],
+      "minBays": 3
+    },
+    {
+      "id": 17,
+      "title": "Entrée des artistes",
+      "world": "neon",
+      "finale": false,
+      "grid": [8,9],
+      "bays": 4,
+      "passengers": 110,
+      "buses": [
+        [3,0,"E",2,"B"],[2,1,"O",3,"J"],[5,1,"O",2,"G"],[0,2,"N",2,"V"],
+        [1,2,"O",2,"T"],[3,2,"O",3,"G"],[6,2,"E",2,"C"],[1,3,"S",3,"G"],
+        [2,3,"O",3,"T"],[5,3,"O",2,"V"],[2,4,"O",3,"T"],[5,4,"N",3,"B"],
+        [6,4,"N",2,"B"],[7,4,"N",2,"T"],[0,5,"S",2,"G"],[2,5,"O",3,"V"],
+        [1,6,"O",2,"J"],[3,6,"O",2,"C"],[6,6,"E",2,"C"],[0,7,"O",2,"B"],
+        [2,7,"S",2,"J"],[3,7,"O",2,"C"],[5,7,"S",2,"V"],[3,8,"O",2,"J"]
+      ],
+      "queue": [["T",3],["V",4],["T",1],["B",2],["T",4],["B",2],["J",4],["B",4],["G",4],["V",2],["T",6],["G",6],["J",1],["G",4],["J",4],["T",2],["J",1],["V",2],["G",6],["C",6],["J",4],["B",4],["T",1],["V",6],["T",3],["C",2],["B",2],["C",2],["J",4],["C",4],["B",4],["V",1],["C",2],["V",3]],
+      "solution": [0,6,13,3,4,19,14,16,22,7,8,1,2,10,5,17,20,9,12,15,11,18,23,21],
+      "minBays": 4
+    },
+    {
+      "id": 18,
+      "title": "Le grand départ",
+      "world": "neon",
+      "finale": false,
+      "grid": [8,9],
+      "bays": 4,
+      "passengers": 116,
+      "buses": [
+        [3,0,"O",2,"B"],[5,0,"E",2,"T"],[0,1,"N",2,"G"],[1,1,"N",2,"B"],
+        [3,1,"O",2,"V"],[5,1,"N",2,"B"],[2,2,"O",3,"C"],[6,2,"S",2,"C"],
+        [7,2,"N",2,"B"],[0,3,"N",2,"C"],[1,3,"N",3,"G"],[2,3,"S",3,"V"],
+        [3,3,"N",3,"J"],[4,3,"N",3,"T"],[5,3,"N",3,"C"],[6,4,"S",2,"V"],
+        [7,4,"S",2,"G"],[0,5,"N",2,"T"],[1,6,"O",2,"J"],[3,6,"O",3,"J"],
+        [6,6,"O",2,"T"],[0,7,"O",2,"T"],[2,7,"O",3,"G"],[5,7,"N",2,"J"],
+        [3,8,"O",2,"V"]
+      ],
+      "queue": [["C",4],["T",3],["G",4],["B",4],["T",4],["G",1],["J",4],["G",6],["B",3],["C",2],["T",1],["V",4],["T",6],["G",2],["V",2],["C",4],["V",4],["J",6],["V",3],["T",4],["V",1],["G",2],["B",4],["J",6],["C",3],["T",1],["G",1],["J",4],["B",3],["V",2],["T",2],["C",1],["V",2],["C",4],["G",4],["C",2],["B",2],["T",1]],
+      "solution": [21,22,2,9,3,17,18,10,0,6,4,13,11,19,24,1,5,12,14,20,23,8,15,7,16],
+      "minBays": 4
+    },
+    {
+      "id": 19,
+      "title": "Rappel",
+      "world": "neon",
+      "finale": false,
+      "grid": [9,9],
+      "bays": 4,
+      "passengers": 128,
+      "buses": [
+        [2,0,"O",2,"J"],[4,0,"O",2,"G"],[6,0,"S",2,"V"],[1,1,"S",2,"T"],
+        [3,1,"O",3,"V"],[7,1,"S",2,"G"],[0,2,"N",2,"T"],[2,2,"N",2,"G"],
+        [3,2,"O",3,"T"],[6,2,"S",3,"C"],[8,2,"S",2,"V"],[1,3,"S",2,"B"],
+        [3,3,"O",3,"B"],[7,3,"S",2,"B"],[0,4,"N",2,"T"],[2,4,"N",3,"J"],
+        [3,4,"O",3,"C"],[8,4,"S",2,"J"],[1,5,"S",2,"C"],[3,5,"O",3,"C"],
+        [7,5,"S",2,"T"],[3,6,"O",2,"J"],[5,6,"E",2,"B"],[0,7,"S",2,"V"],
+        [1,7,"E",2,"G"],[3,7,"E",3,"C"],[6,7,"E",2,"J"],[4,8,"E",2,"V"]
+      ],
+      "queue": [["G",4],["T",1],["J",7],["V",4],["G",4],["V",4],["J",6],["T",7],["C",6],["T",4],["G",4],["J",4],["C",5],["V",3],["C",1],["V",1],["C",4],["B",2],["J",1],["B",2],["J",1],["T",4],["C",6],["B",4],["T",2],["B",4],["V",2],["G",4],["C",1],["J",2],["C",5],["V",1],["T",4],["B",6],["J",1],["V",7]],
+      "solution": [27,0,7,6,17,1,23,15,14,10,26,25,20,24,18,19,22,21,11,3,16,8,13,4,5,9,12,2],
+      "minBays": 4
+    },
+    {
+      "id": 20,
+      "title": "Fin du festival",
+      "world": "neon",
+      "finale": true,
+      "grid": [9,10],
+      "bays": 4,
+      "passengers": 144,
+      "buses": [
+        [1,0,"O",2,"J"],[4,0,"O",2,"B"],[6,0,"O",2,"T"],[1,1,"N",2,"C"],
+        [2,1,"O",2,"G"],[4,1,"N",3,"C"],[5,1,"S",3,"T"],[6,1,"N",2,"T"],
+        [0,2,"N",2,"J"],[2,2,"O",2,"B"],[7,2,"N",2,"J"],[8,2,"N",2,"B"],
+        [1,3,"O",3,"G"],[6,3,"N",3,"V"],[0,4,"N",2,"G"],[1,4,"N",3,"G"],
+        [2,4,"E",3,"T"],[7,4,"N",3,"V"],[8,4,"N",2,"G"],[3,5,"O",3,"C"],
+        [2,6,"E",3,"B"],[5,6,"E",2,"B"],[0,7,"O",2,"C"],[2,7,"S",2,"V"],
+        [3,7,"O",3,"C"],[6,7,"O",2,"J"],[3,8,"S",2,"V"],[4,8,"E",2,"T"],
+        [6,8,"S",2,"V"],[1,9,"O",2,"T"],[4,9,"E",2,"J"]
+      ],
+      "queue": [["C",6],["G",4],["B",4],["V",5],["C",3],["J",4],["T",8],["V",3],["C",1],["T",1],["V",2],["T",3],["J",4],["V",1],["G",2],["B",4],["G",6],["V",2],["B",4],["V",1],["J",3],["T",2],["V",6],["J",4],["G",4],["T",4],["G",6],["B",4],["T",3],["G",2],["B",6],["V",4],["C",1],["T",1],["C",6],["J",3],["C",6],["J",2],["T",6],["C",3]],
+      "solution": [22,11,0,3,18,26,28,1,5,2,7,27,13,10,4,8,14,9,17,16,30,12,15,21,29,20,23,19,24,25,6],
+      "minBays": 4
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Quai Pop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="claude:search" content="Quai Pop est un jeu de logique mobile en portrait : on libère des minibus d'un parking dans le bon ordre, chacun file tout droit dans le sens de sa flèche jusqu'au quai, où les voyageurs de la même couleur montent à bord. Vingt niveaux en quatre destinations (Riviera, Sakura, Alpes, Néon), sans pub ni achat, jouable hors ligne.">
+<meta name="theme-color" content="#173f52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="../img/icon-192.png">
+<style>
+@font-face{font-family:Fredoka;font-weight:500;src:url(../fonts/fredoka-latin-500-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:Fredoka;font-weight:600;src:url(../fonts/fredoka-latin-600-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:Fredoka;font-weight:700;src:url(../fonts/fredoka-latin-700-normal.woff2) format('woff2');font-display:block}
+:root{--navy:#14294b;--navy2:#2c4370;--paper:#fffaf1;--line:#c9d4e4;--acc:#ff5855;--H:100vh}
+@supports(height:100dvh){:root{--H:100dvh}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:Fredoka,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--navy);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body{background:#123444;transition:background .4s}
+body.w-riviera{background:radial-gradient(120% 80% at 50% 0,#9fdcf2,#3a9cc8 70%,#1f6f96)}
+body.w-sakura{background:radial-gradient(120% 80% at 50% 0,#ffe3ea,#e8a9b9 60%,#7b4a52)}
+body.w-alpes{background:radial-gradient(120% 80% at 50% 0,#ffc59a,#a979a8 60%,#3c3f6b)}
+body.w-neon{background:radial-gradient(120% 80% at 50% 0,#3a2a78,#1b1640 60%,#0b0a1f)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.sr:focus-within{width:auto;height:auto;clip:auto;clip-path:none;z-index:50;background:#fff;padding:8px;left:8px;top:8px;border-radius:12px}
+#app{position:fixed;top:0;height:var(--H);left:50%;transform:translateX(-50%);width:min(100vw,calc(var(--H)*.64));overflow:hidden;touch-action:none;box-shadow:0 0 60px rgba(0,0,0,.25)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#safe{position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.btn3d{background:linear-gradient(#ffffff,#eef3fa);border-radius:16px;box-shadow:0 4px 0 #b6c3d6,0 7px 14px rgba(10,30,60,.22),inset 0 1px 0 #fff;color:var(--navy);transition:transform .08s,box-shadow .08s}
+.btn3d:active{transform:translateY(3px);box-shadow:0 1px 0 #b6c3d6,0 3px 8px rgba(10,30,60,.2)}
+.btn3d:disabled{opacity:.45;cursor:default;transform:none}
+.btn3d svg{width:24px;height:24px;stroke:var(--navy);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+
+/* haut */
+#top{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding:0 12px;pointer-events:none}
+#lvl{background:var(--paper);border-radius:14px;padding:5px 11px 4px;box-shadow:0 3px 0 rgba(0,0,0,.18);min-width:0;flex:0 1 auto}
+#lvl b{display:block;font-weight:700;font-size:15px;letter-spacing:.06em;line-height:1.1}
+#lvl small{display:block;font-weight:500;font-size:11.5px;color:#4c5c78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#prog{flex:1;min-width:70px;background:var(--paper);border-radius:14px;padding:7px 10px 4px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+#prog .bar{height:10px;border-radius:99px;background:#dfe5ee;box-shadow:inset 0 1px 2px rgba(0,0,0,.2);overflow:hidden}
+#prog .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(#7ee0a0,#38b26a);transition:width .25s}
+#prog span{display:block;text-align:center;font-weight:600;font-size:12px;margin-top:2px;color:#4c5c78}
+#bPause{pointer-events:auto;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px}
+
+/* file */
+#next{position:absolute;left:10px;right:10px;display:flex;align-items:center;gap:6px;pointer-events:none;overflow:hidden;white-space:nowrap}
+#next .lb{font-size:10.5px;font-weight:700;color:#fff;letter-spacing:.06em;background:rgba(20,41,75,.72);border-radius:99px;padding:3px 7px 2px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:3px;background:var(--paper);border-radius:99px;padding:2px 7px 2px 3px;font-weight:700;font-size:12.5px;box-shadow:0 2px 0 rgba(0,0,0,.18);flex:none}
+.chip i{width:16px;height:16px;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.chip i svg{width:11px;height:11px;fill:#fff}
+.chip.head{background:#fff;outline:2px solid var(--c);font-size:13.5px}
+#qHit{position:absolute;left:0;right:0;pointer-events:auto}
+
+/* commandes */
+#ctl{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px;padding:0 12px}
+#ctl button{flex:1;max-width:120px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:600;font-size:12.5px;padding:5px 4px}
+
+/* bulle de conseil */
+#tip{position:absolute;left:50%;transform:translate(-50%,0);width:min(88%,380px);background:var(--paper);border-radius:16px;padding:10px 38px 10px 14px;font-weight:600;font-size:15px;line-height:1.25;box-shadow:0 4px 0 rgba(0,0,0,.15),0 10px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#tip.on{opacity:1}
+#tip.on button{pointer-events:auto}
+#tip button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;font-size:20px;color:#7a879c}
+#toast{position:absolute;left:50%;transform:translateX(-50%);background:rgba(20,41,75,.92);color:#fff;border-radius:99px;padding:8px 16px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+
+/* bandeau d'échec et panneaux d'aide */
+.bar2{position:absolute;left:12px;right:12px;background:var(--paper);border-radius:20px;padding:12px 14px;box-shadow:0 6px 0 rgba(0,0,0,.14),0 14px 30px rgba(0,0,0,.3);display:none;z-index:6}
+.bar2.on{display:block;animation:up .28s cubic-bezier(.2,1.2,.5,1)}
+.bar2 h3{font-size:18px;font-weight:700}
+.bar2 p{font-size:14px;font-weight:500;color:#4c5c78;margin:2px 0 10px}
+.row{display:flex;gap:10px}
+.row>button{flex:1;min-height:46px;font-weight:700;font-size:15px;padding:0 10px}
+.cta{background:linear-gradient(#ff7a63,#ef4b3f);color:#fff;border-radius:16px;box-shadow:0 4px 0 #b3302a,0 7px 14px rgba(0,0,0,.2)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #b3302a}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+
+/* superpositions */
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,24,44,.55);z-index:10;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ov.on{display:flex}
+.card{background:var(--paper);border-radius:26px;padding:20px 18px 18px;width:min(100%,400px);max-height:100%;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.12),0 20px 50px rgba(0,0,0,.4);animation:up .3s cubic-bezier(.2,1.2,.5,1)}
+.card h2{font-size:24px;font-weight:700;text-align:center;line-height:1.1}
+.card .sub{text-align:center;font-weight:500;color:#4c5c78;font-size:15px;margin-top:4px}
+.card .big{text-align:center;font-size:40px;font-weight:700;margin:10px 0 2px;color:#2f9a5e}
+.list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.list>button{min-height:50px;font-weight:600;font-size:16px;display:flex;align-items:center;gap:10px;padding:0 14px;text-align:left}
+.list>button .st{margin-left:auto;font-size:13px;font-weight:700;color:#fff;background:#9aa7bb;border-radius:99px;padding:3px 10px}
+.list>button[aria-pressed=true] .st{background:#38b26a}
+.card .row{margin-top:16px}
+#qList{display:flex;flex-wrap:wrap;gap:7px 5px;margin-top:12px;align-items:center}
+#qList .chip{font-size:14px;padding:3px 9px 3px 4px}
+#qList .chip i{width:20px;height:20px}#qList .chip i svg{width:13px;height:13px}
+#qList .ar{color:#8a97ad;font-weight:700}
+.dir{display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px;font-weight:600;color:#4c5c78;margin-top:6px}
+/* carte */
+.world{border-radius:18px;padding:10px 12px 12px;margin-top:10px;color:#fff}
+.world h3{font-size:17px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.world small{font-size:12px;font-weight:500;opacity:.9}
+.world .lv{display:flex;gap:8px;margin-top:8px}
+.world .lv button{flex:1;aspect-ratio:1;max-width:58px;min-height:44px;border-radius:50%;font-weight:700;font-size:18px;position:relative;background:#fff;color:var(--navy);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.world .lv button.done{background:#ffd24a}
+.world .lv button.done:after{content:"✓";position:absolute;right:-3px;top:-4px;width:18px;height:18px;border-radius:50%;background:#38b26a;color:#fff;font-size:12px;display:grid;place-items:center}
+.world .lv button.cur{outline:3px solid #fff;animation:pulse 1.6s ease-in-out infinite}
+.world .lv button.lock{background:rgba(255,255,255,.35);color:rgba(20,41,75,.55);box-shadow:none;cursor:default}
+.world .lv button.fin{border-radius:14px}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,255,255,.35)}}
+.wr{background:linear-gradient(135deg,#2ea6d6,#f2b84b)}.ws{background:linear-gradient(135deg,#e77d97,#b04b55)}.wa{background:linear-gradient(135deg,#f39a6b,#6f5ea4)}.wn{background:linear-gradient(135deg,#5c3fd1,#1a1446)}
+#worldCard{width:min(100%,360px);text-align:center;color:#fff;border-radius:28px;padding:34px 20px;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:up .4s cubic-bezier(.2,1.2,.5,1)}
+#worldCard small{font-size:14px;font-weight:600;letter-spacing:.16em}
+#worldCard b{display:block;font-size:44px;font-weight:700;margin:6px 0;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+#worldCard span{font-size:16px;font-weight:500}
+#sumList{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+#sumList span{border-radius:10px;padding:6px 0;text-align:center;font-weight:700;font-size:14px;background:#e6ebf3}
+#sumList span.ok{background:#bfeacc;color:#1d6b3d}
+#tipsList p{font-size:15px;font-weight:500;padding:8px 0;border-bottom:1px solid #e6e0d2}
+#ver{position:absolute;right:8px;bottom:calc(2px + env(safe-area-inset-bottom));font-size:10px;color:rgba(255,255,255,.6);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.card,.bar2.on,#worldCard{animation:none}}
+body.calm .card,body.calm .bar2.on,body.calm #worldCard{animation:none}
+</style>
+</head>
+<body class="w-riviera">
+<div id="app">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div id="safe"></div>
+  <header id="top">
+    <div id="lvl"><b id="lvlN">NIVEAU 01</b><small id="lvlT">Premier départ</small></div>
+    <div id="prog" role="progressbar" aria-label="Voyageurs embarqués" aria-valuemin="0"><div class="bar"><div class="fill" id="progF"></div></div><span id="progT">0 / 0</span></div>
+    <button id="bPause" class="btn3d" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  </header>
+  <div id="next" aria-hidden="true"></div>
+  <button id="qHit" type="button" aria-label="Voir toute la file d'attente"></button>
+  <div id="tip" role="status"><span id="tipT"></span><button type="button" id="tipX" aria-label="Fermer le conseil">×</button></div>
+  <div id="toast" aria-hidden="true"></div>
+  <div id="srBus" class="sr" role="group" aria-label="Bus du parking"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+
+  <div id="lose" class="bar2" role="alertdialog" aria-labelledby="loseT">
+    <h3 id="loseT">Quai saturé</h3><p id="loseP"></p>
+    <div class="row"><button class="btn3d" id="lUndo" type="button">Annuler</button><button class="cta" id="lRestart" type="button">Recommencer</button></div>
+  </div>
+  <div id="help" class="bar2" role="dialog" aria-labelledby="helpT">
+    <h3 id="helpT"></h3><p id="helpP"></p>
+    <div class="row"><button class="btn3d" id="hNo" type="button">Non merci</button><button class="cta" id="hYes" type="button">Revenir</button></div>
+  </div>
+
+  <nav id="ctl" aria-label="Commandes">
+    <button id="bUndo" class="btn3d" type="button" aria-label="Annuler la dernière sortie"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Annuler</button>
+    <button id="bHint" class="btn3d" type="button" aria-label="Indice"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Indice</button>
+    <button id="bRestart" class="btn3d" type="button" aria-label="Recommencer le niveau"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.7-6.2L3.5 8.3"/><path d="M3.5 3.5v4.8h4.8"/></svg>Recommencer</button>
+  </nav>
+  <div id="ver">Quai Pop · v1.0</div>
+
+  <div id="pause" class="ov" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="card">
+    <h2 id="pT">Pause</h2>
+    <div class="list">
+      <button class="cta" id="pResume" type="button" style="justify-content:center">Reprendre</button>
+      <button class="btn3d" id="pMap" type="button">Niveaux</button>
+      <button class="btn3d" id="pSound" type="button" aria-pressed="true">Son<span class="st">OUI</span></button>
+      <button class="btn3d" id="pVib" type="button" aria-pressed="true">Vibrations<span class="st">OUI</span></button>
+      <button class="btn3d" id="pSym" type="button" aria-pressed="false">Symboles de couleur<span class="st">NON</span></button>
+      <button class="btn3d" id="pCalm" type="button" aria-pressed="false">Réduire les animations<span class="st">NON</span></button>
+      <button class="btn3d" id="pTips" type="button">Conseils</button>
+      <button class="btn3d" id="pQuit" type="button">Quitter vers AWE Games</button>
+    </div>
+  </div></div>
+
+  <div id="map" class="ov" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="card">
+    <h2 id="mT">Destinations</h2><div class="sub" id="mSub"></div>
+    <div id="mWorlds"></div>
+    <div class="row"><button class="btn3d" id="mClose" type="button">Retour au jeu</button></div>
+  </div></div>
+
+  <div id="queue" class="ov" role="dialog" aria-modal="true" aria-labelledby="qT"><div class="card">
+    <h2 id="qT">File d'attente</h2>
+    <div class="dir">Ordre de passage : de gauche à droite, ligne après ligne <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h18M14 2l5 5-5 5" fill="none" stroke="#4c5c78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div id="qList" role="list"></div>
+    <div class="row"><button class="cta" id="qClose" type="button">Reprendre</button></div>
+  </div></div>
+
+  <div id="tips" class="ov" role="dialog" aria-modal="true" aria-labelledby="tT"><div class="card">
+    <h2 id="tT">Conseils</h2><div id="tipsList"></div>
+    <div class="row"><button class="cta" id="tClose" type="button">Fermer</button></div>
+  </div></div>
+
+  <div id="confirm" class="ov" role="alertdialog" aria-modal="true" aria-labelledby="cT"><div class="card">
+    <h2 id="cT"></h2><div class="sub" id="cP"></div>
+    <div class="row"><button class="btn3d" id="cNo" type="button">Annuler</button><button class="cta" id="cYes" type="button">Confirmer</button></div>
+  </div></div>
+
+  <div id="win" class="ov" role="dialog" aria-modal="true" aria-labelledby="wT"><div class="card">
+    <h2 id="wT">Quai vidé !</h2><div class="sub" id="wName"></div>
+    <div class="big" id="wCount"></div><div class="sub">voyageurs transportés</div>
+    <div class="row"><button class="btn3d" id="wReplay" type="button">Rejouer</button><button class="cta" id="wNext" type="button">Niveau suivant</button></div>
+    <div class="row"><button class="btn3d" id="wMap" type="button">Carte</button></div>
+  </div></div>
+
+  <div id="end" class="ov" role="dialog" aria-modal="true" aria-labelledby="eT"><div class="card">
+    <h2 id="eT">Fin du festival !</h2><div class="sub" id="eSub"></div>
+    <div id="sumList"></div>
+    <div class="row"><button class="btn3d" id="eReplay" type="button">Rejouer</button><button class="cta" id="eMap" type="button">Carte</button></div>
+  </div></div>
+
+  <div id="world" class="ov" role="dialog" aria-modal="true" aria-labelledby="wcN"><div id="worldCard"><small>NOUVELLE DESTINATION</small><b id="wcN"></b><span id="wcS"></span></div></div>
+</div>
+
+<script src="levels.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

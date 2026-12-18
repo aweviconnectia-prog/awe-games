@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AWE Games</title>
-<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. On choisit un jeu présenté dans une boule de verre dans une salle de jeux chaleureuse, façon étagère de jouets, puis on lance la partie. Jeux : Astromine (minage et construction en 3D), Karcher (nettoyage haute pression) et Prisme (empilement de dalles de verre).">
+<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. On choisit un jeu présenté dans une boule de verre dans une salle de jeux chaleureuse, façon étagère de jouets, puis on lance la partie. Jeux : Astromine (minage et construction en 3D), Karcher (nettoyage haute pression), Prisme (empilement de dalles de verre) et Quai Pop (logique : libérer les bus dans le bon ordre).">
 <meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
 <meta name="theme-color" content="#1d4f52">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -76,7 +76,7 @@ html,body{height:100%;overflow:hidden;background:#173f42;font-family:Fredoka,ui-
 .unit.out .orb .in{transform:scale(.15) rotate(-30deg);filter:brightness(2)}
 .label b,.label small,.play{transition:opacity .2s}.fade .label b,.fade .label small,.fade .play{opacity:0}
 .side .orb:active{transform:scale(.95)}
-#u3 .glow{animation-delay:-2.3s}
+#u3 .glow{animation-delay:-2.3s}#u4 .glow{animation-delay:-1.2s}
 .label{position:absolute;left:50%;transform:translateX(-50%);z-index:5;min-width:calc(var(--u)*31);padding:calc(var(--u)*1.5) calc(var(--u)*3.4) calc(var(--u)*1.3);text-align:center;
   background:linear-gradient(#fbf2df,#ecdcbc);border-radius:99px;box-shadow:0 calc(var(--u)*.9) 0 #bfa47a,0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.3);white-space:nowrap}
 .label b{display:block;font-weight:600;font-size:calc(var(--u)*5);letter-spacing:calc(var(--u)*.25);color:var(--ink)}
@@ -86,6 +86,7 @@ html,body{height:100%;overflow:hidden;background:#173f42;font-family:Fredoka,ui-
 .label.sm b{font-size:calc(var(--u)*3.3)}
 #l2{top:70.4%;left:calc(50% - var(--sx))}#l3{top:70.4%;left:calc(50% + var(--sx))}
 #u2{left:calc(50% - var(--sx) - var(--S)/2)}#u3{left:calc(50% + var(--sx) - var(--S)/2)}
+#u4{left:calc(50% - var(--sx) - var(--S)/2)}#l4{top:89.4%;left:calc(50% - var(--sx))}
 .play{position:absolute;z-index:5;left:50%;top:74.2%;transform:translateX(-50%);border:calc(var(--u)*.9) solid var(--cream);border-radius:99px;padding:calc(var(--u)*1.7) calc(var(--u)*7.5) calc(var(--u)*1.5);
   font:700 calc(var(--u)*5.8)/1 Fredoka,ui-rounded,system-ui,sans-serif;letter-spacing:calc(var(--u)*.35);color:#fff8ea;background:linear-gradient(#ff7346,#e0401f);cursor:pointer;
   box-shadow:0 calc(var(--u)*1.4) 0 #8f2412,0 calc(var(--u)*3) calc(var(--u)*4) rgba(0,0,0,.4);text-shadow:0 calc(var(--u)*.4) 0 rgba(120,30,10,.5);transition:transform .12s}
@@ -140,6 +141,14 @@ body.go #u1 .orb{animation:none;transform:scale(2.6);transition:transform .55s c
     <div class="orb"><div class="in"><img src="img/globe-prisme.jpg" alt=""><i class="spk" style="left:28%;top:62%;animation-delay:0s"></i><i class="spk" style="left:70%;top:55%;animation-delay:1.2s"></i><i class="spk" style="left:52%;top:70%;animation-delay:2.3s"></i><i class="spk" style="left:80%;top:38%;animation-delay:0.6s"></i></div><i class="sh"></i><i class="gl"></i></div>
     <svg class="front" viewBox="0 0 120 72" aria-hidden="true"><path d="M34 23V29A26 5.6 0 0 0 86 29V23A26 5.2 0 0 1 34 23Z" fill="url(#rd)"/>
       <path d="M86 23A26 5.2 0 0 1 34 23" fill="none" stroke="#ffe7c4" stroke-width="1.2" stroke-linecap="round"/><path d="M38 30.5A24 4 0 0 0 82 30.5" fill="none" stroke="#7d1f0c" stroke-opacity=".5" stroke-width=".8"/></svg></section>
+  <section class="unit side" id="u4" style="--d:19;--x:14;--y:75.2" aria-label="Choisir ce jeu">
+    <div class="glow"></div><svg class="back" viewBox="0 0 120 72" aria-hidden="true"><ellipse cx="60" cy="59" rx="46" ry="5" fill="#000" opacity=".32" filter="url(#bl)"/>
+      <path d="M20 40V50A40 8.5 0 0 0 100 50V40Z" fill="url(#cr)"/><ellipse cx="60" cy="40" rx="40" ry="8.5" fill="url(#crt)"/>
+      <path d="M28 30V37A32 7 0 0 0 92 37V30Z" fill="url(#rd)"/><path d="M28 37A32 7 0 0 0 92 37" fill="none" stroke="#ffd9a6" stroke-opacity=".5" stroke-width=".8"/>
+      <ellipse cx="60" cy="30" rx="32" ry="7" fill="url(#gd)"/></svg>
+    <div class="orb"><div class="in"><img src="img/globe-quaipop.jpg" alt=""><i class="spk" style="left:28%;top:62%;animation-delay:0s"></i><i class="spk" style="left:70%;top:55%;animation-delay:1.2s"></i><i class="spk" style="left:52%;top:70%;animation-delay:2.3s"></i><i class="spk" style="left:80%;top:38%;animation-delay:0.6s"></i></div><i class="sh"></i><i class="gl"></i></div>
+    <svg class="front" viewBox="0 0 120 72" aria-hidden="true"><path d="M34 23V29A26 5.6 0 0 0 86 29V23A26 5.2 0 0 1 34 23Z" fill="url(#rd)"/>
+      <path d="M86 23A26 5.2 0 0 1 34 23" fill="none" stroke="#ffe7c4" stroke-width="1.2" stroke-linecap="round"/><path d="M38 30.5A24 4 0 0 0 82 30.5" fill="none" stroke="#7d1f0c" stroke-opacity=".5" stroke-width=".8"/></svg></section>
   <section class="unit" id="u1" style="--d:60;--x:50;--y:22.4" aria-label="Jeu à la une">
     <div class="glow"></div><svg class="back" viewBox="0 0 120 72" aria-hidden="true"><ellipse cx="60" cy="59" rx="46" ry="5" fill="#000" opacity=".32" filter="url(#bl)"/>
       <path d="M20 40V50A40 8.5 0 0 0 100 50V40Z" fill="url(#cr)"/><ellipse cx="60" cy="40" rx="40" ry="8.5" fill="url(#crt)"/>
@@ -150,9 +159,9 @@ body.go #u1 .orb{animation:none;transform:scale(2.6);transition:transform .55s c
       <path d="M86 23A26 5.2 0 0 1 34 23" fill="none" stroke="#ffe7c4" stroke-width="1.2" stroke-linecap="round"/><path d="M38 30.5A24 4 0 0 0 82 30.5" fill="none" stroke="#7d1f0c" stroke-opacity=".5" stroke-width=".8"/></svg></section>
   <div class="label" id="l1"><b>ASTROMINE</b><small id="st1">Minage · Construction</small></div>
   <button class="play" id="play1" type="button">JOUER</button>
-  <div class="label sm" id="l2"><b>KARCHER</b></div><div class="label sm" id="l3"><b>PRISME</b></div>
+  <div class="label sm" id="l2"><b>KARCHER</b></div><div class="label sm" id="l3"><b>PRISME</b></div><div class="label sm" id="l4"><b>QUAI POP</b></div>
     <div id="foot" class="abs"><button id="inst" type="button" hidden>Installer l'appli</button></div>
-  <div id="ver">AWE Games · v5</div>
+  <div id="ver">AWE Games · v6</div>
 </main>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
@@ -166,25 +175,30 @@ body.go #u1 .orb{animation:none;transform:scale(2.6);transition:transform .55s c
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-// v5 : trois jeux ; celui de la grande boule est « à la une », on touche une petite boule pour l'y mettre
+// v6 : quatre jeux ; celui de la grande boule est « à la une », on touche une petite boule pour l'y mettre
 const fmt=m=>(m>=1e9?(m/1e9).toFixed(1)+' Md':m>=1e6?(m/1e6).toFixed(1)+' M':m>=1e3?(m/1e3).toFixed(1)+' k':Math.round(m)+'').replace('.0','').replace('.',',');
 const G={
   astromine:{name:'ASTROMINE',sub:'Minage · Construction',img:'img/globe-astromine.jpg',url:'astromine/index.html#awe',btn:'JOUER'},
   karcher:{name:'KARCHER',sub:'Nettoyage · Lofi',img:'img/globe-karcher.jpg',url:'karcher/index.html#awe',btn:'JOUER'},
-  prisme:{name:'PRISME',sub:'Empile la lumière',img:'img/globe-prisme.jpg',url:'prisme/index.html#awe',btn:'JOUER'}};
+  prisme:{name:'PRISME',sub:'Empile la lumière',img:'img/globe-prisme.jpg',url:'prisme/index.html#awe',btn:'JOUER'},
+  quaipop:{name:'QUAI POP',sub:'Logique · Bus à quai',img:'img/globe-quaipop.jpg',url:'quai-pop/index.html#awe',btn:'JOUER'}};
 // progression lue dans la sauvegarde de chaque jeu
 try{ const s=JSON.parse(localStorage.getItem('astromine3d-save-v1')||'null');
   if(s&&s.up&&(s.v|0)>=33){ const m=s.money||0; G.astromine.sub=m>=1?'Partie en cours · '+fmt(m):'Partie en cours'; G.astromine.btn='CONTINUER'; } }catch(e){}
 try{ const k=JSON.parse(localStorage.getItem('karcher.save')||'null'); if(k&&k.m){ const n=k.m.filter(x=>x&&x.stars>0).length;
   if(n>0){ G.karcher.sub=n>=k.m.length?'Toutes les missions terminées':'Mission '+(n+1)+' sur '+k.m.length; G.karcher.btn='CONTINUER'; } } }catch(e){}
 try{ const q=JSON.parse(localStorage.getItem('prisme.save')||'null'); if(q&&q.best>0){ G.prisme.sub='Record · '+q.best+' étages'; } }catch(e){}
-let order=['astromine','karcher','prisme'];
+try{ const z=JSON.parse(localStorage.getItem('quaipop.save')||'null'); const d=z&&Array.isArray(z.done)?z.done.filter(n=>Number.isInteger(n)&&n>=1&&n<=20):[];
+  if(d.length||(z&&z.active&&z.active.moves&&z.active.moves.length)){ G.quaipop.sub=d.length>=20?'20 niveaux terminés':'Niveau '+Math.min(20,Math.max(0,...d)+1)+' sur 20'; G.quaipop.btn='CONTINUER'; } }catch(e){}
+let order=['astromine','karcher','prisme','quaipop'];
 try{ const f=localStorage.getItem('awe.une'); if(G[f]){ order=[f,...order.filter(x=>x!==f)]; } }catch(e){}
 const img=u=>$(u).querySelector('.in img');
 const paint=()=>{ const f=G[order[0]];
   img('u1').src=f.img; $('l1').querySelector('b').textContent=f.name; $('st1').textContent=f.sub; $('play1').textContent=f.btn;
   img('u2').src=G[order[1]].img; $('l2').querySelector('b').textContent=G[order[1]].name;
   img('u3').src=G[order[2]].img; $('l3').querySelector('b').textContent=G[order[2]].name;
+  img('u4').src=G[order[3]].img; $('l4').querySelector('b').textContent=G[order[3]].name;
+  for(const i of [2,3,4]) $('u'+i).setAttribute('aria-label','Mettre '+G[order[i-1]].name.charAt(0)+G[order[i-1]].name.slice(1).toLowerCase()+' à la une');
   $('open1').setAttribute('aria-label','Jouer à '+f.name.charAt(0)+f.name.slice(1).toLowerCase()); };
 paint();
 let busy=false;
@@ -192,7 +206,7 @@ const pick=i=>()=>{ if(busy||going)return; busy=true; const u='u'+(i+1);
   $('u1').classList.add('out'); $(u).classList.add('out'); document.body.classList.add('fade');
   setTimeout(()=>{ [order[0],order[i]]=[order[i],order[0]]; try{localStorage.setItem('awe.une',order[0])}catch(e){} paint();
     requestAnimationFrame(()=>{ $('u1').classList.remove('out'); $(u).classList.remove('out'); document.body.classList.remove('fade'); setTimeout(()=>busy=false,240); }); },230); };
-$('u2').querySelector('.orb').onclick=pick(1); $('u3').querySelector('.orb').onclick=pick(2);
+$('u2').querySelector('.orb').onclick=pick(1); $('u3').querySelector('.orb').onclick=pick(2); $('u4').querySelector('.orb').onclick=pick(3);
 // lancement avec un petit passage
 let going=false;
 const go=()=>{ if(going||busy)return; going=true; document.body.classList.add('go'); const url=G[order[0]].url; setTimeout(()=>{ try{sessionStorage.setItem('awe','1')}catch(e){} location.href=url; },560); };
