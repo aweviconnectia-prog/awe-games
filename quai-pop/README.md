@@ -1,4 +1,4 @@
-# Quai Pop · v1.1
+# Quai Pop · v1.2
 
 Jeu de logique en portrait : on libère les bus du parking dans le bon ordre pour faire monter tous les voyageurs sans saturer le quai. 20 niveaux, 4 destinations (Riviera, Sakura, Alpes, Néon). Gratuit, sans publicité, sans compte, jouable hors ligne, aucune requête réseau. Rendu 3D façon jouets ; sans WebGL (ou avec `?2d`), le jeu bascule sur un rendu 2D de secours.
 
@@ -12,7 +12,7 @@ Jouer : depuis l'accueil d'AWE Games (boule « Quai Pop »), ou directement `qua
 | `levels.js` | Les 20 niveaux, couleurs, capacités, mondes, importés tels quels du cahier des charges |
 | `engine.js` | Moteur déterministe pur : `apply(état, bus)` → nouvel état + liste d'événements ; validation, rejeu, solveur, indice |
 | `game.js` | Présentation : animations rejouant les événements, saisie, menus, sauvegarde, sons ; rendu 2D de secours |
-| `render3d.js` | Rendu 3D (three.js r160 copié dans `vendor/`, licence MIT) : anneau de foule qui tourne, quai, parking, bus |
+| `render3d.js` | Rendu 3D (three.js r160 copié dans `vendor/`, licence MIT) : caméra orthographique à 60°, jouets arrondis, chibis, reflets studio, ombres de contact, suspensions des bus |
 | `index.html` | Page du jeu (styles, commandes accessibles, superpositions) |
 | `tests/engine.test.mjs` | Tests obligatoires du moteur et des données (Node, sans dépendance) |
 | `tests/ui_check.py` | Vérifications d'interface dans un vrai navigateur (Playwright) |
