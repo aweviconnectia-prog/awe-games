@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AWE Games</title>
-<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet et Lumen.">
+<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Chaque jeu affiche son genre (survie, casse-tête, adresse…). Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet et Lumen.">
 <meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
 <meta name="theme-color" content="#F4F5F7" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,29 +47,36 @@ h1 i{color:var(--red);font-style:normal}
 .tile:active{transform:scale(.965)}
 @keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .tile:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c,var(--red))}
-.tile .art{position:absolute;pointer-events:none}
-.tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
-.tile .art img.d{opacity:0}
-[data-theme=dark] .tile .art img.d{opacity:1}[data-theme=dark] .tile .art img.l{opacity:0}
-.tile .art:after{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,transparent 72%,var(--tile) 100%);transition:background .35s}
+.tile .art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.vit{background:#0E1526;color:#F4F6FB}
+.vit .sub{color:#AAB3C7}
+.vit .art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(14,21,38,.92) 0%,rgba(14,21,38,.55) 26%,rgba(14,21,38,0) 46%)}
+.tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1.32)) translateY(var(--ty,7%))}
 .txt{position:relative;z-index:2}
 .name{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
 .sub{margin-top:3px;font-size:13px;font-weight:500;color:var(--sub);line-height:1.25;transition:color .35s}
-.txt .name,.txt .sub,.txt .k{text-shadow:0 0 10px var(--tile),0 0 4px var(--tile)}
-#grid .tile .sub{max-width:62%}#grid .tile.s3 .sub{max-width:none}
+.chip{display:inline-block;margin-top:7px;padding:3px 8px 3px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.chip:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 5px 1px 0;background:var(--c,var(--red))}
+#grid .tile.s3 .chip{font-size:9px;letter-spacing:.02em;padding:3px 6px;margin-top:6px}
+.chip{white-space:nowrap}
+#defi .g{text-shadow:0 1px 6px rgba(8,12,24,1),0 0 2px rgba(8,12,24,1)}
+.vit .txt .name,.vit .txt .sub,.vit .txt .k,.vit .txt .cd{text-shadow:0 1px 8px rgba(8,12,24,.9)}
 
 /* ligne du haut */
 #top{display:grid;grid-template-columns:1.72fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
 #hero{min-height:214px;padding:16px}
-#hero .art{right:-14%;bottom:-6%;width:92%;aspect-ratio:1}
+#hero .art{left:22%;--z:1.18;--ty:6%}
+#hero .art:before{background:linear-gradient(90deg,rgba(14,21,38,.95) 0%,rgba(14,21,38,.5) 22%,rgba(14,21,38,0) 45%),linear-gradient(180deg,rgba(14,21,38,.9) 0%,rgba(14,21,38,0) 40%)}
+#hero .k{color:#AAB3C7}
 #hero .k{font-size:14px;font-weight:600;color:var(--sub)}
 #hero .name{font-size:24px;font-weight:900;letter-spacing:-.02em;margin-top:1px}
-#hero .sub{max-width:62%}
+#hero .sub{max-width:58%}
+#hero{min-height:236px}
 #hero .go{position:absolute;z-index:2;left:16px;bottom:20px;width:54px;height:54px;border-radius:50%;background:var(--red);box-shadow:0 8px 18px -6px rgba(232,68,42,.8),0 0 0 6px rgba(232,68,42,.14);display:grid;place-items:center}
 #hero .go svg{width:22px;height:22px;margin-left:3px;color:#fff}
 #col{display:grid;grid-template-rows:1fr auto;gap:var(--gap)}
 #defi{padding:13px 12px 12px;min-height:132px}
-#defi .art{right:-18%;bottom:-14%;width:84%;aspect-ratio:1}
+#defi .art{--z:1.25;--ty:12%}
 #defi .name{font-size:15px}
 #defi .cd{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
 #defi .g{font-size:12px;font-weight:700;color:var(--red);margin-top:2px;letter-spacing:.02em}
@@ -80,10 +87,10 @@ h1 i{color:var(--red);font-style:normal}
 
 /* grille */
 #grid{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--gap)}
-#grid .tile{grid-column:span 3;aspect-ratio:1.22;padding:14px}
-#grid .tile.s3{grid-column:span 2;aspect-ratio:.86;padding:12px}
-#grid .tile .art{right:-9%;bottom:-16%;width:70%;aspect-ratio:1}
-#grid .tile.s3 .art{right:-14%;bottom:-16%;width:96%}
+#grid .tile{grid-column:span 3;aspect-ratio:.98;padding:14px}
+#grid .tile.s3{grid-column:span 2;aspect-ratio:.74;padding:12px}
+#grid .tile .art{--z:1.3;--ty:9%}
+#grid .tile.s3 .art{--z:1.45;--ty:11%}
 #grid .tile.s3 .name{font-size:15px}#grid .tile.s3 .sub{font-size:11.5px}
 
 footer{margin-top:22px;text-align:center;font-size:12px;font-weight:500;color:var(--sub)}
@@ -117,14 +124,14 @@ body.go #warp{opacity:1}
   </header>
 
   <section id="top">
-    <div class="tile" id="hero" role="button" style="--i:0">
-      <div class="art"><img class="l" alt=""><img class="d" alt=""></div>
-      <div class="txt"><div class="k">Continuer</div><div class="name" id="hn">ASTROMINE</div><div class="sub" id="hs"></div></div>
+    <div class="tile vit" id="hero" role="button" style="--i:0">
+      <div class="art"><img alt=""></div>
+      <div class="txt"><div class="k">Continuer</div><div class="name" id="hn">ASTROMINE</div><div class="sub" id="hs"></div><span class="chip" id="hg"></span></div>
       <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg></span>
     </div>
     <div id="col">
-      <div class="tile" id="defi" role="button" style="--i:1">
-        <div class="art"><img class="l" src="img/home/defi-clair.jpg" alt=""><img class="d" src="img/home/defi-sombre.jpg" alt=""></div>
+      <div class="tile vit" id="defi" role="button" style="--i:1">
+        <div class="art"><img src="img/home/defi.jpg" alt=""></div>
         <div class="txt"><div class="name">Défi du jour</div><div class="cd" id="cd">--</div><div class="g" id="dg"></div></div>
       </div>
       <div class="tile" id="info" style="--i:2">
@@ -134,7 +141,7 @@ body.go #warp{opacity:1}
   </section>
 
   <section id="grid"></section>
-  <footer id="ver">AWE Games · v7.0</footer>
+  <footer id="ver">AWE Games · v7.1</footer>
 </div>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
@@ -149,16 +156,16 @@ body.go #warp{opacity:1}
 (function(){
 const $=id=>document.getElementById(id);
 const fmt=m=>(m>=1e9?(m/1e9).toFixed(1)+' Md':m>=1e6?(m/1e6).toFixed(1)+' M':m>=1e3?(m/1e3).toFixed(1)+' k':Math.round(m)+'').replace('.0','').replace('.',',');
-// v7 : accueil en grille ; chaque jeu = une maquette sur socle (version claire et version sombre)
+// v7.1 : une seule image par jeu (vitrine de nuit), plein cadre, la même en mode clair et sombre
 const G={
-  astromine:{name:'ASTROMINE',sub:'Minage lunaire',short:'Minage lunaire',c:'#4F7CFF',url:'astromine/index.html#awe'},
-  karcher:{name:'KARCHER',sub:'Nettoyage sous pression',short:'Haute pression',c:'#F5B301',url:'karcher/index.html#awe'},
-  prisme:{name:'PRISME',sub:'Jeu de lumière',short:'Lumière',c:'linear-gradient(90deg,#ff4d6d,#ffb020,#3ddc84,#3aa0ff,#a46bff)',url:'prisme/index.html#awe'},
-  elixir:{name:'ÉLIXIR',sub:'Alchimie des couleurs',short:'Alchimie',c:'#9B5CFF',url:'elixir/index.html#awe'},
-  maquette:{name:'MAQUETTE',sub:'Trou noir urbain',short:'Trou noir',c:'#7C8798',url:'maquette/index.html#awe'},
-  argile:{name:'ARGILE',sub:'Atelier de poterie',short:'Poterie',c:'#C9703D',url:'argile/index.html#awe'},
-  ricochet:{name:'RICOCHET',sub:'Parcours nocturne',short:'Parcours néon',c:'#FF4FA3',url:'ricochet/index.html#awe'},
-  lumen:{name:'LUMEN',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'}};
+  astromine:{genre:'Gestion · Survie',name:'ASTROMINE',sub:'Minage lunaire',short:'Minage lunaire',c:'#4F7CFF',url:'astromine/index.html#awe'},
+  karcher:{genre:'Détente',name:'KARCHER',sub:'Nettoyage sous pression',short:'Haute pression',c:'#F5B301',url:'karcher/index.html#awe'},
+  prisme:{genre:'Adresse',name:'PRISME',sub:'Jeu de lumière',short:'Lumière',c:'linear-gradient(90deg,#ff4d6d,#ffb020,#3ddc84,#3aa0ff,#a46bff)',url:'prisme/index.html#awe'},
+  elixir:{genre:'Casse-tête',name:'ÉLIXIR',sub:'Alchimie des couleurs',short:'Alchimie',c:'#9B5CFF',url:'elixir/index.html#awe'},
+  maquette:{genre:'Arcade',name:'MAQUETTE',sub:'Trou noir urbain',short:'Trou noir',c:'#7C8798',url:'maquette/index.html#awe'},
+  argile:{genre:'Créatif',name:'ARGILE',sub:'Atelier de poterie',short:'Poterie',c:'#C9703D',url:'argile/index.html#awe'},
+  ricochet:{genre:'Casse-tête',name:'RICOCHET',sub:'Parcours nocturne',short:'Parcours néon',c:'#FF4FA3',url:'ricochet/index.html#awe'},
+  lumen:{genre:'Casse-tête',name:'LUMEN',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'}};
 const ALL=Object.keys(G);
 // progression lue dans la sauvegarde de chaque jeu (« p » = en cours)
 const J=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
@@ -171,19 +178,19 @@ if((s=J('maquette.save'))&&s.best&&s.best[s.q]) G.maquette.prog='Quartier '+s.q+
 if((s=J('argile.save'))&&s.order>1) G.argile.prog='Commande n° '+s.order;
 if((s=J('ricochet2.save'))&&s.lvl>1) G.ricochet.prog='Niveau '+s.lvl+' sur 12';
 if((s=J('lumen_settings'))&&s.level>1) G.lumen.prog='Niveau '+s.level+(s.lumens?' · '+s.lumens+' lumens':'');
-const art=(el,k)=>{ const i=el.querySelectorAll('.art img'); i[0].src='img/home/'+k+'-clair.jpg'; i[1].src='img/home/'+k+'-sombre.jpg'; };
+const art=(el,k)=>{ el.querySelector('.art img').src='img/home/'+k+'.jpg'; };
 // jeu à reprendre : le dernier lancé (sinon l'ancien jeu « à la une », sinon Astromine)
 let last=null; try{ last=localStorage.getItem('awe.last')||localStorage.getItem('awe.une'); }catch(e){}
 if(!G[last]) last=ALL.find(k=>G[k].prog)||'astromine';
-$('hn').textContent=G[last].name; $('hs').textContent=G[last].prog||G[last].sub; art($('hero'),last); $('hero').style.setProperty('--c',G[last].c);
+$('hn').textContent=G[last].name; $('hg').textContent=G[last].genre; $('hs').textContent=G[last].prog||G[last].sub; art($('hero'),last); $('hero').style.setProperty('--c',G[last].c);
 $('hero').setAttribute('aria-label','Continuer '+G[last].name);
 $('hero').onclick=()=>go(last,$('hero'));
 // grille : les sept autres jeux (2 + 2 + 3)
 const rest=ALL.filter(k=>k!==last);
-rest.forEach((k,n)=>{ const t=document.createElement('div'); t.className='tile'+(n>=4?' s3':''); t.setAttribute('role','button'); t.setAttribute('aria-label','Jouer à '+G[k].name);
+rest.forEach((k,n)=>{ const t=document.createElement('div'); t.className='tile vit'+(n>=4?' s3':''); t.setAttribute('role','button'); t.setAttribute('aria-label','Jouer à '+G[k].name);
   t.style.cssText='--i:'+(n+3)+';--c:'+G[k].c;
-  t.innerHTML='<div class="art"><img class="l" alt="" loading="lazy"><img class="d" alt="" loading="lazy"></div><div class="txt"><div class="name"></div><div class="sub"></div></div>';
-  t.querySelector('.name').textContent=G[k].name; t.querySelector('.sub').textContent=G[k].prog||(n>=4?G[k].short:G[k].sub); art(t,k);
+  t.innerHTML='<div class="art"><img alt="" loading="lazy"></div><div class="txt"><div class="name"></div><div class="sub"></div><span class="chip"></span></div>';
+  t.querySelector('.name').textContent=G[k].name; t.querySelector('.chip').textContent=G[k].genre; t.querySelector('.sub').textContent=G[k].prog||(n>=4?G[k].short:G[k].sub); art(t,k);
   t.onclick=()=>go(k,t); $('grid').appendChild(t); });
 // défi du jour : un jeu différent chaque jour, compte à rebours jusqu'à minuit
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5), dk=ALL[(day*5+3)%ALL.length];
