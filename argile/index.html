@@ -56,6 +56,24 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #shelfG canvas{width:100%;height:auto;display:block}
 #ver{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 2px);left:0;right:0;text-align:center;font-size:9px;letter-spacing:.22em;color:rgba(255,247,234,.55);z-index:7;pointer-events:none}
 .gone{display:none!important}
+
+/* ---------- panneau pause / réglages ---------- */
+.rb{z-index:12}
+#set{z-index:30;flex-direction:column;align-items:center;justify-content:center;padding:22px;background:rgba(90,45,25,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.setc{display:flex;flex-direction:column;align-items:stretch;width:min(320px,100%);text-align:center;}
+.setk{font-family:"Fraunces",Georgia,serif;font-size:30px;font-style:italic;font-weight:600;color:var(--ink);line-height:1.05;margin:0 0 14px}
+.setr{display:flex;align-items:center;gap:12px;padding:5px 0;color:var(--ink);font-size:14px;letter-spacing:.05em;cursor:pointer}
+.setr span{width:66px;text-align:left}
+.setr output{width:50px;white-space:nowrap;text-align:right;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
+.setr input{flex:1;min-width:0;height:34px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-x;pointer-events:auto;cursor:pointer;--p:50%}
+.setr input:focus{outline:none}
+.setr input:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+.setr input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--terra) var(--p),rgba(71,42,27,.16) var(--p))}
+.setr input::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--terra) var(--p),rgba(71,42,27,.16) var(--p))}
+.setr input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--terra);border:3px solid var(--cream);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.setr input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--terra);border:3px solid var(--cream);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.setb{display:flex;flex-direction:column;align-items:center;margin-top:14px;gap:10px}
+.btn.sand{background:var(--sand);box-shadow:none;width:100%}.setb .btn.go{max-width:none;width:100%;flex:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 </head>
@@ -64,9 +82,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="heat"></div>
 <div id="order" class="gone"><canvas id="oC" width="92" height="116"></canvas><div class="tx"><div class="k" id="oK">Commande n° 1</div><div class="n ser" id="oN">Gobelet</div><div class="c" id="oT"></div></div><div id="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="#e8d3b5" stroke-width="6"/><circle id="rg" cx="29" cy="29" r="24" fill="none" stroke="#c2603a" stroke-width="6" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="151"/></svg><b id="rT">0</b></div></div>
 <div id="hint"></div>
-<button class="rb" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#472a1b" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+<button class="rb" id="bMenu" aria-label="Pause et menu"><svg viewBox="0 0 24 24" fill="none" stroke="#472a1b" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
 <button class="rb" id="bShelf" aria-label="Étagère"><svg viewBox="0 0 24 24" fill="none" stroke="#472a1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M8 20c-2-3-2-7 0-9V7h8v4c2 2 2 6 0 9M8 7h8"/></svg></button>
-<button class="rb" id="bSnd" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="#472a1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4 3.5v-11L7 10z"/><path id="swv" d="M15 9.5a3.5 3.5 0 010 5M17.5 7a7 7 0 010 10"/></svg></button>
+<button class="rb" id="bSnd" aria-label="Régler le son"><svg viewBox="0 0 24 24" fill="none" stroke="#472a1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4 3.5v-11L7 10z"/><path id="swv" d="M15 9.5a3.5 3.5 0 010 5M17.5 7a7 7 0 010 10"/></svg></button>
 <div id="glz" class="gone"><div id="sw"></div><button class="tg" id="tB">Pinceau fin</button><button class="tg on" id="tW">Tour : marche</button></div>
 <div id="bar" class="gone"><button class="btn" id="bRe">Recommencer</button><button class="btn go" id="bGo">Cuire</button></div>
 
@@ -94,7 +112,13 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p id="shP"></p>
   <button class="btn sec" id="bBack">Retour</button>
 </div></div>
-<div id="ver">ARGILE · v0.1</div>
+<div class="ov hide" id="set" role="dialog" aria-modal="true" aria-labelledby="setk"><div class="card setc">
+  <div class="setk" id="setk">Pause</div>
+  <label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>
+  <label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>
+  <div class="setb"><button class="btn go" id="sResume">Reprendre</button><button class="btn sand" id="sTitle">Menu principal</button><button class="btn sand gone" id="sHub">← AWE Games</button></div>
+</div></div>
+<div id="ver">ARGILE · v0.2</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -180,7 +204,7 @@ function splash(x,y){ for(let k=0;k<2;k++){ const d=drops[di++%DN]; d.l=.6; d.x=
 /* ---------- son ---------- */
 const AU={ctx:null,buf:{},mus:null,mi:0,loops:{}}; const SFX=['wheel','shape','sq1','sq2','sq3','fire','tap1','tap2','br1','br2','br3'],MUS=['m1','m2','m3'];
 function audioInit(){ if(AU.ctx){ if(AU.ctx.state==='suspended')AU.ctx.resume(); return; } try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
-  const c=AU.ctx; AU.out=c.createGain(); AU.out.gain.value=SV.mute?0:1; AU.out.connect(c.destination); AU.sg=c.createGain(); AU.sg.gain.value=.9; AU.sg.connect(AU.out); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.mg.connect(AU.out);
+  const c=AU.ctx; AU.out=c.createGain(); AU.out.gain.value=SV.mute?0:1; AU.out.connect(c.destination); AU.sg=c.createGain(); AU.sg.gain.value=.9; AU.vs=c.createGain(); AU.vs.gain.value=VOL.s*VOL.s; AU.vs.connect(AU.out); AU.sg.connect(AU.vs); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.vm=c.createGain(); AU.vm.gain.value=VOL.m*VOL.m; AU.vm.connect(AU.out); AU.mg.connect(AU.vm);
   SFX.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{ AU.buf[n]=b; if(n==='wheel'||n==='shape')startLoop(n); }).catch(()=>{})); AU.mi=Math.floor(Math.random()*3); nextTrack(); }
 function startLoop(n){ const c=AU.ctx,s=c.createBufferSource(); s.buffer=AU.buf[n]; s.loop=true; const g=c.createGain(); g.gain.value=0; s.connect(g); g.connect(AU.sg); s.start(); AU.loops[n]={s,g}; }
 function loopVol(n,v){ const l=AU.loops[n]; if(l)l.g.gain.setTargetAtTime(v,AU.ctx.currentTime,.08); }
@@ -259,14 +283,29 @@ $('tW').onclick=()=>{ S.wheelOn=!S.wheelOn; S.spinT=S.wheelOn?5:0; $('tW').textC
 $('bGo').onclick=()=>{ audioInit(); if(S.mode==='shape')fire(); else if(S.mode==='glaze')finish(); };
 $('bRe').onclick=()=>{ if(S.mode==='shape'){ resetClay(); play('sq3',.8,.8); } };
 $('bPlay').onclick=()=>begin(SV.order); $('bNext').onclick=()=>begin((SV.best[S.order]||0)>=62?S.order+1:S.order);
-$('bMenu').onclick=()=>{ audioInit(); S.mode='title'; S.touch=null; ['order','bar','glz'].forEach(x=>$(x).classList.add('gone')); ['end','shelf'].forEach(x=>$(x).classList.add('hide')); $('hint').style.opacity=0; $('heat').style.opacity=0; ghosts.forEach(g=>g.visible=false); $('bPlay').textContent='Au tour · commande n° '+SV.order; $('title').classList.remove('hide'); };
+const goTitle=()=>{ audioInit(); S.mode='title'; S.touch=null; ['order','bar','glz'].forEach(x=>$(x).classList.add('gone')); ['end','shelf'].forEach(x=>$(x).classList.add('hide')); $('hint').style.opacity=0; $('heat').style.opacity=0; ghosts.forEach(g=>g.visible=false); $('bPlay').textContent='Au tour · commande n° '+SV.order; $('title').classList.remove('hide'); };
 $('bShelf').onclick=()=>{ audioInit(); if(S.mode==='title')showShelf('title'); else if(S.mode==='done')showShelf('end'); else showShelf(''); };
 $('bShelf2').onclick=()=>{ audioInit(); showShelf('title'); }; $('bShelf3').onclick=()=>showShelf('end');
 $('bBack').onclick=()=>{ $('shelf').classList.add('hide'); const f=$('shelf').dataset.from; if(f)$(f).classList.remove('hide'); };
-$('bSnd').onclick=()=>{ audioInit(); setMute(!SV.mute); };
+/* ---------- pause / réglages : musique et effets réglés séparément (partagé entre les jeux AWE), retour au menu du jeu ---------- */
+const VOL=(()=>{ try{ const v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
+const SET={open:false}; if(window.__KTEST)window.__au=AU;
+function volApply(){ if(AU.vm)AU.vm.gain.value=VOL.m*VOL.m; if(AU.vs)AU.vs.gain.value=VOL.s*VOL.s; }
+function volUI(){ [['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(([i,o,v])=>{ const p=Math.round(v*100); $(i).value=p; $(i).style.setProperty('--p',p+'%'); $(o).textContent=p+' %'; }); }
+function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); volApply(); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
+function setOpen(){ audioInit(); if(SET.open)return; SET.open=true; const t=S.mode==='title'; S.touch=null; $('setk').textContent=t?'Réglages':'Pause'; $('sResume').textContent=t?'Fermer':'Reprendre'; $('sTitle').classList.toggle('gone',t); volUI(); $('set').classList.remove('hide'); }
+function setClose(){ SET.open=false; $('set').classList.add('hide'); }
+$('vM').oninput=()=>volSet('m',$('vM').value/100); $('vS').oninput=()=>volSet('s',$('vS').value/100);
+$('vS').onchange=()=>{ play('tap1',.8) };
+$('sResume').onclick=setClose; $('sTitle').onclick=()=>{ setClose(); goTitle(); };
+$('set').addEventListener('pointerdown',e=>{ if(e.target===$('set'))setClose(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(SET.open)setClose(); else setOpen(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&S.mode==='play'&&!window.__KTEST)setOpen(); });
+if(HUB){ $('sHub').classList.remove('gone'); $('sHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
+$('bMenu').onclick=setOpen; $('bSnd').onclick=setOpen;
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
 if(SV.order>1)$('bPlay').textContent='Au tour · commande n° '+SV.order;
-setMute(SV.mute); resize(); resetClay(); S.T=targetOf(orderOf(SV.order)); ghosts.forEach(g=>g.visible=false); camera.position.set(0,3.1,9.4); biscuit();
+setMute(false); resize(); resetClay(); S.T=targetOf(orderOf(SV.order)); ghosts.forEach(g=>g.visible=false); camera.position.set(0,3.1,9.4); biscuit();
 window.__a={S,SV,r,get H(){ return H; },step(dt){ update(dt); frame(); },begin,shapeAt,fire,toGlaze,paintAt,finish,matchNow,showShelf,GLAZE};
 requestAnimationFrame(loop);
 </script>

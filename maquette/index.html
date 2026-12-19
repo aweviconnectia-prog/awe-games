@@ -50,6 +50,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #qs button small{position:absolute;left:0;right:0;bottom:-15px;font-size:9px;color:var(--coral);letter-spacing:.05em}
 #ver{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 3px);left:0;right:0;text-align:center;font-size:9px;font-weight:700;letter-spacing:.24em;color:rgba(251,248,241,.4);z-index:7;pointer-events:none}
 .gone{display:none!important}
+
+/* ---------- panneau pause / réglages ---------- */
+.rb{z-index:12}
+#set{z-index:30;flex-direction:column;align-items:center;justify-content:center;padding:22px;background:rgba(24,34,46,.62);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.setc{display:flex;flex-direction:column;align-items:stretch;width:min(320px,100%);text-align:center;}
+.setk{font-size:34px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1;margin:0 0 14px}
+.setr{display:flex;align-items:center;gap:12px;padding:5px 0;color:var(--ink);font-size:14px;letter-spacing:.05em;cursor:pointer}
+.setr span{width:66px;text-align:left}
+.setr output{width:50px;white-space:nowrap;text-align:right;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
+.setr input{flex:1;min-width:0;height:34px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-x;pointer-events:auto;cursor:pointer;--p:50%}
+.setr input:focus{outline:none}
+.setr input:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.setr input::-webkit-slider-runnable-track{height:6px;border-radius:0;background:linear-gradient(to right,var(--coral) var(--p),rgba(29,39,51,.16) var(--p))}
+.setr input::-moz-range-track{height:6px;border-radius:0;background:linear-gradient(to right,var(--coral) var(--p),rgba(29,39,51,.16) var(--p))}
+.setr input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:0;background:var(--ink);border:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.setr input::-moz-range-thumb{width:24px;height:24px;border-radius:0;background:var(--ink);border:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.setb{display:flex;flex-direction:column;align-items:center;margin-top:8px;}
+.setb .lnk{margin-top:16px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -57,8 +75,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <canvas id="c"></canvas>
 <div class="tag gone" id="time">1:30</div>
 <div class="tag gone" id="size"><div><span id="sL">Taille 1</span><span id="sP">0 %</span></div><i><b id="sB"></b></i></div>
-<button class="rb" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2733" stroke-width="2.2" stroke-linecap="square"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
-<button class="rb" id="bSnd" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2733" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4 3.5v-11L7 10z"/><path id="sw" d="M15 9.5a3.5 3.5 0 010 5M17.5 7a7 7 0 010 10"/></svg></button>
+<button class="rb" id="bMenu" aria-label="Pause et menu"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2733" stroke-width="2.2" stroke-linecap="square"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+<button class="rb" id="bSnd" aria-label="Régler le son"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2733" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4 3.5v-11L7 10z"/><path id="sw" d="M15 9.5a3.5 3.5 0 010 5M17.5 7a7 7 0 010 10"/></svg></button>
 <div id="grow">TAILLE 2 !</div>
 <div id="joy"><b id="knob"></b></div>
 
@@ -79,7 +97,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <button class="big" id="bAgain">Rejouer</button>
   <button class="lnk" id="bNext">Quartier suivant</button>
 </div></div>
-<div id="ver">MAQUETTE · v0.1</div>
+<div class="ov hide" id="set" role="dialog" aria-modal="true" aria-labelledby="setk"><div class="card setc">
+  <div class="setk" id="setk">Pause</div>
+  <label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>
+  <label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>
+  <div class="setb"><button class="big" id="sResume">Reprendre</button><button class="lnk" id="sTitle">Menu principal</button><button class="lnk gone" id="sHub">← AWE Games</button></div>
+</div></div>
+<div id="ver">MAQUETTE · v0.2</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -205,7 +229,7 @@ function setM(o){ if(o.st===2){ tmpM.makeScale(0,0,0); } else { Q.setFromAxisAng
 /* ---------- son ---------- */
 const AU={ctx:null,buf:{},mus:null,mi:0}; const SFX=['pop1','pop2','pop3','pop4','box','suck','up','paper'],MUS=['m1','m2','m3'];
 function audioInit(){ if(AU.ctx){ if(AU.ctx.state==='suspended')AU.ctx.resume(); return; } try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
-  const c=AU.ctx; AU.out=c.createGain(); AU.out.gain.value=SV.mute?0:1; AU.out.connect(c.destination); AU.sg=c.createGain(); AU.sg.gain.value=.85; AU.sg.connect(AU.out); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.mg.connect(AU.out);
+  const c=AU.ctx; AU.out=c.createGain(); AU.out.gain.value=SV.mute?0:1; AU.out.connect(c.destination); AU.sg=c.createGain(); AU.sg.gain.value=.85; AU.vs=c.createGain(); AU.vs.gain.value=VOL.s*VOL.s; AU.vs.connect(AU.out); AU.sg.connect(AU.vs); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.vm=c.createGain(); AU.vm.gain.value=VOL.m*VOL.m; AU.vm.connect(AU.out); AU.mg.connect(AU.vm);
   SFX.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{ AU.buf[n]=b; }).catch(()=>{})); AU.mi=Math.floor(Math.random()*3); nextTrack(); }
 function nextTrack(){ if(!AU.ctx)return; const a=new Audio('music/'+MUS[AU.mi%3]+'.mp3'); AU.mi++; a.crossOrigin='anonymous'; try{ AU.ctx.createMediaElementSource(a).connect(AU.mg); }catch(e){} a.onended=nextTrack; a.onerror=()=>setTimeout(nextTrack,4000); AU.mus=a; a.play().catch(()=>{});
   const t=AU.ctx.currentTime; AU.mg.gain.cancelScheduledValues(t); AU.mg.gain.setValueAtTime(0,t); AU.mg.gain.linearRampToValueAtTime(.42,t+2); }
@@ -258,7 +282,7 @@ function update(dt){
   for(const f of FL){ if(f.t>1){ if(f.on){ f.d.style.opacity=0; f.on=false; } continue; } f.t+=dt*1.5; f.on=true; V.set(f.x,f.y+f.t*3,f.z).project(camera); f.d.style.transform='translate('+((V.x*.5+.5)*innerWidth-14)+'px,'+((-V.y*.5+.5)*innerHeight-14)+'px)'; f.d.style.opacity=Math.min(1,(1-f.t)*3); }
 }
 function frame(){ renderer.render(scene,camera); }
-let last=0; function loop(ts){ const dt=Math.min(.05,(ts-last)/1000||0); last=ts; update(dt); frame();
+let last=0; function loop(ts){ const dt=Math.min(.05,(ts-last)/1000||0); last=ts; if(!SET.open)update(dt); frame();
   if(!SV.eco&&S.mode==='play'){ slowAcc+=dt; if(++slowN>=120){ if(slowAcc/slowN>1/34){ SV.eco=true; persist(); renderer.shadowMap.enabled=false; sun.castShadow=false; paper.needsUpdate=true; matMat.needsUpdate=true; deskMat.needsUpdate=true; resize(); } slowAcc=0; slowN=0; } }
   if(!window.__KTEST)requestAnimationFrame(loop); }
 
@@ -270,11 +294,26 @@ const up=e=>{ if(jo&&e.pointerId===jo.id){ jo=null; S.jx=S.jz=0; joy.style.displ
 const keys={}; addEventListener('keydown',e=>{ keys[e.key]=1; kb(); }); addEventListener('keyup',e=>{ keys[e.key]=0; kb(); });
 function kb(){ if(jo)return; const x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.q||keys.a?1:0),z=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.z||keys.w?1:0),l=Math.hypot(x,z)||1; S.jx=x/l; S.jz=z/l; }
 $('bPlay').onclick=()=>start(SV.q); $('bAgain').onclick=()=>start(S.q); $('bNext').onclick=()=>start(S.q+1);
-$('bMenu').onclick=()=>{ audioInit(); if(S.mode==='play'){ S.dirty=true; } S.mode='title'; ['time','size'].forEach(o=>$(o).classList.add('gone')); $('end').classList.add('hide'); joy.style.display='none'; jo=null; S.jx=S.jz=0; titleUI(); $('title').classList.remove('hide'); };
-$('bSnd').onclick=()=>{ audioInit(); setMute(!SV.mute); };
+const goTitle=()=>{ audioInit(); if(S.mode==='play'){ S.dirty=true; } S.mode='title'; ['time','size'].forEach(o=>$(o).classList.add('gone')); $('end').classList.add('hide'); joy.style.display='none'; jo=null; S.jx=S.jz=0; titleUI(); $('title').classList.remove('hide'); };
+/* ---------- pause / réglages : musique et effets réglés séparément (partagé entre les jeux AWE), retour au menu du jeu ---------- */
+const VOL=(()=>{ try{ const v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
+const SET={open:false}; if(window.__KTEST)window.__au=AU;
+function volApply(){ if(AU.vm)AU.vm.gain.value=VOL.m*VOL.m; if(AU.vs)AU.vs.gain.value=VOL.s*VOL.s; }
+function volUI(){ [['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(([i,o,v])=>{ const p=Math.round(v*100); $(i).value=p; $(i).style.setProperty('--p',p+'%'); $(o).textContent=p+' %'; }); }
+function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); volApply(); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
+function setOpen(){ audioInit(); if(SET.open)return; SET.open=true; const t=S.mode==='title'; jo=null; S.jx=S.jz=0; joy.style.display='none'; $('setk').textContent=t?'Réglages':'Pause'; $('sResume').textContent=t?'Fermer':'Reprendre'; $('sTitle').classList.toggle('gone',t); volUI(); $('set').classList.remove('hide'); }
+function setClose(){ SET.open=false; $('set').classList.add('hide'); }
+$('vM').oninput=()=>volSet('m',$('vM').value/100); $('vS').oninput=()=>volSet('s',$('vS').value/100);
+$('vS').onchange=()=>{ play('pop2',.8) };
+$('sResume').onclick=setClose; $('sTitle').onclick=()=>{ setClose(); goTitle(); };
+$('set').addEventListener('pointerdown',e=>{ if(e.target===$('set'))setClose(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(SET.open)setClose(); else setOpen(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&S.mode==='play'&&!window.__KTEST)setOpen(); });
+if(HUB){ $('sHub').classList.remove('gone'); $('sHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
+$('bMenu').onclick=setOpen; $('bSnd').onclick=setOpen;
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
 if(SV.eco){ renderer.shadowMap.enabled=false; sun.castShadow=false; }
-setMute(SV.mute); resize(); S.q=SV.q; build(SV.q); S.first=true; titleUI();
+setMute(false); resize(); S.q=SV.q; build(SV.q); S.first=true; titleUI();
 window.__t={S,SV,get objs(){ return objs; },get TOTAL(){ return TOTAL; },step(dt){ update(dt); if(!window.__NORENDER)frame(); },start,finish,SIZES};
 requestAnimationFrame(loop);
 </script>

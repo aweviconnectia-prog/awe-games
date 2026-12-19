@@ -72,6 +72,23 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #win .pill{margin-top:11px}
 #ver{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 2px);left:0;right:0;text-align:center;font-size:9px;font-weight:500;letter-spacing:.26em;color:rgba(200,230,255,.3);z-index:8;pointer-events:none}
 .gone{display:none!important}
+
+/* ---------- panneau pause / réglages ---------- */
+.rb{z-index:12}
+#set{z-index:30;flex-direction:column;align-items:center;justify-content:center;padding:22px;background:rgba(4,8,22,.8);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.setc{display:flex;flex-direction:column;align-items:stretch;width:min(320px,100%);text-align:center;padding:26px 22px 22px;border:1.5px solid rgba(150,225,255,.45);border-radius:26px;background:rgba(8,14,34,.72);box-shadow:0 0 30px rgba(95,242,255,.18),inset 0 0 22px rgba(95,242,255,.07)}
+.setk{font-family:"Yellowtail",cursive;font-size:44px;line-height:1;color:#eaffff;text-shadow:0 0 16px rgba(95,242,255,.8),0 0 40px rgba(95,242,255,.4);margin:0 0 14px}
+.setr{display:flex;align-items:center;gap:12px;padding:5px 0;color:var(--ink);font-size:14px;letter-spacing:.05em;cursor:pointer}
+.setr span{width:66px;text-align:left}
+.setr output{width:50px;white-space:nowrap;text-align:right;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
+.setr input{flex:1;min-width:0;height:34px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-x;pointer-events:auto;cursor:pointer;--p:50%}
+.setr input:focus{outline:none}
+.setr input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.setr input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--cy) var(--p),rgba(150,225,255,.2) var(--p))}
+.setr input::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--cy) var(--p),rgba(150,225,255,.2) var(--p))}
+.setr input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#eaffff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.setr input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#eaffff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.setb{display:flex;flex-direction:column;align-items:center;margin-top:14px;gap:12px}
 </style>
 </head>
 <body>
@@ -79,7 +96,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="hud" class="gone"><div id="hN">Niveau 1</div><div id="row"><div id="gauge"><i id="gI"></i></div><div id="stars"></div><svg id="crn" viewBox="0 0 24 24"><path d="M3 18h18l1.5-10-5.5 4-5-8-5 8-5.5-4z"/></svg></div></div>
 <div id="tip"></div><div id="msg">RATÉ</div>
 <button class="rb gone" id="bBack" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="#bff3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-<button class="rb" id="bSnd" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="#bff3ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4 3.5v-11L7 10z"/><path id="swv" d="M15 9.5a3.5 3.5 0 010 5M17.5 7a7 7 0 010 10"/></svg></button>
+<button class="rb" id="bSnd" aria-label="Pause, son et menu"><svg viewBox="0 0 24 24" fill="none" stroke="#bff3ff" stroke-width="1.8" stroke-linecap="round" ><path d="M5 7h14M5 12h14M5 17h14"/><path id="swv" d=""/></svg></button>
 <div id="inks" class="gone"><button data-k="0" class="on"><i></i>Lumière</button><button data-k="1"><i></i>Élastique ×2</button></div>
 <div id="bar" class="gone">
   <div class="bt"><button class="gb" id="bUndo" aria-label="Annuler le dernier trait"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h9a6 6 0 010 12h-3"/></svg></button><span>Annuler</span></div>
@@ -94,7 +111,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div>
 <div class="ov hide" id="map"><h2>NUIT 1</h2><div id="tot"><span id="totN">0</span><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffe9a8"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2 9.4l7-.8z"/></svg></div><svg id="mapSvg" viewBox="0 0 360 520"></svg></div>
 <div class="ov hide" id="win"><h2 id="wH">NIVEAU 1</h2><div id="wS"></div><div id="wC"><svg viewBox="0 0 24 24"><path d="M3 18h18l1.5-10-5.5 4-5-8-5 8-5.5-4z"/></svg><span id="wCt"></span></div><p id="wP"></p><button class="pill big" id="bNext">Suivant</button><button class="pill" id="bRetry">Refaire</button><button class="pill" id="bMap2">Niveaux</button></div>
-<div id="ver">RICOCHET · v0.4</div>
+<div class="ov hide" id="set" role="dialog" aria-modal="true" aria-labelledby="setk"><div class="setc">
+  <div class="setk" id="setk">Pause</div>
+  <label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>
+  <label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>
+  <div class="setb"><button class="pill big" id="sResume">Reprendre</button><button class="pill" id="sTitle">Menu principal</button><button class="pill gone" id="sHub">← AWE Games</button></div>
+</div></div>
+<div id="ver">RICOCHET · v0.5</div>
 
 <script>
 "use strict";
@@ -171,7 +194,7 @@ function endRun(){ const w=S.w; if(w.scored>0){ const st=w.got; SV.stars[S.lvl]=
 const AU={ctx:null,buf:{},mus:null,mi:0,roll:null,osc:null}; const SFX=['roll','jar','star','win'],MUS=['m1','m2','m3'];
 const SCL=[0,3,5,7,10,12,15,17,19,22,24,27,29,31,34]; // la mineur pentatonique, sur les musiques en la mineur / do majeur
 function audioInit(){ if(AU.ctx){ if(AU.ctx.state==='suspended')AU.ctx.resume(); return; } try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
-  const c=AU.ctx; AU.out=c.createGain(); AU.out.gain.value=SV.mute?0:1; const lim=c.createDynamicsCompressor(); lim.threshold.value=-10; lim.knee.value=8; lim.ratio.value=6; lim.attack.value=.004; lim.release.value=.18; AU.out.connect(lim); lim.connect(c.destination); AU.sg=c.createGain(); AU.sg.gain.value=.8; AU.sg.connect(AU.out); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.mg.connect(AU.out);
+  const c=AU.ctx; AU.out=c.createGain(); AU.out.gain.value=SV.mute?0:1; const lim=c.createDynamicsCompressor(); lim.threshold.value=-10; lim.knee.value=8; lim.ratio.value=6; lim.attack.value=.004; lim.release.value=.18; AU.out.connect(lim); lim.connect(c.destination); AU.sg=c.createGain(); AU.sg.gain.value=.8; AU.vs=c.createGain(); AU.vs.gain.value=VOL.s*VOL.s; AU.vs.connect(AU.out); AU.sg.connect(AU.vs); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.vm=c.createGain(); AU.vm.gain.value=VOL.m*VOL.m; AU.vm.connect(AU.out); AU.mg.connect(AU.vm);
   const len=c.sampleRate*1.8,ib=c.createBuffer(2,len,c.sampleRate); for(let ch=0;ch<2;ch++){ const d=ib.getChannelData(ch); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4); } AU.rev=c.createConvolver(); AU.rev.buffer=ib; const rg=c.createGain(); rg.gain.value=.3; AU.rev.connect(rg); rg.connect(AU.sg);
   // la bille « joue » le trait : une voix tenue dont la hauteur suit la hauteur du contact
   const o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),q=c.createGain(); o.type='triangle'; o2.type='sine'; o2.detune.value=7; f.type='lowpass'; f.frequency.value=1800; q.gain.value=0; o.connect(f); o2.connect(f); f.connect(q); q.connect(AU.sg); q.connect(AU.rev); o.start(); o2.start(); AU.osc={o,o2,q};
@@ -233,7 +256,7 @@ function update(dt){ S.t+=dt; for(let i=S.sparks.length-1;i>=0;i--){ const p=S.s
       else { const v=Math.min(1,h.sp/600); tone(noteAt(h.y)+(h.ref.el?12:0),.05+.09*v,h.ref.el?.5:.3); burst(h.x,h.y,h.ref.el?'#ff5cf0':h.ref.pts?'#5ff2ff':'#9fc8ff',4+Math.round(v*6)); } } S.w.hits.length=0;
     if(!S.free&&S.w.done&&!S.ended){ S.ended=true; endRun(); } }
   if(AU.osc){ const c=AU.ctx,t=c.currentTime,on=con&&con.sp>40; AU.osc.q.gain.setTargetAtTime(on?Math.min(.06,con.sp/900*.06):0,t,on?.05:.12); if(on){ const f=220*Math.pow(2,(noteAt(con.y)+(con.el?12:0))/12); AU.osc.o.frequency.setTargetAtTime(f,t,.035); AU.osc.o2.frequency.setTargetAtTime(f*2,t,.035); } if(AU.roll)AU.roll.gain.setTargetAtTime(on?Math.min(.38,con.sp/500*.38):0,t,.07); } }
-let last=0,fAcc=0,fN=0,QCAP=2; function loop(ts){ const raw=(ts-last)/1000||0,dt=Math.min(.04,raw); last=ts; update(dt); draw();
+let last=0,fAcc=0,fN=0,QCAP=2; function loop(ts){ const raw=(ts-last)/1000||0,dt=Math.min(.04,raw); last=ts; if(!SET.open)update(dt); draw();
   if(S.mode==='play'&&raw<.25){ fAcc+=raw; if(++fN>=90){ if(fAcc/fN>1/42&&QCAP>1){ QCAP=QCAP>1.5?1.5:1; resize(); } fAcc=0; fN=0; } } if(!window.__KTEST)requestAnimationFrame(loop); }
 
 /* ---------- entrées : on dessine au doigt ---------- */
@@ -270,9 +293,25 @@ $('bGo').onclick=()=>startLevel(SV.lvl); $('bMap').onclick=$('bMap2').onclick=()
 $('bFree').onclick=()=>{ audioInit(); show('play'); setFree(); };
 $('bNext').onclick=()=>startLevel(Math.min(LEVELS.length,S.lvl+1)); $('bRetry').onclick=()=>{ const st=S.strokes; startLevel(S.lvl); S.strokes=st; paintStrokes(); hud(); ui(); };
 $('bBack').onclick=()=>{ audioInit(); S.run=false; S.w=null; if(S.mode==='map'||S.free){ show('title'); } else { mapUI(); show('map'); } };
-$('bSnd').onclick=()=>{ audioInit(); setMute(!SV.mute); };
+const goTitle=()=>{ S.run=false; S.w=null; show('title'); };
+/* ---------- pause / réglages : musique et effets réglés séparément (partagé entre les jeux AWE), retour au menu du jeu ---------- */
+const VOL=(()=>{ try{ const v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
+const SET={open:false}; if(window.__KTEST)window.__au=AU;
+function volApply(){ if(AU.vm)AU.vm.gain.value=VOL.m*VOL.m; if(AU.vs)AU.vs.gain.value=VOL.s*VOL.s; }
+function volUI(){ [['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(([i,o,v])=>{ const p=Math.round(v*100); $(i).value=p; $(i).style.setProperty('--p',p+'%'); $(o).textContent=p+' %'; }); }
+function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); volApply(); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
+function setOpen(){ audioInit(); if(SET.open)return; SET.open=true; const t=S.mode==='title'; if(AU.osc)AU.osc.q.gain.setTargetAtTime(0,AU.ctx.currentTime,.04); if(AU.roll)AU.roll.gain.setTargetAtTime(0,AU.ctx.currentTime,.04); $('setk').textContent=t?'Réglages':'Pause'; $('sResume').textContent=t?'Fermer':'Reprendre'; $('sTitle').classList.toggle('gone',t); volUI(); $('set').classList.remove('hide'); }
+function setClose(){ SET.open=false; $('set').classList.add('hide'); }
+$('vM').oninput=()=>volSet('m',$('vM').value/100); $('vS').oninput=()=>volSet('s',$('vS').value/100);
+$('vS').onchange=()=>{ snd('star',.7) };
+$('sResume').onclick=setClose; $('sTitle').onclick=()=>{ setClose(); goTitle(); };
+$('set').addEventListener('pointerdown',e=>{ if(e.target===$('set'))setClose(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(SET.open)setClose(); else setOpen(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&S.mode==='play'&&!window.__KTEST)setOpen(); });
+if(HUB){ $('sHub').classList.remove('gone'); $('sHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
+$('bSnd').onclick=setOpen;
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
-setMute(SV.mute); resize(); show('title');
+setMute(false); resize(); show('title');
 window.__r={S,SV,LEVELS,simulate,lenOf,step(dt){ update(dt); draw(); },startLevel,setFree,play,paintStrokes,hud,mapUI,show};
 requestAnimationFrame(loop);
 </script>
