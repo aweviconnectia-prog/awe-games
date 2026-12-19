@@ -1,6 +1,6 @@
 // AWE Games : garde l'appli et les jeux en cache pour qu'ils s'ouvrent même sans réseau.
 // Pages : réseau d'abord (pour recevoir les mises à jour), cache sinon. Le reste : cache d'abord, rempli au fil des visites.
-const CACHE='awegames-v14';
+const CACHE='awegames-v15';
 const CORE=['./','index.html','manifest.webmanifest','img/salle.jpg','img/globe-astromine.jpg','img/globe-karcher.jpg','img/globe-prisme.jpg','img/globe-elixir.jpg','img/globe-maquette.jpg','img/globe-argile.jpg','img/globe-ricochet.jpg','img/icon-192.png','img/icon-180.png',
   'fonts/fredoka-latin-500-normal.woff2','fonts/fredoka-latin-600-normal.woff2','fonts/fredoka-latin-700-normal.woff2',
   'astromine/index.html','karcher/index.html','prisme/index.html','elixir/index.html','maquette/index.html','argile/index.html','ricochet/index.html','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'];
