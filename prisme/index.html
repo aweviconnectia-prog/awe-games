@@ -5,8 +5,7 @@
 <title>Prisme</title>
 <meta name="claude:search" content="Prisme est un mini-jeu mobile d'empilement en 3D, dans l'esprit de Stack. Une dalle de verre teinté aux bords arrondis glisse au-dessus de la tour, on touche l'écran pour la poser : ce qui dépasse est coupé et tombe en éclats, les poses parfaites jouent une mélodie. Paliers d'altitude (aube, nuages, nuit étoilée, aurore), collection de verres, dalles spéciales, défi du jour, image story à partager. Ambiance sombre et luxueuse, musique ambient.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500&display=swap" rel="stylesheet">
+<style>@font-face{font-family:"Outfit";font-weight:100;font-display:swap;src:url(fonts/outfit-latin-100-normal.woff2) format("woff2")}@font-face{font-family:"Outfit";font-weight:200;font-display:swap;src:url(fonts/outfit-latin-200-normal.woff2) format("woff2")}@font-face{font-family:"Outfit";font-weight:300;font-display:swap;src:url(fonts/outfit-latin-300-normal.woff2) format("woff2")}@font-face{font-family:"Outfit";font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Outfit";font-weight:500;font-display:swap;src:url(fonts/outfit-latin-500-normal.woff2) format("woff2")}</style>
 <style>
 :root{--verm:#ff4b2b;--gold:#ffc65a;--ink:#fff;--glass:rgba(20,16,24,.45);--line:rgba(255,255,255,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -44,7 +43,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <button class="rb gone" id="bHub" aria-label="Retour à AWE Games"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
   <button class="rb" id="bMenu" aria-label="Menu et pause"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 7v10M14.5 7v10"/></svg></button>
 </div>
-<div id="ver">PRISME · v1.0</div>
+<div id="ver">PRISME · v1.1</div>
 
 <style>
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .6s;padding:calc(9vh + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));pointer-events:none}

@@ -210,8 +210,9 @@ body #ctr i{height:3px;margin-top:3px}
   <div id="admin"><span>Mode test (admin)</span><button type="button" data-m="1000000">+1 M</button><button type="button" data-m="100000000">+100 M</button><button type="button" data-m="10000000000">+10 Md</button><button type="button" id="adz">Ouvrir les zones</button><button type="button" id="adc">Soute pleine de carbonite</button><button type="button" id="adx">Épuiser le gisement proche</button></div>
 </div>
 <div id="menu" class="sheet" aria-live="polite">
-  <div class="head"><h2>Menu</h2><button id="mclose" class="x" type="button">Fermer</button></div>
+  <div class="head"><h2>Parties</h2><button id="mclose" class="x" type="button">Fermer</button></div>
   <div class="list">
+    <div id="oldset" style="display:none">
     <div class="mrow" id="awerow" style="display:none"><button id="aweback" class="mbtn" type="button">← Retour à AWE Games</button></div>
     <h3>Son</h3>
     <div class="mrow"><label for="vsfx">Bruitages</label><input id="vsfx" type="range" min="0" max="100" step="5"><span class="val" id="vsfxv"></span></div>
@@ -221,6 +222,7 @@ body #ctr i{height:3px;margin-top:3px}
     <div class="mrow"><span>Insectes</span><button id="vdf" class="mbtn on" type="button"></button></div>
     <div class="mrow"><span>Défense</span><span id="vrk" style="flex:1;text-align:right;font-size:13px;font-weight:700;color:#c96bff"></span></div>
     <div class="mrow"><span>Vibrations</span><button id="vvib" class="mbtn" type="button"></button></div>
+    </div>
     <h3>Parties sauvegardées</h3>
     <div id="slots"></div>
     <p id="mnote"></p>
@@ -239,6 +241,7 @@ body #ctr i{height:3px;margin-top:3px}
 </div>
 <div id="tut"><div id="tutc"><small id="tutk"></small><h3 id="tutt"></h3><div id="tuti"></div><ul id="tutl"></ul><button id="tutok" type="button">Compris</button></div></div>
 <div id="err">Ce jeu a besoin de la 3D (WebGL), qui n'a pas pu démarrer sur cet appareil. Essaie de le rouvrir dans un navigateur récent.</div>
+<script src="awe-base.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -246,7 +249,7 @@ const $=id=>document.getElementById(id);
 if(!window.THREE){ $('err').style.display='flex'; return; }
 const T3=THREE,glc=$('gl'),fxc=$('fx'),fx=fxc.getContext('2d');
 const CS=8,K3=7,WS=7632,C=WS/2,GW=WS/CS,GH=WS/CS,GC=48,GN=WS/GC;
-const RZ=[230,1170,1970,2670,3330,3800],EDGE=RZ[5],NZ=[12,18,21,24],MAXD=80,RMAX=[208,178,152,142],NCR=22,NCRAT=384,VERSION='v39';   // v33 : carte deux fois plus large ; RZ[4] = bord jouable, RZ[5] = bord de l'anneau réservé à la 5e zone
+const RZ=[230,1170,1970,2670,3330,3800],EDGE=RZ[5],NZ=[12,18,21,24],MAXD=80,RMAX=[208,178,152,142],NCR=22,NCRAT=384,VERSION='v40';   // v33 : carte deux fois plus large ; RZ[4] = bord jouable, RZ[5] = bord de l'anneau réservé à la 5e zone
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const col=h=>new T3.Color(h).convertSRGBToLinear();
 const TYPES=[
@@ -1044,7 +1047,7 @@ $('rot').onclick=()=>{ cam.yawT+=planOn()?Math.PI/2:Math.PI/4; };
 $('zin').onclick=()=>{ if(planOn())cam.pdT=Math.max(520,cam.pdT*.8); else cam.distT=Math.max(360,cam.distT*.82); };
 $('zout').onclick=()=>{ if(planOn())cam.pdT=Math.min(2900,cam.pdT*1.25); else cam.distT=Math.min(1250,cam.distT*1.22); };
 $('mus').onclick=()=>{ wake(); if(OPT.mus>0){ OPT.musP=OPT.mus; OPT.mus=0; } else OPT.mus=OPT.musP||.6; $('mus').classList.toggle('off',OPT.mus<=0); saveOpt(); mpKick(); };
-$('mbtn').onclick=()=>{ wake(); setMenu(true); };
+$('mbtn').onclick=()=>{ wake(); AWE.open(); };
 // v35 : vue à la première personne ; le minage et les coups partent tout seuls là où l'on regarde, sauf en mode manuel (bouton d'action)
 function fpUI(){ $('fpv').classList.toggle('on',!!OPT.fp); $('vfpm').textContent=OPT.fpm?'Manuel':'Automatique'; document.body.classList.toggle('fpm',!!OPT.fpm&&fpA()); }
 $('fpv').onclick=()=>{ wake(); OPT.fp=OPT.fp?0:1; if(OPT.fp){ cam.fy=cam.yaw; cam.fp=-.32; if(!OPT.fpTip){ OPT.fpTip=1; note('Vue 1re personne','Joystick à gauche pour marcher, glisse à droite pour regarder. '+(OPT.fpm?'Maintiens le bouton rouge pour miner ou frapper.':'Tu mines et tu frappes tout seul là où tu regardes.'),7000); } } joy=null; look=null; saveOpt(); fpUI(); };
@@ -1080,6 +1083,23 @@ $('vdf').onclick=()=>{ S.df=((S.df|0)+1)%DIFF.length; save(); renderMenu(); };
 $('vmm').onclick=()=>{ wake(); OPT.mm=((OPT.mm|0)+1)%MMODE.length; saveOpt(); renderMenu(); };
 $('vmus').oninput=()=>{ wake(); OPT.mus=+$('vmus').value/100; $('vmusv').textContent=Math.round(OPT.mus*100)+' %'; $('mus').classList.toggle('off',OPT.mus<=0); saveOpt(); mpKick(); };
 $('vvib').onclick=()=>{ OPT.vib=!OPT.vib; saveOpt(); renderMenu(); buzz(30); };
+// v40 : socle commun AWE (awe-base.js). Le bouton Menu ouvre le panneau partagé : volumes communs à tous les jeux, réglages maison d'Astromine, puis « Parties et sauvegardes » qui ouvre la feuille d'origine
+{ let hub=false; try{ hub=/[?&]awe\b/.test(location.search)||location.hash==='#awe'||sessionStorage.getItem('awe')==='1'; }catch(e){}
+  const volIn=()=>{ OPT.sfx=AWE.vol.s; OPT.mus=AWE.vol.m; if(sfxG)sfxG.gain.value=OPT.sfx*2.2; $('mus').classList.toggle('off',OPT.mus<=0); saveOpt(); mpKick(); };
+  AWE.init({id:'astromine',title:'Astromine',hub,audioInit:wake,beforeLeave:()=>{ try{ save(); }catch(e){} },isTitle:()=>true,onVolume:volIn,testSound:()=>{ tone(660,.09,'sine',.07); tone(880,.12,'sine',.07,.08); },
+   info:()=>{ const rk=defRank(); return '<div class="adef">Défense · '+(S.q>=ATKQ?'Rang '+RANKS[rk]+' · risque hors ligne '+Math.round(RISK[rk]*100)+' %':'pas encore d\'attaques')+'</div>'; },
+   settings:[{type:'choice',label:'Ambiance musique',get:()=>MMODE[OPT.mm|0][0],next:()=>$('vmm').onclick()},
+    {type:'choice',label:'Vue 1re personne',get:()=>OPT.fpm?'Manuel':'Automatique',next:()=>$('vfpm').onclick()},
+    {type:'choice',label:'Insectes',get:()=>DIFF[S.df|0][0],next:()=>$('vdf').onclick()},
+    {type:'toggle',label:'Vibrations',get:()=>!!OPT.vib,set:()=>$('vvib').onclick()},
+    {type:'button',label:'Parties et sauvegardes',action:()=>setMenu(true)}],
+   theme:{bg:'#10262c',fg:'#effaf6',ac:'#4fd8cf',on:'#06181b',line:'#2b5661',r:'16px',top:96},
+   panel:{veil:'rgba(4,8,12,.66)',fg:'var(--ink)',ac:'var(--site)',track:'var(--line)',tr:'6px',thr:'50%',thumb:'var(--ink)',thb:'0',
+    card:'padding:20px 18px 18px;background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);text-align:left',
+    title:'font:700 19px var(--display);color:var(--ink);text-align:left',bm:'12px',bx:'gap:8px;align-items:stretch',cardcls:'',b1:'mbtn on',b2:'mbtn',chcls:'mbtn',
+    extra:'.setr{font:700 14px var(--body);letter-spacing:0}.setr span{width:88px}.setb .mbtn{width:100%}.awe-ch.mbtn{flex:none;min-height:38px;border-radius:10px;border-color:var(--site);color:var(--site);font:700 13px var(--body)}.adef{font:700 12.5px var(--body);color:#c96bff;margin:-6px 0 8px}'}});
+  // le volume réglé dans un autre jeu AWE s'applique ici ; au tout premier passage, c'est celui d'Astromine qui devient le réglage commun
+  let has=false; try{ has=!!localStorage.getItem('awe.vol'); }catch(e){} if(has)volIn(); else { const m0=OPT.mus,s0=OPT.sfx; AWE.volSet('m',m0); AWE.volSet('s',s0); } }
 // démonter toute l'usine d'un coup, remboursée en entier (achats, améliorations, ponts), pour la reconstruire autrement. L'argent, les améliorations du joueur et les zones restent ; la fusée aussi
 function razeInfo(){ let n=0,refund=0; const cnt={}; for(const o of S.b){ if(o.t==='fusee')continue; n++; const i=cnt[o.t]||0; cnt[o.t]=i+1; refund+=bcost(o.t,i); if(LVBASE[o.t]){ const vn=o.t==='for'?veinAt(o.x,o.y):null; for(let k=1;k<(o.l||1);k++)refund+=lvCost(o.t,k,vn?vn.z:-1); } if(o.t==='tapis'&&o.br!==undefined&&o.br!==null)refund+=BRCOST; } return {n,refund}; }
 function razeAll(){ const q=razeInfo(); if(!q.n)return q; const removed=S.b.filter(o=>o.t!=='fusee'); S.b=S.b.filter(o=>o.t==='fusee'); S.money+=q.refund; bm=null; UNDO.push({removed,refund:q.refund}); if(UNDO.length>40)UNDO.shift(); rebuild(); layoutUI(); hud(); save(); return q; }

@@ -96,7 +96,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div>
 <div class="ov hide" id="map"><h2>NUIT 1</h2><div id="tot"><span id="totN">0</span><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffe9a8"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2 9.4l7-.8z"/></svg></div><svg id="mapSvg" viewBox="0 0 360 520"></svg></div>
 <div class="ov hide" id="win"><h2 id="wH">NIVEAU 1</h2><div id="wS"></div><div id="wC"><svg viewBox="0 0 24 24"><path d="M3 18h18l1.5-10-5.5 4-5-8-5 8-5.5-4z"/></svg><span id="wCt"></span></div><p id="wP"></p><button class="pill big" id="bNext">Suivant</button><button class="pill" id="bRetry">Refaire</button><button class="pill" id="bMap2">Niveaux</button></div>
-<div id="ver">RICOCHET · v0.8</div>
+<div id="ver">RICOCHET · v0.9</div>
 
 <script src="awe-base.js"></script>
 <script>
@@ -158,13 +158,14 @@ const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(e){} };
 const S={hist:[],ghost:null,mode:'title',lvl:1,L:LEVELS[0],strokes:[],cur:null,el:0,erase:false,w:null,run:false,free:false,t:0,sparks:[],dropX:180,bestRun:0,lastY:0};
 const used=()=>S.strokes.reduce((a,s)=>a+lenOf(s.pts)*(s.el?2:1),0)+(S.cur?lenOf(S.cur.pts)*(S.cur.el?2:1):0);
 function hud(){ if(S.free){ $('gI').style.width='100%'; $('bUndo').disabled=!S.hist.length; $('bClear').disabled=!S.strokes.length; $('bErase').disabled=false; return; } const left=Math.max(0,1-used()/S.L.ink); $('gI').style.width=(left*100)+'%'; $('gauge').classList.toggle('low',left<.15); $('crn').classList.toggle('on',left>=.5); const got=S.w?S.w.got:0; [...$('stars').children].forEach((s,i)=>s.classList.toggle('on',i<got)); const lock=S.run&&!S.free; $('bUndo').disabled=!S.hist.length||lock; $('bClear').disabled=!S.strokes.length||lock; $('bErase').disabled=lock; }
-function setLevel(n){ AWE.first(); AWE.act(); S.lvl=n; S.L=LEVELS[n-1]; S.free=false; S.hist=[]; S.ghost=null; S.strokes=[]; S.cur=null; S.el=0; S.erase=false; S.run=false; S.w=null; S.dropX=S.L.drop; $('hN').textContent='Niveau '+n; $('tip').textContent=S.L.tip||''; $('inks').classList.toggle('gone',!S.L.el); ui(); paintStatic(); paintStrokes(); hud(); }
-function setFree(){ S.hist=[]; S.ghost=null; S.free=true; S.L={drop:180,jar:null,stars:[],ink:1e9,fix:[],no:[],el:1}; S.strokes=[]; S.cur=null; S.el=0; S.erase=false; S.dropX=180; S.run=true; S.w=buildWorld(S.L,S.strokes,{free:true,dropX:180}); $('hN').textContent='Atelier libre'; $('tip').textContent='Dessine pendant que les billes tombent. Lumière illimitée.'; $('inks').classList.remove('gone'); ui(); paintStatic(); paintStrokes(); hud(); }
+function keep(){ if(S.free||S.mode==='title')return; const c=S.strokes.length?{lvl:S.lvl,st:S.strokes.map(s=>({p:s.pts.map(v=>Math.round(v*10)/10),e:s.el?1:0}))}:null; if(!c&&!SV.cur)return; SV.cur=c; persist(); }
+function setLevel(n){ AWE.first(); AWE.act(); S.lvl=n; S.L=LEVELS[n-1]; S.free=false; S.hist=[]; S.ghost=null; S.strokes=[]; S.cur=null; S.el=0; S.erase=false; S.run=false; S.w=null; S.dropX=S.L.drop; /* v0.9 : on retrouve ses traits tels qu'on les a laissés */ if(SV.cur&&SV.cur.lvl===n&&Array.isArray(SV.cur.st)){ try{ S.strokes=SV.cur.st.filter(s=>s&&Array.isArray(s.p)&&s.p.length>=4).map(s=>({pts:s.p.slice(),el:!!s.e&&!!S.L.el})); }catch(e){ S.strokes=[]; } } $('hN').textContent='Niveau '+n; $('tip').textContent=S.L.tip||''; $('inks').classList.toggle('gone',!S.L.el); ui(); paintStatic(); paintStrokes(); keep(); hud(); }
+function setFree(){ S.hist=[]; S.ghost=null; S.free=true; S.L={drop:180,jar:null,stars:[],ink:1e9,fix:[],no:[],el:1}; S.strokes=[]; S.cur=null; S.el=0; S.erase=false; S.dropX=180; S.run=true; S.w=buildWorld(S.L,S.strokes,{free:true,dropX:180}); $('hN').textContent='Atelier libre'; $('tip').textContent='Dessine pendant que les billes tombent. Lumière illimitée.'; $('inks').classList.remove('gone'); ui(); paintStatic(); paintStrokes(); keep(); hud(); }
 function ui(){ $('bErase').classList.toggle('on',S.erase); $('bPlay').classList.toggle('stop',S.run&&!S.free); $('pIc').setAttribute('d',S.run&&!S.free?'M7 6h10v12H7z':'M8 5l12 7-12 7z'); $('plW').classList.toggle('gone',S.free); $('plT').textContent=S.run&&!S.free?'Stop':'Lâcher'; $('bPlay').classList.toggle('ready',!S.run&&S.strokes.length>0); document.querySelectorAll('#inks button').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.el)); $('row').classList.toggle('gone',S.free); }
 function rebuildFree(){ if(S.free&&S.w){ const o=S.w; S.w=buildWorld(S.L,S.strokes,{free:true,dropX:S.dropX}); S.w.m=o.m; S.w.spawned=o.spawned; S.w.t=o.t; } }
 function play(){ if(S.free)return; audioInit(); buzz(10); if(S.run){ stopRun(); return; } S.run=true; S.trace=[]; S.ghost=null; S.erase=false; S.cur=null; S.w=buildWorld(S.L,S.strokes); S.ended=false; $('tip').textContent=''; ui(); hud(); snd('star',.25,1.6); }
 function stopRun(){ S.run=false; S.w=null; ui(); hud(); }
-function endRun(){ const w=S.w; if(w.scored>0){ const st=w.got; SV.stars[S.lvl]=Math.max(SV.stars[S.lvl]||0,st); SV.max=Math.max(SV.max,Math.min(LEVELS.length,S.lvl+1)); SV.lvl=Math.min(LEVELS.length,S.lvl+1); persist();
+function endRun(){ const w=S.w; if(w.scored>0){ const st=w.got; SV.stars[S.lvl]=Math.max(SV.stars[S.lvl]||0,st); SV.max=Math.max(SV.max,Math.min(LEVELS.length,S.lvl+1)); SV.lvl=Math.min(LEVELS.length,S.lvl+1); SV.cur=null; persist();
     $('wH').textContent='NIVEAU '+S.lvl; $('wS').innerHTML=[0,1,2].map(()=>'<svg viewBox="0 0 24 24">'+STAR+'</svg>').join(''); const left=Math.round(Math.max(0,1-used()/S.L.ink)*100),crown=left>=50; if(crown){ SV.crown[S.lvl]=1; persist(); } $('wC').classList.remove('on'); $('wCt').textContent=crown?'Couronne gagnée':'Couronne : garde la moitié de ta lumière';
     $('wP').textContent=(st===3?'Trois étoiles. ':st>0?st+' étoile'+(st>1?'s':'')+' sur 3. ':'Dans le bocal, mais sans étoile. ')+'Il te restait '+left+' % de lumière.'; $('bNext').classList.toggle('gone',S.lvl>=LEVELS.length);
     setTimeout(()=>{ $('win').classList.remove('hide'); snd('win',.7); duck(.12,2.2); [...$('wS').children].forEach((s,i)=>setTimeout(()=>{ if(i<st){ s.classList.add('on'); tone(9+i*2+12,.12,.9); } },250+i*240)); if(crown)setTimeout(()=>{ $('wC').classList.add('on'); tone(24,.12,1.1); },1050); },S.test?0:650); }
@@ -191,7 +192,7 @@ document.addEventListener('visibilitychange',()=>{ if(!AU.ctx)return; if(documen
 /* ---------- dessin : fond, décor du niveau, traits de lumière ---------- */
 let bg=null,stat=null,ink=null;
 function mk(){ const c=document.createElement('canvas'); c.width=W*DPR; c.height=H*DPR; return c; }
-function resize(){ DPR=Math.min(devicePixelRatio||1,typeof QCAP==='number'?QCAP:2); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; const top=92,bot=150; SC=Math.min(W/BW,(H-top-bot)/BH*1.12); OX=(W-BW*SC)/2; OY=top+Math.max(0,(H-top-bot-BH*SC)/2)-14; paintBg(); paintStatic(); paintStrokes(); }
+function resize(){ DPR=Math.min(devicePixelRatio||1,typeof QCAP==='number'?QCAP:2); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; const top=92,bot=150; SC=Math.min(W/BW,(H-top-bot)/BH*1.12); OX=(W-BW*SC)/2; OY=top+Math.max(0,(H-top-bot-BH*SC)/2)-14; paintBg(); paintStatic(); paintStrokes(); keep(); }
 addEventListener('resize',resize);
 function paintBg(){ bg=mk(); const b=bg.getContext('2d'); b.scale(DPR,DPR); let gr=b.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#050816'); gr.addColorStop(.55,'#0a1232'); gr.addColorStop(1,'#060a1c'); b.fillStyle=gr; b.fillRect(0,0,W,H);
   let sd=5; const R=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }; b.globalCompositeOperation='lighter';
@@ -242,7 +243,7 @@ let last=0,fAcc=0,fN=0,QCAP=2; function loop(ts){ const raw=(ts-last)/1000||0,dt
 /* ---------- entrées : on dessine au doigt ---------- */
 const toB=e=>({x:(e.clientX-OX)/SC,y:(e.clientY-OY)/SC});
 function distStroke(s,x,y){ const p=s.pts; let b=1e9; for(let i=0;i+3<p.length;i+=2){ const dx=p[i+2]-p[i],dy=p[i+3]-p[i+1],l2=dx*dx+dy*dy; let t=l2?((x-p[i])*dx+(y-p[i+1])*dy)/l2:0; t=Math.max(0,Math.min(1,t)); b=Math.min(b,Math.hypot(x-(p[i]+dx*t),y-(p[i+1]+dy*t))); } return b; }
-function eraseAt(p){ for(let i=S.strokes.length-1;i>=0;i--)if(distStroke(S.strokes[i],p.x,p.y)<15){ snap(); S.strokes.splice(i,1); buzz(8); paintStrokes(); hud(); tone(3,.06,.2); rebuildFree(); return true; } return false; }
+function eraseAt(p){ for(let i=S.strokes.length-1;i>=0;i--)if(distStroke(S.strokes[i],p.x,p.y)<15){ snap(); S.strokes.splice(i,1); buzz(8); paintStrokes(); keep(); hud(); tone(3,.06,.2); rebuildFree(); return true; } return false; }
 let pid=null;
 cv.addEventListener('pointerdown',e=>{ audioInit(); if(S.mode!=='play'||(S.run&&!S.free))return; if(!S.erase)$('tip').textContent=''; const p=toB(e); pid=e.pointerId; try{ cv.setPointerCapture(pid); }catch(_){}
   if(S.free&&p.y<60&&Math.abs(p.x-S.dropX)<34){ S.dragDrop=true; return; }
@@ -252,10 +253,10 @@ cv.addEventListener('pointermove',e=>{ if(e.pointerId!==pid)return; const p=toB(
   if(inNo(S.L,x,y)){ finish(); return; } const cost=d*(c.el?2:1); if(!S.free&&used()+cost>S.L.ink){ $('gauge').classList.add('low'); finish(); tone(-2,.07,.25); return; } c.pts.push(x,y); hud(); if(Math.abs(y-S.lastY)>26){ S.lastY=y; tone(noteAt(y)+(c.el?12:0),.035,.25); } });
 function smooth(p){ if(p.length<8)return p; let q=p.slice(); for(let pass=0;pass<2;pass++){ const r=q.slice(); for(let i=2;i<q.length-2;i+=2){ r[i]=(q[i-2]+2*q[i]+q[i+2])/4; r[i+1]=(q[i-1]+2*q[i+1]+q[i+3])/4; } q=r; }
   const out=[q[0],q[1]]; let acc=0; for(let i=2;i<q.length;i+=2){ acc+=Math.hypot(q[i]-q[i-2],q[i+1]-q[i-1]); if(acc>=6||i===q.length-2){ out.push(q[i],q[i+1]); acc=0; } } return out; }
-function finish(){ const c=S.cur; S.cur=null; if(c&&lenOf(c.pts)>10){ snap(); c.pts=smooth(c.pts); S.strokes.push(c); paintStrokes(); rebuildFree(); buzz(6); } hud(); ui(); }
+function finish(){ const c=S.cur; S.cur=null; if(c&&lenOf(c.pts)>10){ snap(); c.pts=smooth(c.pts); S.strokes.push(c); paintStrokes(); keep(); rebuildFree(); buzz(6); } hud(); ui(); }
 const up=e=>{ if(e.pointerId!==pid)return; pid=null; S.dragDrop=false; finish(); }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
-$('bUndo').onclick=()=>{ if(S.run&&!S.free)return; if(S.hist.length){ S.strokes=S.hist.pop(); paintStrokes(); hud(); ui(); click(5); rebuildFree(); } };
-$('bClear').onclick=()=>{ if(S.run&&!S.free||!S.strokes.length)return; snap(); S.strokes=[]; paintStrokes(); hud(); ui(); click(0); rebuildFree(); };
+$('bUndo').onclick=()=>{ if(S.run&&!S.free)return; if(S.hist.length){ S.strokes=S.hist.pop(); paintStrokes(); keep(); hud(); ui(); click(5); rebuildFree(); } };
+$('bClear').onclick=()=>{ if(S.run&&!S.free||!S.strokes.length)return; snap(); S.strokes=[]; paintStrokes(); keep(); hud(); ui(); click(0); rebuildFree(); };
 $('bErase').onclick=()=>{ S.erase=!S.erase; ui(); click(7); $('tip').textContent=S.erase?'Gomme : touche un trait pour l\'effacer.':''; };
 $('bPlay').onclick=play;
 document.querySelectorAll('#inks button').forEach(b=>b.onclick=()=>{ S.el=+b.dataset.k; S.erase=false; ui(); click(S.el?7:0); });
@@ -271,7 +272,7 @@ function mapUI(){ let h='',tot=0; for(let i=0;i<NODES.length-1;i++){ const a=NOD
 function startLevel(n){ audioInit(); $('stars').innerHTML=[0,1,2].map(()=>'<svg viewBox="0 0 24 24">'+STAR+'</svg>').join(''); show('play'); setLevel(n); tone(12,.08,.5); }
 $('bGo').onclick=()=>startLevel(SV.lvl); $('bMap').onclick=$('bMap2').onclick=()=>{ audioInit(); mapUI(); show('map'); };
 $('bFree').onclick=()=>{ audioInit(); show('play'); setFree(); };
-$('bNext').onclick=()=>startLevel(Math.min(LEVELS.length,S.lvl+1)); $('bRetry').onclick=()=>{ const st=S.strokes; startLevel(S.lvl); S.strokes=st; paintStrokes(); hud(); ui(); };
+$('bNext').onclick=()=>startLevel(Math.min(LEVELS.length,S.lvl+1)); $('bRetry').onclick=()=>{ const st=S.strokes; startLevel(S.lvl); S.strokes=st; paintStrokes(); keep(); hud(); ui(); };
 $('bBack').onclick=()=>{ audioInit(); S.run=false; S.w=null; if(S.mode==='map'||S.free){ show('title'); } else { mapUI(); show('map'); } };
 const goTitle=()=>{ S.run=false; S.w=null; show('title'); };
 /* ---------- socle commun AWE (awe-base.js) : pause, volumes, règles, astuces, retour au menu et à AWE Games ---------- */

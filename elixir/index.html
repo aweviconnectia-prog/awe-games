@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#150f1a">
 <title>Élixir</title>
 <style>
-@font-face{font-family:"Cormorant";font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant";font-weight:500;font-style:italic;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-weight:700;font-display:swap;src:url(fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-weight:500;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
 :root{--parch:#f2e4c4;--brass:#d0a85c;--brass2:#8f6a2c;--ink:#150f1a;--wine:#7c2335}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family:"Cormorant",Georgia,"Times New Roman",serif;color:var(--parch);touch-action:none}
@@ -88,7 +88,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p id="gP"></p>
   <button class="lnk" id="bBack">Retour</button>
 </div>
-<div id="ver">ÉLIXIR · v0.6</div>
+<div id="ver">ÉLIXIR · v0.7</div>
 
 <script src="awe-base.js"></script>
 <script>
@@ -155,9 +155,14 @@ const S={mode:'title',lvl:1,moves:0,undo:5,extra:1,usedUndo:false,usedExtra:fals
 let tubes=[],anims=[],parts=[],dust=[];
 let LAY={tw:46,th:170,uh:34,rows:[],shelf:[]},bg=null;
 function newTube(L,hidden){ return {L:L.slice(),K:L.map((c,i)=>!hidden||i===L.length-1),x:0,y:0,tx:0,ty:0,lift:0,rot:0,bx:0,by:0,busy:false,slosh:0,sloshT:0,cork:isDone(L)?1:0,done:isDone(L),shake:0,born:0}; }
-function loadLevel(L){
+function keepCur(){ SV.cur=S.won?null:{lvl:S.lvl,T:tubes.map(t=>({L:t.L.slice(),K:t.K.slice()})),moves:S.moves,undo:S.undo,extra:S.extra,uu:S.usedUndo,ue:S.usedExtra}; persist(); }
+function sameMix(T,ref){ const n={},m={}; for(const a of ref)for(const c of a)n[c]=(n[c]||0)+1; for(const a of T){ if(!a||!Array.isArray(a.L)||!Array.isArray(a.K)||a.L.length>CAP||a.K.length!==a.L.length)return false; for(const c of a.L)m[c]=(m[c]||0)+1; } return Object.keys(n).length===Object.keys(m).length&&Object.keys(n).every(k=>n[k]===m[k]); }
+function loadLevel(L,fresh){
   const lv=makeLevel(L); S.lvl=L; S.moves=0; S.undo=5; S.extra=1; S.usedUndo=false; S.usedExtra=false; S.sel=-1; S.q=null; S.hist=[]; S.won=false; S.introT=0; S.name=lv.name;
-  tubes=lv.T.map(a=>newTube(a,lv.hidden)); anims=[]; layout(true);
+  tubes=lv.T.map(a=>newTube(a,lv.hidden)); anims=[];
+  // v0.7 : on retrouve la partie en cours telle qu'on l'a laissée (fioles, gestes, annulations restantes)
+  const c=fresh?null:SV.cur; if(c&&c.lvl===L&&Array.isArray(c.T)&&c.T.length>=lv.T.length&&c.T.length<=lv.T.length+1&&sameMix(c.T,lv.T)){ tubes=c.T.map(a=>{ const t=newTube(a.L,false); t.K=a.K.map(k=>!!k); return t; }); S.moves=c.moves|0; S.undo=Math.max(0,Math.min(5,c.undo|0)); S.extra=c.extra?1:0; S.usedUndo=!!c.uu; S.usedExtra=!!c.ue; } else if(SV.cur&&(fresh||SV.cur.lvl===L)){ SV.cur=null; persist(); }
+  layout(true);
   tubes.forEach((t,i)=>{ t.born=-i*.05; });
   $('hN').textContent='Fiole n° '+L; $('hT').textContent=lv.name; hud();
 }
@@ -249,7 +254,7 @@ function pour(i,j){
   AWE.act(); S.hist.push(snap()); if(S.hist.length>40)S.hist.shift();
   const f0=a.L.length; for(let q=0;q<n;q++){ a.L.pop(); a.K.pop(); b.L.push(c); b.K.push(true); }
   if(a.K.length)a.K[a.K.length-1]=true;
-  a.busy=b.busy=true; S.moves++; hud();
+  a.busy=b.busy=true; S.moves++; hud(); keepCur();
   let s=Math.sign(b.tx-a.tx)||1; if(Math.abs(b.tx-a.tx)<4)s=(b.tx>W/2)?-1:1;
   anims.push({a,b,c,n,t:0,p:0,s,f0,f1:f0-n,snd:null,tA:.2,tP:.12*n+.1,tR:.2,ph:0});
 }
@@ -263,9 +268,9 @@ function finishPour(A){
 function clearPulse(){ ['bUndo','bExtra','bRe'].forEach(b=>$(b).classList.remove('pulse')); }
 function undo(){ if(!S.hist.length||S.undo<=0||anims.length||S.won)return; const h=S.hist.pop(); h.forEach((s,i)=>{ if(!tubes[i])return; tubes[i].L=s.L; tubes[i].K=s.K; tubes[i].done=isDone(s.L); if(!tubes[i].done)tubes[i].cork=0; tubes[i].slosh=.6; tubes[i].sloshT=0; });
   if(tubes.length>h.length){ /* la fiole de réserve reste */ tubes[tubes.length-1].L=[]; tubes[tubes.length-1].K=[]; }
-  S.undo--; S.usedUndo=true; S.sel=-1; S.moves++; hud(); clearPulse(); play('glug',{vol:.45,off:.3,dur:.7,rate:1.2}); }
-function extra(){ if(S.extra<=0||S.won||anims.length)return; S.extra=0; S.usedExtra=true; const t=newTube([],false); tubes.push(t); S.hist.forEach(h=>h.push({L:[],K:[]})); layout(false); t.x=t.tx; t.y=t.ty; t.born=0; hud(); clearPulse(); play('clink2',{vol:.6,rate:.8}); note(7,.12); }
-function win(){ S.won=true; const st=S.usedExtra?1:S.usedUndo?2:3; SV.stars[S.lvl]=Math.max(SV.stars[S.lvl]||0,st); SV.max=Math.max(SV.max,S.lvl+1); SV.lvl=S.lvl+1; persist(); clearPulse();
+  S.undo--; S.usedUndo=true; S.sel=-1; S.moves++; hud(); keepCur(); clearPulse(); play('glug',{vol:.45,off:.3,dur:.7,rate:1.2}); }
+function extra(){ if(S.extra<=0||S.won||anims.length)return; S.extra=0; S.usedExtra=true; const t=newTube([],false); tubes.push(t); S.hist.forEach(h=>h.push({L:[],K:[]})); layout(false); t.x=t.tx; t.y=t.ty; t.born=0; hud(); keepCur(); clearPulse(); play('clink2',{vol:.6,rate:.8}); note(7,.12); }
+function win(){ S.won=true; SV.cur=null; const st=S.usedExtra?1:S.usedUndo?2:3; SV.stars[S.lvl]=Math.max(SV.stars[S.lvl]||0,st); SV.max=Math.max(SV.max,S.lvl+1); SV.lvl=S.lvl+1; persist(); clearPulse();
   play('twinkle',{vol:.5,delay:.5}); [0,4,7,12,16].forEach((n,i)=>note(n,.15,.55+i*.11));
   for(const t of tubes)if(t.done)for(let k=0;k<10;k++)parts.push({x:t.tx+(Math.random()-.5)*LAY.tw,y:t.ty-LAY.th*Math.random(),vx:(Math.random()-.5)*90,vy:-60-Math.random()*120,l:1.2,c:t.L[0],r:1+Math.random()*2.4});
   $('wK').textContent='Fiole n° '+S.lvl; $('wT').textContent=S.name; $('wP').textContent='Préparée en '+S.moves+' gestes'+(st===3?', sans la moindre retouche.':st===2?', avec quelques retouches.':', avec la fiole de réserve.');
@@ -364,7 +369,7 @@ AWE.init(Object.assign({id:"elixir",title:"Élixir",idle:35,playing:()=>S.mode==
  panel:{"loadBg": "#150f1a", "veil": "rgba(10,7,13,.82)", "fg": "var(--parch)", "ac": "var(--brass)", "track": "rgba(242,228,196,.18)", "tr": "6px", "thr": "50%", "thumb": "linear-gradient(#f0d595,#b98a3c)", "thb": "0", "card": "padding:26px 22px 20px;background:linear-gradient(rgba(34,24,40,.96),rgba(21,15,26,.96));border:1px solid rgba(208,168,92,.5);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 4px rgba(21,15,26,.9),inset 0 0 0 5px rgba(208,168,92,.22)", "title": "font-size:30px;font-style:italic;font-weight:500;color:var(--parch);letter-spacing:.04em", "bm": "6px", "bx": "", "cardcls": "", "b1": "big", "b2": "lnk", "extra": ".setb .big{margin-top:12px}"}}));
 $('bMenu').onclick=AWE.open; $('bSnd').onclick=AWE.open;
 $('bUndo').onclick=()=>{ audioInit(); undo(); }; $('bExtra').onclick=()=>{ audioInit(); extra(); };
-$('bRe').onclick=()=>{ audioInit(); if(anims.length)return; clearPulse(); play('glug',{vol:.5,off:.2,dur:.9}); loadLevel(S.lvl); };
+$('bRe').onclick=()=>{ audioInit(); if(anims.length)return; clearPulse(); play('glug',{vol:.5,off:.2,dur:.9}); loadLevel(S.lvl,true); };
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
 if(SV.lvl>1)$('bPlay').textContent='Continuer · n° '+SV.lvl;
 setMute(false); resize(); loadLevel(SV.lvl);
