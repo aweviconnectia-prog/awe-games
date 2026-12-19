@@ -88,7 +88,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p id="gP"></p>
   <button class="lnk" id="bBack">Retour</button>
 </div>
-<div id="ver">ÉLIXIR · v0.5</div>
+<div id="ver">ÉLIXIR · v0.6</div>
 
 <script src="awe-base.js"></script>
 <script>
@@ -217,7 +217,7 @@ function audioInit(){ if(AU.ctx){ if(AU.ctx.state==='suspended')AU.ctx.resume();
   // petite réverbération de pièce pour les notes
   const len=c.sampleRate*1.6,ib=c.createBuffer(2,len,c.sampleRate); for(let ch=0;ch<2;ch++){ const d=ib.getChannelData(ch); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
   AU.rev=c.createConvolver(); AU.rev.buffer=ib; const rg=c.createGain(); rg.gain.value=.28; AU.rev.connect(rg); rg.connect(AU.sg);
-  SFX.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{ AU.buf[n]=b; }).catch(()=>{}));
+  SFX.forEach(n=>AWE.asset('sfx/'+n+'.mp3').then(a=>c.decodeAudioData(a)).then(b=>{ AU.buf[n]=b; }).catch(()=>{}));
   AU.mi=Math.floor(Math.random()*MUS.length); nextTrack();
 }
 function nextTrack(){ if(!AU.ctx)return; const a=new Audio('music/'+MUS[AU.mi%MUS.length]+'.mp3'); AU.mi++; a.crossOrigin='anonymous'; a.preload='auto';
@@ -359,9 +359,9 @@ const goTitle=()=>{ audioInit(); S.mode='title'; S.sel=-1; $('bPlay').textConten
 if(window.__KTEST)window.__au=AU;
 AWE.init(Object.assign({id:"elixir",title:"Élixir",idle:35,playing:()=>S.mode==='play'&&!S.won&&!AWE.paused,theme:{"bg": "rgba(28,20,34,.97)", "fg": "#f2e4c4", "ac": "#d0a85c", "on": "#2a1608", "line": "rgba(208,168,92,.5)", "r": "10px", "top": 100},
  rules:["Touche une fiole pour la soulever, puis touche celle où tu veux verser.", "On ne verse que sur <b>la même couleur</b>, ou dans une <b>fiole vide</b>.", "Une fiole contient 4 doses. Quand les 4 sont de la même couleur, elle se bouche : elle est terminée.", "Aux niveaux avancés, les doses « ? » sont cachées : elles se dévoilent en arrivant en haut."],
- tips:["Les chevrons dorés montrent où tu peux verser la fiole soulevée.", "Garde une fiole vide le plus longtemps possible : c'est ta marge de manœuvre.", "Vide complètement une fiole peu remplie : elle devient une nouvelle place libre.", "Coincé ? « Annuler » revient un geste en arrière, « + Fiole » ajoute une fiole vide.", "Commence par les couleurs dont deux doses se touchent déjà."]},{hub:HUB,audioInit,isTitle:()=>S.mode==='title',onTitle:()=>goTitle(),beforeLeave:()=>persist(),
+ tips:["Les chevrons dorés montrent où tu peux verser la fiole soulevée.", "Garde une fiole vide le plus longtemps possible : c'est ta marge de manœuvre.", "Vide complètement une fiole peu remplie : elle devient une nouvelle place libre.", "Coincé ? « Annuler » revient un geste en arrière, « + Fiole » ajoute une fiole vide.", "Commence par les couleurs dont deux doses se touchent déjà."]},{hub:HUB,preload:SFX.map(n=>'sfx/'+n+'.mp3'),warm:MUS.map(n=>'music/'+n+'.mp3'),audioInit,isTitle:()=>S.mode==='title',onTitle:()=>goTitle(),beforeLeave:()=>persist(),
  onPause:()=>{  },onVolume:(m,s)=>{ if(AU.vm)AU.vm.gain.value=m; if(AU.vs)AU.vs.gain.value=s; },testSound:()=>{ play('clink2',{vol:.6}); },
- panel:{"veil": "rgba(10,7,13,.82)", "fg": "var(--parch)", "ac": "var(--brass)", "track": "rgba(242,228,196,.18)", "tr": "6px", "thr": "50%", "thumb": "linear-gradient(#f0d595,#b98a3c)", "thb": "0", "card": "padding:26px 22px 20px;background:linear-gradient(rgba(34,24,40,.96),rgba(21,15,26,.96));border:1px solid rgba(208,168,92,.5);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 4px rgba(21,15,26,.9),inset 0 0 0 5px rgba(208,168,92,.22)", "title": "font-size:30px;font-style:italic;font-weight:500;color:var(--parch);letter-spacing:.04em", "bm": "6px", "bx": "", "cardcls": "", "b1": "big", "b2": "lnk", "extra": ".setb .big{margin-top:12px}"}}));
+ panel:{"loadBg": "#150f1a", "veil": "rgba(10,7,13,.82)", "fg": "var(--parch)", "ac": "var(--brass)", "track": "rgba(242,228,196,.18)", "tr": "6px", "thr": "50%", "thumb": "linear-gradient(#f0d595,#b98a3c)", "thb": "0", "card": "padding:26px 22px 20px;background:linear-gradient(rgba(34,24,40,.96),rgba(21,15,26,.96));border:1px solid rgba(208,168,92,.5);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 4px rgba(21,15,26,.9),inset 0 0 0 5px rgba(208,168,92,.22)", "title": "font-size:30px;font-style:italic;font-weight:500;color:var(--parch);letter-spacing:.04em", "bm": "6px", "bx": "", "cardcls": "", "b1": "big", "b2": "lnk", "extra": ".setb .big{margin-top:12px}"}}));
 $('bMenu').onclick=AWE.open; $('bSnd').onclick=AWE.open;
 $('bUndo').onclick=()=>{ audioInit(); undo(); }; $('bExtra').onclick=()=>{ audioInit(); extra(); };
 $('bRe').onclick=()=>{ audioInit(); if(anims.length)return; clearPulse(); play('glug',{vol:.5,off:.2,dur:.9}); loadLevel(S.lvl); };

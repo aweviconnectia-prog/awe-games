@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <button class="rb gone" id="bHub" aria-label="Retour à AWE Games"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
   <button class="rb" id="bMenu" aria-label="Menu et pause"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 7v10M14.5 7v10"/></svg></button>
 </div>
-<div id="ver">PRISME · v0.8</div>
+<div id="ver">PRISME · v0.9</div>
 
 <style>
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .6s;padding:calc(9vh + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));pointer-events:none}
@@ -345,7 +345,7 @@ function audioInit(){ if(ac)return; try{ ac=new (window.AudioContext||window.web
   const rg=ac.createGain(); rg.gain.value=.32; rev.connect(rg); rg.connect(master);
   for(const n of['clink1','clink2','clink3','crystal','shards','smash','debris'])load('sfx/'+n+'.mp3').then(b=>BUF[n]=b).catch(()=>{});
   nextTrack(); }
-function load(url){ return fetch(url).then(r=>{ if(!r.ok)throw 0; return r.arrayBuffer(); }).then(ab=>new Promise((ok,ko)=>{ try{ const p=ac.decodeAudioData(ab,ok,ko); if(p&&p.catch)p.catch(ko); }catch(e){ ko(e); } })); }
+function load(url){ return AWE.asset(url).then(ab=>new Promise((ok,ko)=>{ try{ const p=ac.decodeAudioData(ab,ok,ko); if(p&&p.catch)p.catch(ko); }catch(e){ ko(e); } })); }
 function nextTrack(){ if(!ac)return; const T=TRACKS[trackI%TRACKS.length]; trackI++;
   load('music/'+T.f+'.mp3').then(buf=>{ const s=ac.createBufferSource(); s.buffer=buf; s.connect(musicG); const t=ac.currentTime; curScale=T.scale;
     musicG.gain.cancelScheduledValues(t); musicG.gain.setValueAtTime(0,t); musicG.gain.linearRampToValueAtTime(.55*duck,t+2.5);
@@ -407,7 +407,7 @@ function place(){ if(S.mode!=='play'||!cur)return; const prev=stack[stack.length
   if(Math.abs(delta)<=tol){ // pose parfaite
     cur.position[ax]=prev.position[ax]; S.combo++; S.perfects++; S.maxCombo=Math.max(S.maxCombo,S.combo);
     let grow=0; if(S.combo>=5&&size<SIZE){ grow=Math.min(.18,SIZE-size); const nw=sz==='w'?size+grow:u.w, nd=sz==='d'?size+grow:u.d; resizeSlab(cur,nw,nd); }
-    if(u.kind==='gold')S.gold++; if(u.kind==='crack')S.crackOk++; if(u.kind==='ghost'){ S.ghostOk++; u.op=G.op; }
+    if(u.kind==='gold')S.gold++; if(u.kind==='crack'){ S.crackOk++; if(u.crack){ cur.remove(u.crack); u.crack.geometry.dispose(); u.crack.material.dispose(); u.crack=null; } /* bien posée, la dalle fissurée est ressoudée : ses fêlures disparaissent */ } if(u.kind==='ghost'){ S.ghostOk++; u.op=G.op; }
     perfectFX(cur,S.combo,grow>0);
   } else {
     const over=size-Math.abs(delta); if(over<=0)return gameOver();
@@ -438,8 +438,8 @@ function perfectFX(s,n,grew){ const u=s.userData; u.flash=1; glassNote(comboNote
 function gains(){ return S.score+S.perfects+4*S.gold+3*S.crackOk+2*S.ghostOk; }
 /* ---------- socle commun AWE (awe-base.js) : règles, astuces, volume partagé entre les jeux ---------- */
 AWE.init(Object.assign({id:"prisme",title:"Prisme",idle:40,playing:null,theme:{"bg": "rgba(14,11,20,.95)", "fg": "#ffffff", "ac": "#ff9a5a", "on": "#1a0f08", "line": "rgba(255,255,255,.2)", "r": "18px", "top": 120},
- rules:["Le bloc de verre va et vient : touche l'écran pour le poser.", "Tout ce qui dépasse du bloc du dessous est coupé : le suivant sera plus petit.", "Une pose parfaite ne coupe rien. À partir de 5 parfaites d'affilée, le bloc regrossit.", "La partie s'arrête quand un bloc tombe complètement à côté."],
- tips:["Touche un instant avant l'alignement : le bloc avance encore pendant ton geste.", "Le va-et-vient est régulier : prends son rythme plutôt que de guetter le bord.", "Mieux vaut une pose un peu décalée qu'un bloc raté.", "Cinq poses parfaites d'affilée et le bloc regagne de la largeur."]},{noPanel:true}));
+ rules:["Le bloc de verre va et vient : touche l'écran pour le poser.", "Tout ce qui dépasse du bloc du dessous est coupé : le suivant sera plus petit.", "Une pose parfaite ne coupe rien. À partir de 5 parfaites d'affilée, le bloc regrossit.", "La partie s'arrête quand un bloc tombe complètement à côté.", "Dalles spéciales : la <b>fissurée</b> (zébrée de blanc) doit être posée parfaitement, sinon elle éclate. La dorée rapporte plus, la fantôme va plus vite."],
+ tips:["Touche un instant avant l'alignement : le bloc avance encore pendant ton geste.", "Le va-et-vient est régulier : prends son rythme plutôt que de guetter le bord.", "Mieux vaut une pose un peu décalée qu'un bloc raté.", "Cinq poses parfaites d'affilée et le bloc regagne de la largeur."]},{noPanel:true,keepWarm:true,preload:['clink1','clink2','clink3','crystal','shards','smash','debris'].map(n=>'sfx/'+n+'.mp3'),warm:['bright-white','observations','snowbrain'].map(n=>'music/'+n+'.mp3'),panel:{loadBg:'#07060b',title:'font-size:34px;font-weight:300;letter-spacing:.3em',track:'rgba(255,255,255,.18)',ac:'#ff9a5a'}}));
 try{ if(localStorage.getItem('awe.vol')){ SV.vm=Math.round(AWE.vol.m*100); SV.vs=Math.round(AWE.vol.s*100); } }catch(e){}
 $('mRules').onclick=e=>{ e.stopPropagation(); AWE.rules(); }; AWE.first();
 function gameOver(){ if((S.score|0)<6)AWE.miss(2); $('zone').classList.remove('on'); $('perfect').classList.remove('on'); S.mode='over'; S.endT=0; const c=cur; cur=null; S.combo=0; S.endShown=false;

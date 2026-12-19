@@ -97,7 +97,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p id="shP"></p>
   <button class="btn sec" id="bBack">Retour</button>
 </div></div>
-<div id="ver">ARGILE · v0.4</div>
+<div id="ver">ARGILE · v0.5</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -184,7 +184,7 @@ function splash(x,y){ for(let k=0;k<2;k++){ const d=drops[di++%DN]; d.l=.6; d.x=
 const AU={ctx:null,buf:{},mus:null,mi:0,loops:{}}; const SFX=['wheel','shape','sq1','sq2','sq3','fire','tap1','tap2','br1','br2','br3'],MUS=['m1','m2','m3'];
 function audioInit(){ if(AU.ctx){ if(AU.ctx.state==='suspended')AU.ctx.resume(); return; } try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
   const c=AU.ctx; AU.out=c.createGain(); AU.out.gain.value=SV.mute?0:1; AU.out.connect(c.destination); AU.sg=c.createGain(); AU.sg.gain.value=.9; AU.vs=c.createGain(); AU.vs.gain.value=AWE.gain('s'); AU.vs.connect(AU.out); AU.sg.connect(AU.vs); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.vm=c.createGain(); AU.vm.gain.value=AWE.gain('m'); AU.vm.connect(AU.out); AU.mg.connect(AU.vm);
-  SFX.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{ AU.buf[n]=b; if(n==='wheel'||n==='shape')startLoop(n); }).catch(()=>{})); AU.mi=Math.floor(Math.random()*3); nextTrack(); }
+  SFX.forEach(n=>AWE.asset('sfx/'+n+'.mp3').then(a=>c.decodeAudioData(a)).then(b=>{ AU.buf[n]=b; if(n==='wheel'||n==='shape')startLoop(n); }).catch(()=>{})); AU.mi=Math.floor(Math.random()*3); nextTrack(); }
 function startLoop(n){ const c=AU.ctx,s=c.createBufferSource(); s.buffer=AU.buf[n]; s.loop=true; const g=c.createGain(); g.gain.value=0; s.connect(g); g.connect(AU.sg); s.start(); AU.loops[n]={s,g}; }
 function loopVol(n,v){ const l=AU.loops[n]; if(l)l.g.gain.setTargetAtTime(v,AU.ctx.currentTime,.08); }
 function nextTrack(){ if(!AU.ctx)return; const a=new Audio('music/'+MUS[AU.mi%3]+'.mp3'); AU.mi++; a.crossOrigin='anonymous'; try{ AU.ctx.createMediaElementSource(a).connect(AU.mg); }catch(e){} a.onended=nextTrack; a.onerror=()=>setTimeout(nextTrack,4000); AU.mus=a; a.play().catch(()=>{}); const t=AU.ctx.currentTime; AU.mg.gain.cancelScheduledValues(t); AU.mg.gain.setValueAtTime(0,t); AU.mg.gain.linearRampToValueAtTime(.5,t+3); }
@@ -270,9 +270,9 @@ $('bBack').onclick=()=>{ $('shelf').classList.add('hide'); const f=$('shelf').da
 if(window.__KTEST)window.__au=AU;
 AWE.init(Object.assign({id:"argile",title:"Argile",idle:45,playing:()=>(S.mode==='shape'||S.mode==='glaze')&&!AWE.paused,theme:{"bg": "#f8eedd", "fg": "#472a1b", "ac": "#c2603a", "on": "#fff6ea", "line": "rgba(71,42,27,.18)", "r": "24px", "top": 150},
  rules:["Le tour tourne tout seul. Pince les côtés de la terre avec le doigt pour la monter et l'affiner.", "Appuie sur le haut de la pièce pour la tasser.", "Approche la silhouette de la commande, puis touche « Cuire ».", "Après la cuisson, choisis un émail et peins la pièce au doigt."],
- tips:["C'est la silhouette de la commande qui compte pour la note : compare souvent.", "Trop haute ? Appuie sur le haut pour la tasser.", "Travaille par petites touches, du bas vers le haut.", "« Recommencer » redonne une motte neuve sans perdre la commande."]},{hub:HUB,audioInit,isTitle:()=>S.mode==='title',onTitle:()=>goTitle(),beforeLeave:()=>persist(),
+ tips:["C'est la silhouette de la commande qui compte pour la note : compare souvent.", "Trop haute ? Appuie sur le haut pour la tasser.", "Travaille par petites touches, du bas vers le haut.", "« Recommencer » redonne une motte neuve sans perdre la commande."]},{hub:HUB,preload:SFX.map(n=>'sfx/'+n+'.mp3'),warm:MUS.map(n=>'music/'+n+'.mp3'),audioInit,isTitle:()=>S.mode==='title',onTitle:()=>goTitle(),beforeLeave:()=>persist(),
  onPause:()=>{ S.touch=null; },onVolume:(m,s)=>{ if(AU.vm)AU.vm.gain.value=m; if(AU.vs)AU.vs.gain.value=s; },testSound:()=>{ play('tap1',.8); },
- panel:{"veil": "rgba(90,45,25,.55)", "fg": "var(--ink)", "ac": "var(--terra)", "track": "rgba(71,42,27,.16)", "tr": "6px", "thr": "50%", "thumb": "var(--terra)", "thb": "3px solid var(--cream)", "card": "", "title": "font-family:\"Fraunces\",Georgia,serif;font-size:30px;font-style:italic;font-weight:600;color:var(--ink);line-height:1.05", "bm": "14px", "bx": "gap:10px", "cardcls": "card", "b1": "btn go", "b2": "btn sand", "extra": ".btn.sand{background:var(--sand);box-shadow:none;width:100%}.setb .btn.go{max-width:none;width:100%;flex:none}"}}));
+ panel:{"loadBg": "#f8eedd", "veil": "rgba(90,45,25,.55)", "fg": "var(--ink)", "ac": "var(--terra)", "track": "rgba(71,42,27,.16)", "tr": "6px", "thr": "50%", "thumb": "var(--terra)", "thb": "3px solid var(--cream)", "card": "", "title": "font-family:\"Fraunces\",Georgia,serif;font-size:30px;font-style:italic;font-weight:600;color:var(--ink);line-height:1.05", "bm": "14px", "bx": "gap:10px", "cardcls": "card", "b1": "btn go", "b2": "btn sand", "extra": ".btn.sand{background:var(--sand);box-shadow:none;width:100%}.setb .btn.go{max-width:none;width:100%;flex:none}"}}));
 $('bMenu').onclick=AWE.open; $('bSnd').onclick=AWE.open;
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
 if(SV.order>1)$('bPlay').textContent='Au tour · commande n° '+SV.order;

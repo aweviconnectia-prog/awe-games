@@ -72,7 +72,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button class="tb on" id="bFine"><span>15°<small>PRÉCIS</small></span></button>
   </div>
 </div>
-<div id="ver">KARCHER · v0.2.4</div>
+<div id="ver">KARCHER · v0.2.5</div>
 
 <style>
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .6s;padding:22px 24px 44px}
@@ -567,7 +567,7 @@ function audioInit(){ if(ac)return; try{ ac=new (window.AudioContext||window.web
   const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=5200; hissG=ac.createGain(); hissG.gain.value=0; ns.connect(hp); hp.connect(hissG); hissG.connect(vS); ns.start();
   nextTrack(); }
 function nextTrack(){ if(!ac)return; const name=TRACKS[trackI%TRACKS.length]; trackI++;
-  fetch(MUSIC+name+'.mp3').then(r=>{ if(!r.ok)throw 0; return r.arrayBuffer(); }).then(ab=>new Promise((ok,ko)=>{ try{ const p=ac.decodeAudioData(ab,ok,ko); if(p&&p.catch)p.catch(ko); }catch(e){ ko(e); } }))
+  AWE.asset(MUSIC+name+'.mp3').then(ab=>new Promise((ok,ko)=>{ try{ const p=ac.decodeAudioData(ab,ok,ko); if(p&&p.catch)p.catch(ko); }catch(e){ ko(e); } }))
    .then(buf=>{ const s=ac.createBufferSource(); s.buffer=buf; s.connect(musicG); const t=ac.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setValueAtTime(0,t); musicG.gain.linearRampToValueAtTime(.5,t+2);
      musicG.gain.setValueAtTime(.5,t+Math.max(2.1,buf.duration-3)); musicG.gain.linearRampToValueAtTime(0,t+buf.duration); s.start(t); s.onended=nextTrack; }).catch(()=>{}); }
 function note(f,when,dur,vol){ if(!ac)return; const t=ac.currentTime+when,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(); o.type='sine'; o2.type='triangle'; o.frequency.value=f; o2.frequency.value=f*2; const g2=ac.createGain(); g2.gain.value=.18;
@@ -611,7 +611,7 @@ $('bHint').onclick=()=>{ S.hintT=2.6; $('bHint').classList.add('on'); };
 /* ---------- socle commun AWE (awe-base.js) : pause, volumes, règles, astuces, retour au menu et à AWE Games ---------- */
 AWE.init(Object.assign({id:"karcher",title:"Karcher",idle:18,playing:()=>S.mode==='play',theme:{"bg": "rgba(26,18,15,.95)", "fg": "#ffffff", "ac": "#ff4b2b", "on": "#ffffff", "line": "rgba(255,255,255,.18)", "r": "22px", "top": 116},
  rules:["Pose le doigt sur l'objet : le jet part et suit ton doigt.", "Le rond en bas de l'écran sert à tourner autour de l'objet.", "Buse 15° : précise et puissante. Buse 40° : large, pour les grandes surfaces.", "Nettoie tout jusqu'à 100 %. Le chrono tourne : plus tu es rapide, mieux c'est."],
- tips:["Il reste de la saleté que tu ne vois pas ? Touche l'œil : elle se met à briller.", "Tourne autour de l'objet : la saleté se cache dessous et derrière.", "La boue tenace part mieux avec la buse précise, ou au savon de l'atelier.", "La buse large va plus vite sur les grandes surfaces."]},{hub:HUB,audioInit,isTitle:()=>S.mode!=='play'&&S.mode!=='done',onTitle:()=>goHome(),beforeLeave:()=>persist(),
+ tips:["Il reste de la saleté que tu ne vois pas ? Touche l'œil : elle se met à briller.", "Tourne autour de l'objet : la saleté se cache dessous et derrière.", "La boue tenace part mieux avec la buse précise, ou au savon de l'atelier.", "La buse large va plus vite sur les grandes surfaces."]},{hub:HUB,keepWarm:true,warm:[MUSIC+TRACKS[trackI%TRACKS.length]+'.mp3'],audioInit,isTitle:()=>S.mode!=='play'&&S.mode!=='done',onTitle:()=>goHome(),beforeLeave:()=>persist(),
  onPause:()=>{ spraying=false; aimId=null; sprayAudio(false,false,0); },onResume:()=>{ last=performance.now(); },onVolume:(m,s)=>{ if(vM)vM.gain.value=m; if(vS)vS.gain.value=s; },testSound:()=>note(880,0,.5,.12),
  panel:{"veil": "rgba(14,9,7,.72)", "fg": "#fff", "ac": "var(--verm)", "track": "rgba(255,255,255,.2)", "tr": "6px", "thr": "50%", "thumb": "#fff", "thb": "0", "card": "align-items:center;gap:6px;padding:26px 22px 22px;border-radius:26px;background:var(--glass);border:1px solid var(--line)", "title": "font-size:22px;font-weight:500;letter-spacing:.22em;text-transform:uppercase", "bm": "14px", "bx": "width:100%;gap:14px", "cardcls": "", "b1": "cta", "b2": "", "extra": ".setc .setr{width:100%}.setc .cta{width:100%}.setb button:not(.cta){border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:2px;opacity:.92;font-size:13.5px}"}}));
 $('snd').onclick=AWE.open; $('bSetH').onclick=AWE.open;
