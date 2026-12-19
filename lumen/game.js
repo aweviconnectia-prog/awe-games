@@ -1,4 +1,4 @@
-// LUMEN v0.4 — style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
+// LUMEN v0.5 — nouveaux sons de flèches (synthé, laser, verre) · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -52,7 +52,7 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem('lumen_'+k); return v==null ? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('lumen_'+k, JSON.stringify(v)); } catch(e){} }
 };
-const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{}, theme:'synth' }, store.get('settings', {}));
+const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{}, theme:'synth', pack:'synth' }, store.get('settings', {}));
 const save = () => { store.set('settings', S); try { localStorage.setItem('awe.vol', JSON.stringify({ m:S.mus/100, s:S.sfx/100 })); } catch(e){} };
 try { const v = JSON.parse(localStorage.getItem('awe.vol')); if (v && v.m>=0 && v.m<=1 && v.s>=0 && v.s<=1) { S.mus = Math.round(v.m*100); S.sfx = Math.round(v.s*100); } } catch(e){}
 
@@ -63,8 +63,8 @@ const TRACKS = [
   { f:'audio/m_be_like_water.mp3', t:'Be Like Water — Resonant Circuits', root:53 } // F major
 ];
 const PENTA = [0,2,4,7,9];
-let AC=null, master, sfxBus, musBus, verb, buffers={}, musicEl=null, musicNode=null, humSrc=null;
-const SAMPLES = ['neon_click','slide_whoosh','neon_blocked','heart_lost','menu_ignite','ambience_neon_hum_loop','ui_tap','ui_toggle_on','ui_toggle_off'];
+let AC=null, master, sfxBus, musBus, verb, echo, buffers={}, musicEl=null, musicNode=null, humSrc=null;
+const SAMPLES = ['arrow_laser','arrow_laser2','arrow_sweep','arrow_error','neon_click','slide_whoosh','neon_blocked','heart_lost','menu_ignite','ambience_neon_hum_loop','ui_tap','ui_toggle_on','ui_toggle_off'];
 function initAudio(){
   if (AC) { if (AC.state==='suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ return; }
@@ -75,6 +75,10 @@ function initAudio(){
   verb = AC.createConvolver(); const len = AC.sampleRate*1.6, ir = AC.createBuffer(2,len,AC.sampleRate);
   for (let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2); }
   verb.buffer = ir; const vg = AC.createGain(); vg.gain.value = .28; verb.connect(vg); vg.connect(sfxBus);
+  // écho synthwave (croche pointée) pour les notes des flèches
+  echo = AC.createDelay(1); echo.delayTime.value = .27; const fb = AC.createGain(); fb.gain.value = .32; const eg = AC.createGain(); eg.gain.value = .24;
+  const ef = AC.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 3200;
+  echo.connect(ef); ef.connect(fb); fb.connect(echo); ef.connect(eg); eg.connect(sfxBus);
   applyVolumes();
   SAMPLES.forEach(n => fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{ buffers[n]=buf; if(n==='ambience_neon_hum_loop') startHum(); }).catch(()=>{}));
   startMusic();
@@ -123,6 +127,31 @@ function glass(step, gain=.5, when=0, pan=0){
     o.connect(g); g.connect(out); o.start(t0); o.stop(t0+1.5);
   });
 }
+
+// synthé « pluck » rétro, accordé sur le morceau : deux dents de scie désaccordées + carré à l'octave basse, filtre qui se ferme
+function noteFreq(step, up){ const root = TRACKS[S.track].root + up; const oct = Math.floor(step/5), deg = ((step%5)+5)%5; return 440*Math.pow(2,(root + PENTA[deg] + 12*Math.min(oct,1) - 69)/12); }
+function pluck(step, gain=.4, when=0, pan=0, bright=1){
+  if (!AC) return;
+  const f = noteFreq(step, 12), t0 = AC.currentTime + when;
+  const amp = AC.createGain(); amp.gain.setValueAtTime(0, t0); amp.gain.linearRampToValueAtTime(gain, t0+.004); amp.gain.exponentialRampToValueAtTime(.0006, t0+.62);
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 7; lp.frequency.setValueAtTime(5200*bright, t0); lp.frequency.exponentialRampToValueAtTime(520, t0+.28);
+  let node = amp; if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; amp.connect(p); node = p; }
+  lp.connect(amp); node.connect(sfxBus); node.connect(echo); node.connect(verb);
+  [['sawtooth',1,1,.5],['sawtooth',1.0065,1,.5],['square',.5,1,.28]].forEach(([type,m,_,a])=>{ const o = AC.createOscillator(); o.type = type; o.frequency.value = f*m; const g = AC.createGain(); g.gain.value = a; o.connect(g); g.connect(lp); o.start(t0); o.stop(t0+.7); });
+}
+// son d'une flèche libérée / bloquée, selon le jeu de sons choisi
+function arrowOk(step, pan){
+  const semis = PENTA[((step%5)+5)%5] + 12*Math.min(Math.floor(step/5),1);
+  if (S.pack === 'verre'){ glass(step, .42, 0, pan); play('neon_click', .55, 1, pan); setTimeout(()=>play('slide_whoosh', .45, 1+Math.random()*.1, pan), 70); return; }
+  if (S.pack === 'laser'){ play(step%2 ? 'arrow_laser2' : 'arrow_laser', .5, Math.pow(2,(semis-4)/12), pan); setTimeout(()=>play('arrow_sweep', .3, 1.05+Math.random()*.1, pan), 60); return; }
+  pluck(step, .34, 0, pan); play('arrow_laser', .16, Math.pow(2,(semis+3)/12), pan); setTimeout(()=>play('arrow_sweep', .26, 1.1+Math.random()*.08, pan), 50);
+}
+function arrowBlocked(pan){
+  if (S.pack === 'verre'){ play('neon_blocked', .7, 1, pan); return; }
+  play('arrow_error', .55, 1, pan); play('neon_blocked', .25, .8, pan);
+}
+function finale(){ [0,1,2,3,4,5,7].forEach((st,i)=> S.pack==='verre' ? glass(st, .32, i*.075, (i/6)*1.2-.6) : pluck(st, .28, i*.075, (i/6)*1.2-.6, 1.3)); }
+
 function vib(p){ if (S.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch(e){} } }
 
 /* ---------- aide : fiche « règles du jeu » et astuces (module partagé des jeux AWE) ---------- */
@@ -391,7 +420,7 @@ function tapAt(px, py){
   if (r.free){
     l.alive = false; l.path.forEach(([x,y]) => G.occ[y*G.W+x] = -1);
     G.removed.push(l.id);
-    glass(G.combo, .42, 0, pan); play('neon_click', .55, 1, pan); setTimeout(()=>play('slide_whoosh', .45, 1+Math.random()*.1, pan), 70);
+    arrowOk(G.combo, pan);
     G.combo++; vib(12); SKY.kick(.7);
     const pts = linePts(l); const [dx,dy] = DIRS[l.dir]; const t = pts[pts.length-1];
     const far = cell*(Math.max(G.W,G.H)+l.path.length+3);
@@ -400,7 +429,7 @@ function tapAt(px, py){
     drawStatic(); updLeft();
   } else {
     G.errors++; G.combo = 0; G.hearts--; renderHearts(); AIDE.miss(2);
-    play('neon_blocked', .7, 1, pan); setTimeout(()=>play('heart_lost', .45), 160); vib([30,40,30]);
+    arrowBlocked(pan); setTimeout(()=>play('heart_lost', .4), 180); vib([30,40,30]);
     const pts = linePts(l); const [dx,dy] = DIRS[l.dir]; const t = pts[pts.length-1];
     const bump = r.dist*cell + cell*.28;
     const ext = pts.concat([[t[0]+dx*(bump+cell), t[1]+dy*(bump+cell)]]);
@@ -492,7 +521,7 @@ function checkWin(){
   if (G.kind!=='daily' && G.n >= S.level) S.level = G.n+1;
   save();
   // finale: arpeggio + ignition
-  [0,1,2,3,4,5,7].forEach((st,i)=>glass(st, .32, i*.075, (i/6)*1.2-.6));
+  finale();
   play('menu_ignite', .45); SKY.kick(2);
   vib([20,60,20,60,40]);
   setTimeout(()=>endModal(true, s), 700);
@@ -537,13 +566,14 @@ tap('endRetry', () => { $('mEnd').classList.remove('on'); newGame(G.kind, G.n); 
 tap('endMenu', () => { $('mEnd').classList.remove('on'); G = null; show('menu'); });
 
 $('track').innerHTML = TRACKS.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
-$('track').value = S.track; $('theme').value = S.theme; $('vMus').value = S.mus; $('vSfx').value = S.sfx;
+$('track').value = S.track; $('theme').value = S.theme; $('pack').value = S.pack; $('vMus').value = S.mus; $('vSfx').value = S.sfx;
 $('swVib').setAttribute('aria-checked', S.vib); $('swCb').setAttribute('aria-checked', S.cb);
 $('theme').addEventListener('change', e => { S.theme = e.target.value; save(); initAudio(); play('ui_toggle_on', .5); applyTheme(); });
+$('pack').addEventListener('change', e => { S.pack = e.target.value; save(); initAudio(); setTimeout(()=>{ [0,1,2].forEach((s,i)=>setTimeout(()=>arrowOk(s, 0), i*180)); }, 60); });
 $('track').addEventListener('change', e => { S.track = +e.target.value; save(); initAudio(); startMusic(); });
 $('vMus').addEventListener('input', e => { S.mus = +e.target.value; save(); initAudio(); applyVolumes(); });
 $('vSfx').addEventListener('input', e => { S.sfx = +e.target.value; save(); initAudio(); applyVolumes(); });
-$('vSfx').addEventListener('change', () => glass(2, .4));
+$('vSfx').addEventListener('change', () => arrowOk(2, 0));
 $('swVib').addEventListener('click', e => { S.vib = !S.vib; save(); e.currentTarget.setAttribute('aria-checked', S.vib); initAudio(); play(S.vib?'ui_toggle_on':'ui_toggle_off', .5); vib(20); });
 $('swCb').addEventListener('click', e => { S.cb = !S.cb; save(); e.currentTarget.setAttribute('aria-checked', S.cb); initAudio(); play(S.cb?'ui_toggle_on':'ui_toggle_off', .5); drawStatic(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over && $('game').classList.contains('on')) { G.paused = true; $('mPause').classList.add('on'); } if (musicEl) document.hidden ? musicEl.pause() : (AC && musicEl.play().catch(()=>{})); });
