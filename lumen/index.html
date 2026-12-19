@@ -123,12 +123,13 @@ body.synth .badge{background:#ff3fa4;border-color:#fff}
  <div class="sub">vide la grille, un tube à la fois</div>
  <button class="btn" id="bPlay">JOUER</button>
  <div class="modes" role="group" aria-label="Mode"><button id="mZen" class="on">Zen</button><button id="mChrono">Chrono</button></div>
+ <button class="btn" id="b3d">FORMES 3D</button>
  <button class="btn" id="bDaily">DÉFI DU JOUR</button>
  <button class="btn" id="bShop">ATELIER</button>
  <button class="btn" id="bSet">RÉGLAGES</button>
  <button class="btn gone" id="bHub">← AWE GAMES</button>
  <div class="meta" id="menuMeta"></div>
- <div id="ver">LUMEN v0.6</div>
+ <div id="ver">LUMEN v0.7</div>
 </section>
 
 <style>
@@ -143,6 +144,8 @@ body.synth .badge{background:#ff3fa4;border-color:#fff}
 #hearts svg.off{opacity:.25;transform:scale(.8)}
 #boardWrap{flex:1;display:grid;place-items:center;min-height:0;position:relative}
 #cv{touch-action:none;display:block}
+#cv.fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+#boardWrap{position:relative}
 .bottom{display:flex;justify-content:center;gap:18px;padding:10px 0 calc(18px + env(safe-area-inset-bottom))}
 .bottom .icon{width:64px;height:56px;border-radius:16px;position:relative}
 .bottom .icon svg{width:26px;height:26px}
@@ -226,6 +229,8 @@ select{font:16px Outfit;color:var(--ink);background:#1c1938;border:1px solid var
 </div></div>
 
 </div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script src="game.js"></script>
+<script type="module" src="lumen3d.js"></script>
 </body>
 </html>

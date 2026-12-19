@@ -1,4 +1,4 @@
-// LUMEN v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
+// LUMEN v0.7 — mode Formes 3D, mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -52,7 +52,7 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem('lumen_'+k); return v==null ? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('lumen_'+k, JSON.stringify(v)); } catch(e){} }
 };
-const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{}, theme:'synth', pack:'satis', lumens:0, skin:'neon', decor:'synth', owned:{ skin:['neon'], decor:['synth','prisme'] } }, store.get('settings', {}));
+const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{}, level3:1, theme:'synth', pack:'satis', lumens:0, skin:'neon', decor:'synth', owned:{ skin:['neon'], decor:['synth','prisme'] } }, store.get('settings', {}));
 if (S.theme === 'prisme' && !store.get('migr6', 0)) { S.decor = 'prisme'; }
 if (!store.get('migr6', 0)) { if (S.pack === 'synth') S.pack = 'satis'; store.set('migr6', 1); }
 const save = () => { store.set('settings', S); try { localStorage.setItem('awe.vol', JSON.stringify({ m:S.mus/100, s:S.sfx/100 })); } catch(e){} };
@@ -65,13 +65,20 @@ const TRACKS = [
   { f:'audio/m_be_like_water.mp3', t:'Be Like Water — Resonant Circuits', root:53 } // F major
 ];
 const PENTA = [0,2,4,7,9];
+// mixage (v0.7) : corrections mesurées hors ligne, en multiplicateur de chaque son
+const MIX = { tok:1.65, zip:3.8, pop:1.95, coin:1.9, pluck:1.9, glass:1.6, hum:.38,
+  s:{ heart_lost:.77, menu_ignite:1.4, ui_tap:1.5, ui_toggle_on:.66, ui_toggle_off:.66, neon_blocked:.92, arrow_error:.92 } };
 let AC=null, master, sfxBus, musBus, verb, echo, buffers={}, musicEl=null, musicNode=null, humSrc=null;
 const SAMPLES = ['arrow_laser','arrow_laser2','arrow_sweep','arrow_error','neon_click','slide_whoosh','neon_blocked','heart_lost','menu_ignite','ambience_neon_hum_loop','ui_tap','ui_toggle_on','ui_toggle_off'];
 function initAudio(){
   if (AC) { if (AC.state==='suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ return; }
   master = AC.createGain(); master.connect(AC.destination);
-  sfxBus = AC.createGain(); sfxBus.connect(master);
+  // limiteur général + compresseur de « colle » sur les effets
+  const lim = AC.createDynamicsCompressor(); lim.threshold.value = -1.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08;
+  master.disconnect(); master.connect(lim); lim.connect(AC.destination);
+  const glue = AC.createDynamicsCompressor(); glue.threshold.value = -12; glue.knee.value = 6; glue.ratio.value = 4; glue.attack.value = .002; glue.release.value = .12; glue.connect(master);
+  sfxBus = AC.createGain(); sfxBus.connect(glue);
   musBus = AC.createGain(); musBus.connect(master);
   // small glass-room reverb
   verb = AC.createConvolver(); const len = AC.sampleRate*1.6, ir = AC.createBuffer(2,len,AC.sampleRate);
@@ -85,10 +92,12 @@ function initAudio(){
   SAMPLES.forEach(n => fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{ buffers[n]=buf; if(n==='ambience_neon_hum_loop') startHum(); }).catch(()=>{}));
   startMusic();
 }
+let duckV = 1;
+function duck(amount=.45, dur=1.8){ if (!AC) return; duckV = amount; applyVolumes(); setTimeout(()=>{ duckV = 1; if (AC) musBus.gain.setTargetAtTime((S.mus/100)**2*1.45, AC.currentTime, .4); }, dur*1000); }
 function applyVolumes(){
   if (!AC) return;
   const m = (S.mus/100), s = (S.sfx/100);
-  musBus.gain.setTargetAtTime(m*m*0.9, AC.currentTime, .05);
+  musBus.gain.setTargetAtTime(m*m*1.45*duckV, AC.currentTime, .05);
   sfxBus.gain.setTargetAtTime(s*s*1.0, AC.currentTime, .05);
 }
 function startMusic(){
@@ -101,12 +110,12 @@ function startMusic(){
 function startHum(){
   if (!buffers.ambience_neon_hum_loop || humSrc) return;
   humSrc = AC.createBufferSource(); humSrc.buffer = buffers.ambience_neon_hum_loop; humSrc.loop = true;
-  const g = AC.createGain(); g.gain.value = .07; humSrc.connect(g); g.connect(sfxBus); humSrc.start();
+  const g = AC.createGain(); g.gain.value = MIX.hum; humSrc.connect(g); g.connect(sfxBus); humSrc.start();
 }
 function play(name, gain=1, rate=1, pan=0){
   if (!AC || !buffers[name]) return;
   const src = AC.createBufferSource(); src.buffer = buffers[name]; src.playbackRate.value = rate;
-  const g = AC.createGain(); g.gain.value = gain;
+  const g = AC.createGain(); g.gain.value = gain * (MIX.s[name] || 1);
   let node = g;
   if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
   src.connect(g); node.connect(sfxBus); src.start();
@@ -119,7 +128,7 @@ function glass(step, gain=.5, when=0, pan=0){
   const midi = root + PENTA[deg] + 12*Math.min(oct,1) ;
   const f = 440*Math.pow(2,(midi-69)/12);
   const t0 = AC.currentTime + when;
-  const out = AC.createGain(); out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(gain, t0+.004); out.gain.exponentialRampToValueAtTime(.0008, t0+1.4);
+  const out = AC.createGain(); out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(gain*MIX.glass, t0+.004); out.gain.exponentialRampToValueAtTime(.0008, t0+1.4);
   let node = out;
   if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; out.connect(p); node = p; }
   node.connect(sfxBus); node.connect(verb);
@@ -135,7 +144,7 @@ function noteFreq(step, up){ const root = TRACKS[S.track].root + up; const oct =
 function pluck(step, gain=.4, when=0, pan=0, bright=1){
   if (!AC) return;
   const f = noteFreq(step, 12), t0 = AC.currentTime + when;
-  const amp = AC.createGain(); amp.gain.setValueAtTime(0, t0); amp.gain.linearRampToValueAtTime(gain, t0+.004); amp.gain.exponentialRampToValueAtTime(.0006, t0+.62);
+  const amp = AC.createGain(); amp.gain.setValueAtTime(0, t0); amp.gain.linearRampToValueAtTime(gain*MIX.pluck, t0+.004); amp.gain.exponentialRampToValueAtTime(.0006, t0+.62);
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 7; lp.frequency.setValueAtTime(5200*bright, t0); lp.frequency.exponentialRampToValueAtTime(520, t0+.28);
   let node = amp; if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; amp.connect(p); node = p; }
   lp.connect(amp); node.connect(sfxBus); node.connect(echo); node.connect(verb);
@@ -160,30 +169,30 @@ function finale(){ [0,1,2,3,4,5,7].forEach((st,i)=> S.pack==='verre' ? glass(st,
 // ---------- Toucher « satisfaisant » : déclic net au toucher, cliquetis quand le tube passe le bord, pop rond à la sortie ----------
 let noiseBuf = null;
 function noise(){ if (!noiseBuf){ noiseBuf = AC.createBuffer(1, AC.sampleRate*.05, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; } return noiseBuf; }
-function panNode(pan){ if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; p.connect(sfxBus); return p; } return sfxBus; }
+function panNode(pan, mul=1){ const m = AC.createGain(); m.gain.value = mul; m.connect(sfxBus); if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; p.connect(m); return p; } return m; }
 function tok(pan=0){
-  if (!AC) return; const t = AC.currentTime, out = panNode(pan);
+  if (!AC) return; const t = AC.currentTime, out = panNode(pan, MIX.tok);
   const o = AC.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(110, t+.05);
   const g = AC.createGain(); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t+.075); o.connect(g); g.connect(out); o.start(t); o.stop(t+.09);
   const n = AC.createBufferSource(); n.buffer = noise(); const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
   const ng = AC.createGain(); ng.gain.setValueAtTime(.32, t); ng.gain.exponentialRampToValueAtTime(.001, t+.012); n.connect(hp); hp.connect(ng); ng.connect(out); n.start(t); n.stop(t+.02);
 }
 function zipTick(i, pan=0){
-  if (!AC) return; const t = AC.currentTime, out = panNode(pan);
+  if (!AC) return; const t = AC.currentTime, out = panNode(pan, MIX.zip);
   const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = 1300*Math.pow(2, Math.min(i,14)*1.5/12);
   const g = AC.createGain(); g.gain.setValueAtTime(.13, t); g.gain.exponentialRampToValueAtTime(.001, t+.03); o.connect(g); g.connect(out); o.start(t); o.stop(t+.04);
 }
 function popOut(step, pan=0){
-  if (!AC) return; const t = AC.currentTime, out = panNode(pan);
+  if (!AC) return; const t = AC.currentTime, out = panNode(pan, MIX.pop);
   // bulle ronde
   const o = AC.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(1050, t+.055);
   const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t+.006); g.gain.exponentialRampToValueAtTime(.001, t+.14); o.connect(g); g.connect(out); o.start(t); o.stop(t+.16);
   // la note de la série (accordée sur le morceau) + scintillement de la pièce gagnée
-  pluck(step, .2, .01, pan, .75);
+  pluck(step, .2*MIX.pop/MIX.pluck, .01, pan, .75);
   const b = AC.createOscillator(); b.type = 'sine'; b.frequency.value = noteFreq(step, 36);
   const bg = AC.createGain(); bg.gain.setValueAtTime(0, t+.03); bg.gain.linearRampToValueAtTime(.07, t+.035); bg.gain.exponentialRampToValueAtTime(.001, t+.4); b.connect(bg); bg.connect(out); bg.connect(verb); b.start(t+.03); b.stop(t+.45);
 }
-function coinTick(i){ if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(); o.type='sine'; o.frequency.value = noteFreq(i%10, 36); const g = AC.createGain(); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t+.12); o.connect(g); g.connect(sfxBus); g.connect(verb); o.start(t); o.stop(t+.14); }
+function coinTick(i){ if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(); o.type='sine'; o.frequency.value = noteFreq(i%10, 36); const g = AC.createGain(); g.gain.setValueAtTime(.09*MIX.coin, t); g.gain.exponentialRampToValueAtTime(.001, t+.12); o.connect(g); g.connect(sfxBus); g.connect(verb); o.start(t); o.stop(t+.14); }
 
 function vib(p){ if (S.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch(e){} } }
 
@@ -217,6 +226,43 @@ const AIDE=(()=>{ let C=null,box,toast,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,mis
   return {init,rules,first,tip,say,act,miss,open,tick,get state(){ return {idle,wait,misses,ti,tipOn:!toast.classList.contains('off'),txt:toast.lastChild.textContent,rulesOn:open()}; }};
 })();
 
+
+// ---------- Outil de mixage (mesure hors ligne de chaque son) ----------
+window.__mix = async function(){
+  initAudio(); await new Promise(r=>setTimeout(r,1500));
+  const keep = { AC, sfxBus, verb, echo, noiseBuf };
+  const res = {};
+  const meas = async (name, fn, dur=1.6) => {
+    const off = new OfflineAudioContext(2, Math.round(keep.AC.sampleRate*dur), keep.AC.sampleRate);
+    AC = off; noiseBuf = null; sfxBus = off.createGain(); sfxBus.connect(off.destination);
+    verb = off.createConvolver(); verb.buffer = keep.verb.buffer; const vg = off.createGain(); vg.gain.value = .28; verb.connect(vg); vg.connect(sfxBus);
+    echo = off.createDelay(1); echo.delayTime.value = .27; const fb = off.createGain(); fb.gain.value = .32; const eg = off.createGain(); eg.gain.value = .24; echo.connect(fb); fb.connect(echo); echo.connect(eg); eg.connect(sfxBus);
+    fn();
+    const buf = await off.startRendering(); const L = buf.getChannelData(0), R = buf.getChannelData(1);
+    let pk = 0, best = 0; const W = Math.round(off.sampleRate*.1); for (let i=0;i<L.length;i++){ const v = Math.max(Math.abs(L[i]),Math.abs(R[i])); if (v>pk) pk=v; }
+    for (let s=0; s+W<=L.length; s+=Math.round(W/4)){ let e=0; for (let i=s;i<s+W;i++) e += (L[i]*L[i]+R[i]*R[i])/2; best = Math.max(best, Math.sqrt(e/W)); }
+    res[name] = { peak: +(20*Math.log10(pk+1e-9)).toFixed(1), rms100: +(20*Math.log10(best+1e-9)).toFixed(1) };
+  };
+  try {
+    await meas('tok', ()=>tok(0));
+    await meas('zipTick', ()=>zipTick(3,0), .4);
+    await meas('popOut', ()=>popOut(2,0));
+    await meas('blocked', ()=>arrowBlocked(0));
+    await meas('heart_lost', ()=>play('heart_lost', .4), 1.2);
+    await meas('menu_ignite', ()=>play('menu_ignite', .45), 2.5);
+    await meas('ui_tap', ()=>play('ui_tap', .5), .4);
+    await meas('toggle', ()=>play('ui_toggle_on', .5), .5);
+    await meas('coinTick', ()=>coinTick(3), .4);
+    await meas('finale', ()=>finale(), 2.5);
+    await meas('synthPack', ()=>{ const p=S.pack; S.pack='synth'; arrowOk(2,0); S.pack=p; });
+    await meas('hum', ()=>{ const s=AC.createBufferSource(); s.buffer=buffers.ambience_neon_hum_loop; const g=AC.createGain(); g.gain.value=MIX.hum; s.connect(g); g.connect(sfxBus); s.start(); }, 2);
+  } finally { Object.assign(window, {}); AC = keep.AC; sfxBus = keep.sfxBus; verb = keep.verb; echo = keep.echo; noiseBuf = keep.noiseBuf; }
+  // musique : niveau moyen du fichier
+  const mb = await fetch(TRACKS[S.track].f).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b));
+  const m = mb.getChannelData(0); let e=0, n=0; for (let i=0;i<m.length;i+=7){ e+=m[i]*m[i]; n++; } res.music = { rmsAvg: +(10*Math.log10(e/n)).toFixed(1) };
+  return res;
+};
+
 // ---------- Game state ----------
 const cv = $('cv'), ctx = cv.getContext('2d');
 const stat = document.createElement('canvas'), sctx = stat.getContext('2d');
@@ -225,6 +271,8 @@ let cell = 30, ox = 0, oy = 0, dpr = 1;
 const anims = []; const parts = [];
 
 function newGame(kind, n){
+  if (kind === 'shape') return newShape(n);
+  if (window.L3D) L3D.stop(); cv.classList.remove('fx');
   const daily = kind === 'daily';
   const d = new Date(); const dkey = d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
   const P = daily ? { W:10, H:10, minLen:2, maxLen:8, turnP:.45 } : levelParams(n);
@@ -244,7 +292,7 @@ function hueFor(l, W, H){
   return ((sx/W)*0.55 + (sy/H)*0.45) * 300 - 10;
 }
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
-function updLeft(){ const n = G.lines.filter(l=>l.alive).length; $('left').textContent = n + (n>1 ? ' tubes restants' : ' tube restant'); }
+function updLeft(){ const n = G.dim3 ? L3D.remaining() : G.lines.filter(l=>l.alive).length; $('left').textContent = n + (n>1 ? ' tubes restants' : ' tube restant'); }
 function renderHearts(){
   $('hearts').innerHTML = [0,1,2].map(i => `<svg viewBox="0 0 24 24" class="${i<G.hearts?'':'off'}"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${i<G.hearts?'#ff5c7a':'none'}" stroke="#ff8fa3" stroke-width="1.4"/></svg>`).join('');
 }
@@ -336,9 +384,34 @@ function buy(id, btn){
 
 function applyTheme(){ document.body.classList.toggle('synth', SYN()); drawStatic(); }
 
+
+// ---------- Mode Formes 3D ----------
+function load3D(){ return window.L3D ? Promise.resolve() : new Promise(res => addEventListener('l3d-ready', res, { once:true })); }
+async function newShape(n){
+  $('lvl').textContent = 'FORME ' + n; $('left').textContent = 'Chargement…';
+  G = { kind:'shape', n, dim3:true, lines:[], removed:[], errors:0, hearts:3, hints:3, combo:0, chrono: S.mode==='chrono', time:0, limit:60, over:false, paused:false, hintLine:-1, flash:{}, earned:0 };
+  show('game'); cv.classList.add('fx'); renderHearts(); updWallet(); anims.length = 0; parts.length = 0; floats.length = 0;
+  await load3D();
+  const info = L3D.start(n, G);
+  G.limit = Math.round(info.count*3 + 30);
+  $('lvl').textContent = 'FORME ' + n + ' · ' + info.name.toUpperCase();
+  $('hintN').textContent = G.hints; $('timer').textContent = G.chrono ? fmt(G.limit) : '';
+  updLeft(); layout(); AIDE.first(); AIDE.act();
+  if (!store.get('tip3d', 0)) { store.set('tip3d', 1); setTimeout(()=>AIDE.say('Fais tourner la forme avec ton pouce, pince pour zoomer, puis touche une flèche pour la libérer.'), 600); }
+}
+window.LUMEN_CORE = {
+  G: () => G, aideOpen: () => AIDE.open(), act: () => AIDE.act(), initAudio: () => initAudio(), skinHS: (h) => skinHS(h),
+  onOk(pan){ const step = G.combo; arrowOk(G.combo, pan); G.combo++; vib(12); SKY.kick(.7); return step; },
+  tick(i, pan){ if (S.pack === 'satis') zipTick(i, pan); },
+  onOut(step, pan, x, y, hue){ if (S.pack === 'satis') popOut(step, pan); gainLumen(x, y, { hue }); vib(8); },
+  onBlocked(pan){ G.errors++; G.combo = 0; G.hearts--; renderHearts(); AIDE.miss(2); arrowBlocked(pan); setTimeout(()=>play('heart_lost', .4), 180); vib([30,40,30]); if (G.hearts <= 0) setTimeout(()=>lose('Plus de cœurs'), 600); },
+  afterChange(){ updLeft(); }, checkWin: () => checkWin()
+};
+
 // ---------- Layout & drawing ----------
 function layout(){
   if (!G) return;
+  if (G.dim3){ const r = $('boardWrap').getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2.5); cv.style.width = r.width+'px'; cv.style.height = r.height+'px'; cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); cell = Math.min(r.width, r.height)/9; window.L3D && L3D.resize(); return; }
   const wrap = $('boardWrap'); const r = wrap.getBoundingClientRect();
   const size = Math.floor(Math.min(r.width, r.height) - 4);
   if (size < 60) return;
@@ -445,7 +518,7 @@ function strokeGlass(c, pts, hue, lit, alpha=1, red=0){
   if (S.cb && !red) { const dash = CB_DASH[Math.floor(((hue+20)%300)/50)%6]; if (dash.length){ c.save(); c.setLineDash(dash.map(v=>v*cell)); c.strokeStyle='rgba(10,8,25,.85)'; c.lineWidth=w*.22; path(); c.stroke(); c.restore(); } }
 }
 function drawStatic(){
-  if (!G) return;
+  if (!G || G.dim3) return;
   sctx.setTransform(dpr,0,0,dpr,0,0);
   sctx.clearRect(0,0,stat.width,stat.height);
   // board frame
@@ -503,7 +576,7 @@ function rayInfo(l){
   while (true){ x+=dx; y+=dy; if (x<0||y<0||x>=G.W||y>=G.H) return { free:true, dist:k }; const o = G.occ[y*G.W+x]; if (o>=0) return { free:false, dist:k, hit:o }; k++; }
 }
 function tapAt(px, py){
-  if (!G || G.over || G.paused || AIDE.open()) return;
+  if (!G || G.dim3 || G.over || G.paused || AIDE.open()) return;
   AIDE.act();
   const x = Math.floor((px-ox)/cell), y = Math.floor((py-oy)/cell);
   if (x<0||y<0||x>=G.W||y>=G.H) return;
@@ -541,6 +614,7 @@ function tapAt(px, py){
 cv.addEventListener('pointerdown', e => { initAudio(); const b = cv.getBoundingClientRect(); tapAt(e.clientX-b.left, e.clientY-b.top); });
 
 function undo(){
+  if (G && G.dim3){ if (!G.over && L3D.undo()){ play('ui_toggle_off', .5); G.combo = Math.max(0, G.combo-1); updLeft(); } return; }
   if (!G || G.over || !G.removed.length || anims.length) return;
   const id = G.removed.pop(); const l = G.lines[id];
   l.alive = true; l.path.forEach(([x,y]) => G.occ[y*G.W+x] = id);
@@ -548,6 +622,7 @@ function undo(){
   drawStatic(); updLeft();
 }
 function hint(){
+  if (G && G.dim3){ if (G.over || G.hints<=0) return; if (L3D.hint()){ G.hints--; $('hintN').textContent = G.hints; play('ui_toggle_on', .5); pluck(4, .2); } return; }
   if (!G || G.over || G.hints<=0) return;
   const free = G.lines.filter(l => l.alive && rayInfo(l).free);
   if (!free.length) return;
@@ -579,8 +654,9 @@ function frame(now){
 }
 function render(now, dt){
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.drawImage(stat,0,0);
+  if (!G.dim3) ctx.drawImage(stat,0,0);
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  if (!G.dim3) {
   // hint pulse
   if (G.hintLine >= 0){ const l = G.lines[G.hintLine]; const k = (now-G.hintT)/1000;
     if (!l.alive || k > 3.2) G.hintLine = -1; else { ctx.globalAlpha = .5+.5*Math.sin(k*9); strokeGlass(ctx, linePts(l), l.hue, true); ctx.globalAlpha = 1; } }
@@ -613,6 +689,7 @@ function render(now, dt){
       if (u >= 1){ anims.splice(i,1); drawStatic(); }
     }
   }
+  }
   // +1 lumen qui monte
   for (let i=floats.length-1;i>=0;i--){ const f = floats[i]; const k = (now-f.t)/900; if (k>=1){ floats.splice(i,1); continue; }
     const y = f.y - k*cell*1.6, a = 1-k*k; ctx.save(); ctx.globalAlpha = a; ctx.font = `700 ${Math.round(cell*.52)}px Orbitron, Outfit, sans-serif`; ctx.textAlign = 'center';
@@ -629,18 +706,20 @@ function stars(){
   return s;
 }
 function checkWin(){
-  if (G.over || G.lines.some(l=>l.alive) || anims.length) return;
+  if (G.over) return;
+  if (G.dim3 ? (L3D.remaining() > 0 || L3D.animating()) : (G.lines.some(l=>l.alive) || anims.length)) return;
   G.over = true; const s = stars();
-  const key = G.kind==='daily' ? 'd'+G.dkey : 'l'+G.n;
+  const key = G.kind==='daily' ? 'd'+G.dkey : G.kind==='shape' ? 's'+G.n : 'l'+G.n;
   const first = !S.stars[key];
   let bonus = [0,4,8,15][s] + (first ? 10 : 0) + (G.chrono ? 5 : 0); if (G.kind === 'daily') bonus *= 2;
   G.bonus = bonus; G.first = first; S.lumens += bonus;
   S.stars[key] = Math.max(S.stars[key]||0, s);
-  if (G.kind!=='daily' && G.n >= S.level) S.level = G.n+1;
+  if (G.kind==='level' && G.n >= S.level) S.level = G.n+1;
+  if (G.kind==='shape' && G.n >= S.level3) S.level3 = G.n+1;
   save();
   // finale: arpeggio + ignition
   finale();
-  play('menu_ignite', .45); SKY.kick(2);
+  play('menu_ignite', .45); SKY.kick(2); duck(.4, 2.2);
   vib([20,60,20,60,40]);
   setTimeout(()=>endModal(true, s), 700);
 }
@@ -664,14 +743,15 @@ function endModal(win, s, why){
 }
 
 // ---------- Screens & UI ----------
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if (id==='game') requestAnimationFrame(layout); if (id==='menu') menuMeta(); }
+function show(id){ if (id !== 'game' && window.L3D) { L3D.stop(); cv.classList.remove('fx'); } document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if (id==='game') requestAnimationFrame(layout); if (id==='menu') menuMeta(); }
 function menuMeta(){
   const total = Object.values(S.stars).reduce((a,b)=>a+b,0);
-  $('menuMeta').textContent = `Niveau ${S.level} · ${total} étoile${total>1?'s':''}`; updWallet();
+  $('menuMeta').textContent = `Grilles : niveau ${S.level} · Formes 3D : ${S.level3} · ${total} étoile${total>1?'s':''}`; updWallet();
   $('mZen').classList.toggle('on', S.mode==='zen'); $('mChrono').classList.toggle('on', S.mode==='chrono');
 }
 const tap = (id, fn, snd='ui_tap') => $(id).addEventListener('click', () => { initAudio(); if (snd) play(snd, .5); fn(); });
 tap('bPlay', () => { play('menu_ignite', .45); newGame('level', S.level); }, null);
+tap('b3d', () => { play('menu_ignite', .45); newGame('shape', S.level3); }, null);
 tap('bDaily', () => { play('menu_ignite', .45); newGame('daily', 0); }, null);
 tap('mZen', () => { S.mode='zen'; save(); menuMeta(); });
 tap('mChrono', () => { S.mode='chrono'; save(); menuMeta(); });
@@ -704,6 +784,7 @@ $('swVib').addEventListener('click', e => { S.vib = !S.vib; save(); e.currentTar
 $('swCb').addEventListener('click', e => { S.cb = !S.cb; save(); e.currentTarget.setAttribute('aria-checked', S.cb); initAudio(); play(S.cb?'ui_toggle_on':'ui_toggle_off', .5); drawStatic(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over && $('game').classList.contains('on')) { G.paused = true; $('mPause').classList.add('on'); } if (musicEl) document.hidden ? musicEl.pause() : (AC && musicEl.play().catch(()=>{})); });
 addEventListener('resize', () => { layout(); SKY.size(); });
+window.__lumen3 = { newShape };
 
 // AWE Games : bouton de retour à l'appli quand le jeu est lancé depuis elle
 let HUB=false; try{ HUB=/\/lumen\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'; }catch(e){}
