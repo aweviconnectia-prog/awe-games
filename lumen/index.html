@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LUMEN — prototype</title>
+<meta name="claude:search" content="Prototype jouable de LUMEN, jeu de puzzle mobile à flèches : on touche des tubes de verre arc-en-ciel fléchés pour les faire sortir de la grille quand la voie est libre. Modes zen et chrono, indice, annuler, étoiles, défi du jour, réglages du son et musique lo-fi. Style verre prismatique sur fond indigo nuit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0918;--ink:#eeeaff;--mute:#9c97bd;--glass:rgba(255,255,255,.07);--rim:rgba(255,255,255,.18)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Outfit,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{position:relative;height:100%;max-width:480px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+#bgfx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 15% 20%,#3b1d6a55,transparent 70%),radial-gradient(50% 40% at 90% 80%,#0c4a6a55,transparent 70%),radial-gradient(40% 30% at 70% 15%,#6a1d4a33,transparent 70%)}
+.btn{position:relative;font:500 17px Outfit,sans-serif;color:var(--ink);min-height:48px;padding:0 20px;border-radius:14px;border:1px solid transparent;cursor:pointer;
+ background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(120deg,#ff4d6d,#ffb347,#ffe66d,#5dfc8d,#4dd8ff,#7b6dff,#ff5df2) border-box;box-shadow:inset 0 0 0 100px rgba(255,255,255,.045),0 0 18px rgba(140,120,255,.15)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.icon:focus-visible{outline:2px solid #4dd8ff;outline-offset:3px}
+.icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--rim);color:var(--ink);cursor:pointer;padding:0}
+.icon svg{width:22px;height:22px}
+.gone{display:none!important}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:inherit}
+.screen.on{display:flex}
+h1{margin:0;font:700 clamp(56px,17vw,84px)/1 Outfit;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.85);
+ background:linear-gradient(100deg,#ff4d6d,#ffb347,#ffe66d,#5dfc8d,#4dd8ff,#7b6dff,#ff5df2);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(160,140,255,.55)) drop-shadow(0 0 40px rgba(255,90,200,.25))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bgfx"></div>
+<div id="app">
+
+<style>
+#menu{align-items:center;justify-content:center;gap:14px;text-align:center}
+#menu .sub{color:var(--mute);margin:6px 0 30px;font-weight:300}
+#menu .btn{width:min(280px,80%)}
+.modes{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--glass);border:1px solid var(--rim);width:min(280px,80%)}
+.modes button{flex:1;min-height:42px;border:0;border-radius:10px;background:none;color:var(--mute);font:500 15px Outfit;cursor:pointer}
+.modes button.on{background:rgba(255,255,255,.12);color:var(--ink)}
+#menu .meta{color:var(--mute);font-size:14px;margin-top:10px}
+#ver{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ffffff40;font-size:12px}
+</style>
+<section id="menu" class="screen on">
+ <h1>LUMEN</h1>
+ <div class="sub">vide la grille, un tube à la fois</div>
+ <button class="btn" id="bPlay">JOUER</button>
+ <div class="modes" role="group" aria-label="Mode"><button id="mZen" class="on">Zen</button><button id="mChrono">Chrono</button></div>
+ <button class="btn" id="bDaily">DÉFI DU JOUR</button>
+ <button class="btn" id="bSet">RÉGLAGES</button>
+ <button class="btn gone" id="bHub">← AWE GAMES</button>
+ <div class="meta" id="menuMeta"></div>
+ <div id="ver">LUMEN v0.2</div>
+</section>
+
+<style>
+#game{padding-top:calc(10px + env(safe-area-inset-top))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+.top .t{text-align:center;flex:1}
+#lvl{font:500 19px Outfit;letter-spacing:.08em}
+#timer{font:300 26px Outfit;margin-top:2px;font-variant-numeric:tabular-nums}
+#timer.low{color:#ff6b7f}
+#hearts{display:flex;gap:6px;justify-content:center;margin-top:6px;min-height:22px}
+#hearts svg{width:22px;height:22px;transition:transform .3s,opacity .3s}
+#hearts svg.off{opacity:.25;transform:scale(.8)}
+#boardWrap{flex:1;display:grid;place-items:center;min-height:0;position:relative}
+#cv{touch-action:none;display:block}
+.bottom{display:flex;justify-content:center;gap:18px;padding:10px 0 calc(18px + env(safe-area-inset-bottom))}
+.bottom .icon{width:64px;height:56px;border-radius:16px;position:relative}
+.bottom .icon svg{width:26px;height:26px}
+.badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#2a2550;border:1px solid var(--rim);font-size:12px;display:grid;place-items:center;padding:0 5px}
+#left{color:var(--mute);font-size:13px;text-align:center;margin-top:-4px}
+</style>
+<section id="game" class="screen">
+ <div class="top">
+  <button class="icon" id="gBack" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="t"><div id="lvl">NIVEAU 1</div><div id="timer"></div><div id="hearts"></div></div>
+  <button class="icon" id="gPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+ </div>
+ <div id="boardWrap"><canvas id="cv"></canvas></div>
+ <div id="left"></div>
+ <div class="bottom">
+  <button class="icon" id="gHint" aria-label="Indice"><svg viewBox="0 0 24 24" fill="none" stroke="#ffe66d" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="badge" id="hintN">3</span></button>
+  <button class="icon" id="gUndo" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+ </div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(6,5,16,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5;padding:20px}
+.modal.on{display:grid}
+.panel{width:min(380px,100%);border-radius:22px;padding:24px 22px;background:linear-gradient(rgba(25,22,48,.92),rgba(16,14,34,.92)) padding-box,linear-gradient(120deg,#ff4d6d,#ffb347,#ffe66d,#5dfc8d,#4dd8ff,#7b6dff,#ff5df2) border-box;border:1px solid transparent;box-shadow:0 20px 60px #0008}
+.panel h2{margin:0 0 16px;text-align:center;font:500 24px Outfit;letter-spacing:.08em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.row label{font-size:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:55%;height:6px;border-radius:3px;background:linear-gradient(90deg,#ff4d6d,#ffb347,#ffe66d,#5dfc8d,#4dd8ff,#7b6dff);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#e8e4ff;border:2px solid #fff;box-shadow:0 0 10px #a99cff}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#e8e4ff;border:2px solid #fff}
+.sw{position:relative;width:54px;height:30px;border-radius:15px;background:#2a2648;border:1px solid var(--rim);cursor:pointer;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#bbb6d8;transition:left .2s,background .2s}
+.sw[aria-checked=true]{background:linear-gradient(90deg,#5dfc8d,#4dd8ff)}
+.sw[aria-checked=true]::after{left:27px;background:#fff}
+select{font:16px Outfit;color:var(--ink);background:#1c1938;border:1px solid var(--rim);border-radius:10px;min-height:40px;padding:0 10px;max-width:60%}
+.panel .btn{width:100%;margin-top:14px}
+.stars{display:flex;justify-content:center;gap:10px;margin:6px 0 10px}
+.stars svg{width:46px;height:46px;opacity:.18;transform:scale(.7);transition:all .4s cubic-bezier(.3,1.6,.5,1)}
+.stars svg.on{opacity:1;transform:scale(1)}
+.note{color:var(--mute);text-align:center;font-size:14px;margin:0}
+</style>
+<div class="modal" id="mSet"><div class="panel">
+ <h2>RÉGLAGES</h2>
+ <div class="row"><label for="vMus">Musique</label><input type="range" id="vMus" min="0" max="100" value="60"></div>
+ <div class="row"><label for="vSfx">Effets</label><input type="range" id="vSfx" min="0" max="100" value="80"></div>
+ <div class="row"><label for="track">Morceau</label><select id="track"></select></div>
+ <div class="row"><span>Vibrations</span><button class="sw" id="swVib" role="switch" aria-checked="true" aria-label="Vibrations"></button></div>
+ <div class="row"><span>Mode daltonien</span><button class="sw" id="swCb" role="switch" aria-checked="false" aria-label="Mode daltonien"></button></div>
+ <div class="row"><span>Langue</span><span class="note" style="color:var(--ink)">FR</span></div>
+ <button class="btn" id="setClose">FERMER</button>
+</div></div>
+
+<div class="modal" id="mPause"><div class="panel">
+ <h2>PAUSE</h2>
+ <button class="btn" id="pResume">REPRENDRE</button>
+ <button class="btn" id="pRestart">RECOMMENCER</button>
+ <button class="btn" id="pSet">RÉGLAGES</button>
+ <button class="btn" id="pMenu">MENU PRINCIPAL</button>
+ <button class="btn gone" id="pHub">← AWE GAMES</button>
+</div></div>
+
+<div class="modal" id="mEnd"><div class="panel">
+ <h2 id="endT">BRAVO</h2>
+ <div class="stars" id="endStars"></div>
+ <p class="note" id="endN"></p>
+ <button class="btn" id="endNext">NIVEAU SUIVANT</button>
+ <button class="btn" id="endRetry">REJOUER</button>
+ <button class="btn" id="endMenu">MENU PRINCIPAL</button>
+</div></div>
+
+</div>
+<script src="game.js"></script>
+</body>
+</html>

@@ -179,7 +179,8 @@ const G={
   elixir:{name:'ÉLIXIR',sub:'Fioles · Apothicaire',img:'img/globe-elixir.jpg',url:'elixir/index.html#awe',btn:'JOUER'},
   maquette:{name:'MAQUETTE',sub:'Avale la ville en papier',img:'img/globe-maquette.jpg',url:'maquette/index.html#awe',btn:'JOUER'},
   argile:{name:'ARGILE',sub:'Tour de potier',img:'img/globe-argile.jpg',url:'argile/index.html#awe',btn:'JOUER'},
-  ricochet:{name:'RICOCHET',sub:'Dessine la lumière',img:'img/globe-ricochet.jpg',url:'ricochet/index.html#awe',btn:'JOUER'}};
+  ricochet:{name:'RICOCHET',sub:'Dessine la lumière',img:'img/globe-ricochet.jpg',url:'ricochet/index.html#awe',btn:'JOUER'},
+  lumen:{name:'LUMEN',sub:'Libère les tubes de verre',img:'img/globe-lumen.jpg',url:'lumen/index.html#awe',btn:'JOUER'}};
 // progression lue dans la sauvegarde de chaque jeu
 try{ const s=JSON.parse(localStorage.getItem('astromine3d-save-v1')||'null');
   if(s&&s.up&&(s.v|0)>=33){ const m=s.money||0; G.astromine.sub=m>=1?'Partie en cours · '+fmt(m):'Partie en cours'; G.astromine.btn='CONTINUER'; } }catch(e){}
@@ -189,9 +190,10 @@ try{ const q=JSON.parse(localStorage.getItem('prisme.save')||'null'); if(q&&q.be
 try{ const q=JSON.parse(localStorage.getItem('elixir.save')||'null'); if(q&&q.lvl>1){ G.elixir.sub='Fiole n° '+q.lvl; G.elixir.btn='CONTINUER'; } }catch(e){}
 try{ const q=JSON.parse(localStorage.getItem('maquette.save')||'null'); if(q&&q.best&&q.best[q.q]){ G.maquette.sub='Quartier '+q.q+' · '+q.best[q.q]+' %'; } }catch(e){}
 try{ const q=JSON.parse(localStorage.getItem('argile.save')||'null'); if(q&&q.order>1){ G.argile.sub='Commande n° '+q.order; G.argile.btn='CONTINUER'; } }catch(e){}
+try{ const q=JSON.parse(localStorage.getItem('lumen_settings')||'null'); if(q&&q.level>1){ G.lumen.sub='Niveau '+q.level; G.lumen.btn='CONTINUER'; } }catch(e){}
 try{ const q=JSON.parse(localStorage.getItem('ricochet2.save')||'null'); if(q&&q.lvl>1){ G.ricochet.sub='Niveau '+q.lvl+' sur 12'; G.ricochet.btn='CONTINUER'; } }catch(e){}
-// v6 : sept jeux ; les deux petites boules montrent les autres jeux, deux par deux
-let order=['astromine','karcher','prisme','elixir','maquette','argile','ricochet'],win=0; const NR=order.length-1,side=j=>1+((win+j)%NR+NR)%NR;
+// v6.3 : huit jeux (LUMEN ajouté) ; les deux petites boules montrent les autres jeux, deux par deux
+let order=['astromine','karcher','prisme','elixir','maquette','argile','ricochet','lumen'],win=0; const NR=order.length-1,side=j=>1+((win+j)%NR+NR)%NR;
 try{ const f=localStorage.getItem('awe.une'); if(G[f]){ order=[f,...order.filter(x=>x!==f)]; } }catch(e){}
 const img=u=>$(u).querySelector('.in img');
 const paint=()=>{ const f=G[order[0]];

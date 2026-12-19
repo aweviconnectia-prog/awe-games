@@ -1,0 +1,428 @@
+// LUMEN v0.2 — intégré à AWE Games
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const DIRS = [[1,0],[0,1],[-1,0],[0,-1]]; // E S W N
+
+// ---------- RNG ----------
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- Level generator (built in reverse, always solvable) ----------
+function generate(seed, W, H, minLen, maxLen, turnP){
+  const R = rng(seed);
+  const occ = new Int16Array(W*H).fill(-1);
+  const lines = [];
+  const inb = (x,y) => x>=0 && y>=0 && x<W && y<H;
+  const rayCells = (x,y,d) => { const c=[]; x+=DIRS[d][0]; y+=DIRS[d][1]; while(inb(x,y)){ if(occ[y*W+x]>=0) return null; c.push(y*W+x); x+=DIRS[d][0]; y+=DIRS[d][1]; } return c; };
+  for (let guard=0; guard<4000; guard++){
+    // every (head cell, direction) whose exit ray is clear and whose back cell is free
+    const cands = [];
+    for (let i=0;i<W*H;i++){ if (occ[i]>=0) continue; const x=i%W, y=(i/W)|0;
+      for (let d=0; d<4; d++){ const bx=x-DIRS[d][0], by=y-DIRS[d][1]; if (!inb(bx,by) || occ[by*W+bx]>=0) continue; if (rayCells(x,y,d)) cands.push([x,y,d]); } }
+    if (!cands.length) break;
+    const [hx,hy,hd] = cands[Math.floor(R()*cands.length)];
+    const ray = new Set(rayCells(hx,hy,hd));
+    const target = minLen + Math.floor(R()*(maxLen-minLen+1));
+    const path = [[hx,hy],[hx-DIRS[hd][0], hy-DIRS[hd][1]]];
+    const used = new Set(path.map(([x,y])=>y*W+x));
+    let d = hd; // walking backwards: next step goes opposite of travel
+    while (path.length < target){
+      const [x,y] = path[path.length-1];
+      const opts = [];
+      for (let k=0;k<4;k++){ const nx=x-DIRS[k][0], ny=y-DIRS[k][1]; const id=ny*W+nx; if (inb(nx,ny) && occ[id]<0 && !used.has(id) && !ray.has(id)) opts.push(k); }
+      if (!opts.length) break;
+      d = (opts.includes(d) && R() > turnP) ? d : opts[Math.floor(R()*opts.length)];
+      const nx=x-DIRS[d][0], ny=y-DIRS[d][1]; path.push([nx,ny]); used.add(ny*W+nx);
+    }
+    path.reverse(); // tail ... head
+    const id = lines.length;
+    for (const [px,py] of path) occ[py*W+px] = id;
+    lines.push({ id, path, dir: hd, alive: true });
+  }
+  return { W, H, lines };
+}
+
+function levelParams(n){
+  const size = Math.min(8 + Math.floor((n-1)/2), 14);
+  return { W:size, H:size, minLen: 2, maxLen: Math.min(5 + Math.floor(n/2), 11), turnP: 0.45 };
+}
+
+// ---------- Persistence ----------
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('lumen_'+k); return v==null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('lumen_'+k, JSON.stringify(v)); } catch(e){} }
+};
+const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{} }, store.get('settings', {}));
+const save = () => store.set('settings', S);
+
+// ---------- Audio ----------
+const TRACKS = [
+  { f:'audio/m_komorebi.mp3', t:'Komorebi — Sulu', root:52 },          // E major
+  { f:'audio/m_deeply.mp3', t:'Deeply — Dyalla', root:48 },            // C major
+  { f:'audio/m_be_like_water.mp3', t:'Be Like Water — Resonant Circuits', root:53 } // F major
+];
+const PENTA = [0,2,4,7,9];
+let AC=null, master, sfxBus, musBus, verb, buffers={}, musicEl=null, musicNode=null, humSrc=null;
+const SAMPLES = ['neon_click','slide_whoosh','neon_blocked','heart_lost','menu_ignite','ambience_neon_hum_loop','ui_tap','ui_toggle_on','ui_toggle_off'];
+function initAudio(){
+  if (AC) { if (AC.state==='suspended') AC.resume(); return; }
+  try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ return; }
+  master = AC.createGain(); master.connect(AC.destination);
+  sfxBus = AC.createGain(); sfxBus.connect(master);
+  musBus = AC.createGain(); musBus.connect(master);
+  // small glass-room reverb
+  verb = AC.createConvolver(); const len = AC.sampleRate*1.6, ir = AC.createBuffer(2,len,AC.sampleRate);
+  for (let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2); }
+  verb.buffer = ir; const vg = AC.createGain(); vg.gain.value = .28; verb.connect(vg); vg.connect(sfxBus);
+  applyVolumes();
+  SAMPLES.forEach(n => fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{ buffers[n]=buf; if(n==='ambience_neon_hum_loop') startHum(); }).catch(()=>{}));
+  startMusic();
+}
+function applyVolumes(){
+  if (!AC) return;
+  const m = (S.mus/100), s = (S.sfx/100);
+  musBus.gain.setTargetAtTime(m*m*0.9, AC.currentTime, .05);
+  sfxBus.gain.setTargetAtTime(s*s*1.0, AC.currentTime, .05);
+}
+function startMusic(){
+  if (!AC) return;
+  if (musicEl) { musicEl.pause(); }
+  musicEl = new Audio(TRACKS[S.track].f); musicEl.loop = true; musicEl.crossOrigin = 'anonymous';
+  try { musicNode && musicNode.disconnect(); musicNode = AC.createMediaElementSource(musicEl); musicNode.connect(musBus); } catch(e){ musicEl.volume = (S.mus/100)*.8; }
+  musicEl.play().catch(()=>{});
+}
+function startHum(){
+  if (!buffers.ambience_neon_hum_loop || humSrc) return;
+  humSrc = AC.createBufferSource(); humSrc.buffer = buffers.ambience_neon_hum_loop; humSrc.loop = true;
+  const g = AC.createGain(); g.gain.value = .07; humSrc.connect(g); g.connect(sfxBus); humSrc.start();
+}
+function play(name, gain=1, rate=1, pan=0){
+  if (!AC || !buffers[name]) return;
+  const src = AC.createBufferSource(); src.buffer = buffers[name]; src.playbackRate.value = rate;
+  const g = AC.createGain(); g.gain.value = gain;
+  let node = g;
+  if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
+  src.connect(g); node.connect(sfxBus); src.start();
+}
+// glass note, tuned to the current track's key
+function glass(step, gain=.5, when=0, pan=0){
+  if (!AC) return;
+  const root = TRACKS[S.track].root + 24; // two octaves up
+  const oct = Math.floor(step/5), deg = ((step%5)+5)%5;
+  const midi = root + PENTA[deg] + 12*Math.min(oct,1) ;
+  const f = 440*Math.pow(2,(midi-69)/12);
+  const t0 = AC.currentTime + when;
+  const out = AC.createGain(); out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(gain, t0+.004); out.gain.exponentialRampToValueAtTime(.0008, t0+1.4);
+  let node = out;
+  if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; out.connect(p); node = p; }
+  node.connect(sfxBus); node.connect(verb);
+  [[1,1,1.4],[2.0,.35,.35],[3.01,.18,.18],[4.2,.08,.1]].forEach(([m,a,dec])=>{
+    const o = AC.createOscillator(); o.type='sine'; o.frequency.value = f*m;
+    const g = AC.createGain(); g.gain.setValueAtTime(a, t0); g.gain.exponentialRampToValueAtTime(.0005, t0+dec);
+    o.connect(g); g.connect(out); o.start(t0); o.stop(t0+1.5);
+  });
+}
+function vib(p){ if (S.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch(e){} } }
+
+// ---------- Game state ----------
+const cv = $('cv'), ctx = cv.getContext('2d');
+const stat = document.createElement('canvas'), sctx = stat.getContext('2d');
+let G = null; // current game
+let cell = 30, ox = 0, oy = 0, dpr = 1;
+const anims = []; const parts = [];
+
+function newGame(kind, n){
+  const daily = kind === 'daily';
+  const d = new Date(); const dkey = d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  const P = daily ? { W:10, H:10, minLen:2, maxLen:8, turnP:.45 } : levelParams(n);
+  const seed = daily ? dkey*7919 : n*104729 + 17;
+  const lv = generate(seed, P.W, P.H, P.minLen, P.maxLen, P.turnP);
+  G = { kind, n, dkey, ...lv, occ: new Int16Array(P.W*P.H).fill(-1), removed: [], errors: 0, hearts: 3, hints: 3, combo: 0,
+        chrono: S.mode==='chrono', time: 0, limit: Math.round(lv.lines.length*2.4 + 25), over: false, paused: false, hintLine: -1, hintT: 0, flash: {} };
+  lv.lines.forEach(l => { l.hue = hueFor(l, P.W, P.H); l.path.forEach(([x,y]) => G.occ[y*P.W+x] = l.id); });
+  $('lvl').textContent = daily ? 'DÉFI DU JOUR' : 'NIVEAU ' + n;
+  $('hintN').textContent = G.hints;
+  renderHearts(); updLeft();
+  $('timer').textContent = G.chrono ? fmt(G.limit) : '';
+  show('game'); layout();
+}
+function hueFor(l, W, H){
+  let sx=0, sy=0; l.path.forEach(([x,y])=>{sx+=x;sy+=y;}); sx/=l.path.length; sy/=l.path.length;
+  return ((sx/W)*0.55 + (sy/H)*0.45) * 300 - 10;
+}
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+function updLeft(){ const n = G.lines.filter(l=>l.alive).length; $('left').textContent = n + (n>1 ? ' tubes restants' : ' tube restant'); }
+function renderHearts(){
+  $('hearts').innerHTML = [0,1,2].map(i => `<svg viewBox="0 0 24 24" class="${i<G.hearts?'':'off'}"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${i<G.hearts?'#ff5c7a':'none'}" stroke="#ff8fa3" stroke-width="1.4"/></svg>`).join('');
+}
+
+// ---------- Layout & drawing ----------
+function layout(){
+  if (!G) return;
+  const wrap = $('boardWrap'); const r = wrap.getBoundingClientRect();
+  const size = Math.floor(Math.min(r.width, r.height) - 4);
+  if (size < 60) return;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.style.width = cv.style.height = size + 'px';
+  cv.width = cv.height = Math.round(size*dpr);
+  stat.width = stat.height = cv.width;
+  const pad = size*0.045;
+  cell = (size - pad*2) / Math.max(G.W, G.H);
+  ox = pad + (size - pad*2 - cell*G.W)/2; oy = pad + (size - pad*2 - cell*G.H)/2;
+  drawStatic();
+}
+const cx = x => ox + (x+.5)*cell, cy = y => oy + (y+.5)*cell;
+function linePts(l){
+  const pts = l.path.map(([x,y]) => [cx(x), cy(y)]);
+  const [dx,dy] = DIRS[l.dir]; const h = pts[pts.length-1];
+  pts[pts.length-1] = [h[0]+dx*cell*.22, h[1]+dy*cell*.22];
+  return pts;
+}
+const CB_DASH = [[],[.05,.16],[.32,.12],[.02,.1,.18,.1],[.5,.08,.06,.08],[.12,.12]];
+function strokeGlass(c, pts, hue, lit, alpha=1, red=0){
+  const w = cell*.5;
+  const col = (s,l,a) => red ? `hsla(352,${s}%,${l}%,${a*alpha})` : `hsla(${hue},${s}%,${l}%,${a*alpha})`;
+  const tip = pts[pts.length-1], prev = pts[pts.length-2];
+  const ang = Math.atan2(tip[1]-prev[1], tip[0]-prev[0]);
+  const path = () => { c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); };
+  const head = () => { c.beginPath(); const L = cell*.36, Wd = cell*.36;
+    c.moveTo(tip[0]+Math.cos(ang)*L*.75, tip[1]+Math.sin(ang)*L*.75);
+    c.lineTo(tip[0]+Math.cos(ang+2.3)*Wd, tip[1]+Math.sin(ang+2.3)*Wd);
+    c.lineTo(tip[0]+Math.cos(ang-2.3)*Wd, tip[1]+Math.sin(ang-2.3)*Wd); c.closePath(); };
+  c.lineCap='round'; c.lineJoin='round';
+  // glow
+  c.save(); c.shadowColor = col(100,60, lit ? .95 : .55); c.shadowBlur = cell*(lit ? .9 : .45);
+  c.strokeStyle = col(100,55,lit ? .55 : .28); c.lineWidth = w*1.15; path(); c.stroke();
+  c.fillStyle = col(100,60,lit?.6:.3); head(); c.fill(); c.restore();
+  // rim (glass edge)
+  c.strokeStyle = col(100, lit ? 82 : 70, .95); c.lineWidth = w; path(); c.stroke();
+  c.fillStyle = col(100, lit?82:70, .95); head(); c.fill();
+  // body (tinted glass)
+  c.strokeStyle = col(95, lit ? 58 : 34, lit ? .95 : .9); c.lineWidth = w*.62; path(); c.stroke();
+  c.save(); c.strokeStyle = col(95, lit?58:34, .95); c.lineWidth = w*.24; head(); c.stroke(); c.restore();
+  // core filament / highlight
+  c.strokeStyle = lit ? 'rgba(255,255,255,.95)' : col(100,80,.55); c.lineWidth = w*(lit?.2:.12); path(); c.stroke();
+  if (S.cb && !red) { const dash = CB_DASH[Math.floor(((hue+20)%300)/50)%6]; if (dash.length){ c.save(); c.setLineDash(dash.map(v=>v*cell)); c.strokeStyle='rgba(10,8,25,.85)'; c.lineWidth=w*.22; path(); c.stroke(); c.restore(); } }
+}
+function drawStatic(){
+  if (!G) return;
+  sctx.setTransform(dpr,0,0,dpr,0,0);
+  sctx.clearRect(0,0,stat.width,stat.height);
+  // board frame
+  const bw = cell*G.W, bh = cell*G.H;
+  sctx.save();
+  const g = sctx.createLinearGradient(ox,oy,ox+bw,oy+bh);
+  ['#ff4d6d','#ffb347','#ffe66d','#5dfc8d','#4dd8ff','#7b6dff','#ff5df2'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));
+  sctx.globalAlpha = .07; sctx.fillStyle = g; if (cell > 4) rr(sctx, ox-cell*.25, oy-cell*.25, bw+cell*.5, bh+cell*.5, cell*.5); sctx.fill();
+  sctx.globalAlpha = .55; sctx.strokeStyle = g; sctx.lineWidth = 1.2; sctx.stroke();
+  sctx.restore();
+  // dot grid
+  sctx.fillStyle = 'rgba(255,255,255,.07)';
+  for (let y=0;y<G.H;y++) for (let x=0;x<G.W;x++){ sctx.beginPath(); sctx.arc(cx(x),cy(y),cell*.05,0,7); sctx.fill(); }
+  const moving = new Set(anims.map(a=>a.line.id));
+  for (const l of G.lines) if (l.alive && !moving.has(l.id)) strokeGlass(sctx, linePts(l), l.hue, false);
+}
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+
+// polyline sub-path between distances a..b along pts
+function subPath(pts, a, b){
+  const out = []; let acc = 0;
+  for (let i=1;i<pts.length;i++){
+    const [x0,y0]=pts[i-1],[x1,y1]=pts[i]; const L = Math.hypot(x1-x0,y1-y0); if (!L) continue;
+    const s0 = acc, s1 = acc+L;
+    if (s1 >= a && s0 <= b){
+      const t0 = Math.max(0,(a-s0)/L), t1 = Math.min(1,(b-s0)/L);
+      if (!out.length) out.push([x0+(x1-x0)*t0, y0+(y1-y0)*t0]);
+      out.push([x0+(x1-x0)*t1, y0+(y1-y0)*t1]);
+    }
+    acc = s1;
+  }
+  return out;
+}
+function pathLen(p){ let s=0; for (let i=1;i<p.length;i++) s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]); return s; }
+
+// ---------- Interaction ----------
+function rayInfo(l){
+  const [dx,dy] = DIRS[l.dir]; let [x,y] = l.path[l.path.length-1]; let k = 0;
+  while (true){ x+=dx; y+=dy; if (x<0||y<0||x>=G.W||y>=G.H) return { free:true, dist:k }; const o = G.occ[y*G.W+x]; if (o>=0) return { free:false, dist:k, hit:o }; k++; }
+}
+function tapAt(px, py){
+  if (!G || G.over || G.paused) return;
+  const x = Math.floor((px-ox)/cell), y = Math.floor((py-oy)/cell);
+  if (x<0||y<0||x>=G.W||y>=G.H) return;
+  let id = G.occ[y*G.W+x];
+  if (id < 0) { // forgiving: nearest neighbour cell
+    let best=-1, bd=1e9; for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=G.W||ny>=G.H) continue; const o=G.occ[ny*G.W+nx]; if(o<0) continue; const d=Math.hypot(cx(nx)-px,cy(ny)-py); if(d<bd&&d<cell*.85){bd=d;best=o;} } id = best;
+  }
+  if (id < 0) return;
+  const l = G.lines[id]; if (!l.alive || anims.some(a=>a.line===l)) return;
+  const r = rayInfo(l);
+  const pan = Math.max(-.8, Math.min(.8, (cx(l.path[l.path.length-1][0]) / (cell*G.W+ox*2))*2-1));
+  if (r.free){
+    l.alive = false; l.path.forEach(([x,y]) => G.occ[y*G.W+x] = -1);
+    G.removed.push(l.id);
+    glass(G.combo, .42, 0, pan); play('neon_click', .55, 1, pan); setTimeout(()=>play('slide_whoosh', .45, 1+Math.random()*.1, pan), 70);
+    G.combo++; vib(12);
+    const pts = linePts(l); const [dx,dy] = DIRS[l.dir]; const t = pts[pts.length-1];
+    const far = cell*(Math.max(G.W,G.H)+l.path.length+3);
+    const ext = pts.concat([[t[0]+dx*far, t[1]+dy*far]]);
+    anims.push({ type:'out', line:l, pts:ext, len:pathLen(pts), s:0, v:0, t0:performance.now() });
+    drawStatic(); updLeft();
+  } else {
+    G.errors++; G.combo = 0; G.hearts--; renderHearts();
+    play('neon_blocked', .7, 1, pan); setTimeout(()=>play('heart_lost', .45), 160); vib([30,40,30]);
+    const pts = linePts(l); const [dx,dy] = DIRS[l.dir]; const t = pts[pts.length-1];
+    const bump = r.dist*cell + cell*.28;
+    const ext = pts.concat([[t[0]+dx*(bump+cell), t[1]+dy*(bump+cell)]]);
+    anims.push({ type:'bump', line:l, pts:ext, len:pathLen(pts), bump, t0:performance.now() });
+    G.flash[r.hit] = performance.now();
+    drawStatic();
+    if (G.hearts <= 0) setTimeout(()=>lose('Plus de cœurs'), 600);
+  }
+}
+cv.addEventListener('pointerdown', e => { initAudio(); const b = cv.getBoundingClientRect(); tapAt(e.clientX-b.left, e.clientY-b.top); });
+
+function undo(){
+  if (!G || G.over || !G.removed.length || anims.length) return;
+  const id = G.removed.pop(); const l = G.lines[id];
+  l.alive = true; l.path.forEach(([x,y]) => G.occ[y*G.W+x] = id);
+  play('ui_toggle_off', .5); G.combo = Math.max(0, G.combo-1);
+  drawStatic(); updLeft();
+}
+function hint(){
+  if (!G || G.over || G.hints<=0) return;
+  const free = G.lines.filter(l => l.alive && rayInfo(l).free);
+  if (!free.length) return;
+  const l = free[Math.floor(Math.random()*free.length)];
+  G.hints--; $('hintN').textContent = G.hints; G.hintLine = l.id; G.hintT = performance.now();
+  play('ui_toggle_on', .5); glass(4, .2);
+}
+
+// ---------- Loop ----------
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now-last)/1000); last = now;
+  if (G && !G.paused && !G.over && $('game').classList.contains('on')){
+    if (G.chrono){ G.time += dt; const left = G.limit - G.time; $('timer').textContent = fmt(left); $('timer').classList.toggle('low', left < 10); if (left <= 0) lose('Temps écoulé'); }
+  }
+  if (G && $('game').classList.contains('on')) render(now, dt);
+  requestAnimationFrame(frame);
+}
+function render(now, dt){
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.drawImage(stat,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // hint pulse
+  if (G.hintLine >= 0){ const l = G.lines[G.hintLine]; const k = (now-G.hintT)/1000;
+    if (!l.alive || k > 3.2) G.hintLine = -1; else { ctx.globalAlpha = .5+.5*Math.sin(k*9); strokeGlass(ctx, linePts(l), l.hue, true); ctx.globalAlpha = 1; } }
+  // flashed obstacles
+  for (const id in G.flash){ const k=(now-G.flash[id])/1000; const l=G.lines[id]; if (k>.5||!l.alive){ delete G.flash[id]; continue; } ctx.globalAlpha = 1-k*2; strokeGlass(ctx, linePts(l), l.hue, true, 1, 1); ctx.globalAlpha = 1; }
+  // animations
+  for (let i=anims.length-1;i>=0;i--){
+    const a = anims[i]; const k = (now-a.t0)/1000;
+    if (a.type==='out'){
+      const lit = Math.min(1, k/.07);
+      if (k < .07){ strokeGlass(ctx, subPath(a.pts,0,a.len), a.line.hue, true); continue; }
+      a.v = Math.min(a.v + dt*cell*95, cell*34); a.s += a.v*dt;
+      const p = subPath(a.pts, a.s, a.s+a.len);
+      if (p.length >= 2){
+        // light trail
+        const tr = subPath(a.pts, Math.max(0,a.s-cell*2.5), a.s+cell*.2);
+        if (tr.length>=2){ ctx.save(); ctx.lineCap='round'; ctx.strokeStyle = `hsla(${a.line.hue},100%,70%,.25)`; ctx.lineWidth = cell*.25; ctx.beginPath(); ctx.moveTo(tr[0][0],tr[0][1]); tr.forEach(q=>ctx.lineTo(q[0],q[1])); ctx.stroke(); ctx.restore(); }
+        strokeGlass(ctx, p, a.line.hue, lit>0);
+        if (Math.random() < .6){ const h = p[p.length-1]; parts.push({ x:h[0], y:h[1], vx:(Math.random()-.5)*cell*2, vy:(Math.random()-.5)*cell*2, life:.5, hue:(a.line.hue + (Math.random()*120-60)+360)%360 }); }
+      }
+      const tail = a.pts.length ? subPath(a.pts, a.s, a.s+1) : [];
+      if (a.s > pathLen(a.pts) - a.len || (tail.length && offBoard(tail[0]))){ anims.splice(i,1); checkWin(); }
+    } else if (a.type==='bump'){
+      const T = .38; const u = Math.min(1,k/T);
+      const off = (u < .4 ? (u/.4) : (1-(u-.4)/.6)) * a.bump; const e = off*(u<.4 ? 1 : 1);
+      const p = subPath(a.pts, e, e+a.len);
+      strokeGlass(ctx, p, a.line.hue, true, 1, u<.85 ? 1 : 0);
+      if (u >= 1){ anims.splice(i,1); drawStatic(); }
+    }
+  }
+  // particles
+  for (let i=parts.length-1;i>=0;i--){ const q = parts[i]; q.life -= dt; if (q.life<=0){ parts.splice(i,1); continue; }
+    q.x += q.vx*dt; q.y += q.vy*dt; ctx.fillStyle = `hsla(${q.hue},100%,75%,${q.life*1.6})`; ctx.beginPath(); ctx.arc(q.x,q.y,cell*.06*(q.life*2),0,7); ctx.fill(); }
+}
+function offBoard([x,y]){ const s = cv.width/dpr; return x < -cell || y < -cell || x > s+cell || y > s+cell; }
+
+function stars(){
+  let s = G.errors===0 ? 3 : G.errors===1 ? 2 : 1;
+  if (G.chrono && s===3 && (G.limit-G.time)/G.limit < .3) s = 2;
+  return s;
+}
+function checkWin(){
+  if (G.over || G.lines.some(l=>l.alive) || anims.length) return;
+  G.over = true; const s = stars();
+  const key = G.kind==='daily' ? 'd'+G.dkey : 'l'+G.n;
+  S.stars[key] = Math.max(S.stars[key]||0, s);
+  if (G.kind!=='daily' && G.n >= S.level) S.level = G.n+1;
+  save();
+  // finale: arpeggio + ignition
+  [0,1,2,3,4,5,7].forEach((st,i)=>glass(st, .32, i*.075, (i/6)*1.2-.6));
+  play('menu_ignite', .45);
+  vib([20,60,20,60,40]);
+  setTimeout(()=>endModal(true, s), 700);
+}
+function lose(why){
+  if (G.over) return; G.over = true; play('heart_lost', .6, .8);
+  setTimeout(()=>endModal(false, 0, why), 500);
+}
+function endModal(win, s, why){
+  $('endT').textContent = win ? (G.kind==='daily' ? 'DÉFI RÉUSSI' : 'BRAVO') : 'PERDU';
+  $('endStars').innerHTML = [0,1,2].map(i=>`<svg viewBox="0 0 24 24" class=""><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z" fill="url(#sg${i})" stroke="#fff" stroke-width=".8"/><defs><linearGradient id="sg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${['#ff4d6d','#ffe66d','#4dd8ff'][i]}"/><stop offset="1" stop-color="${['#ffb347','#5dfc8d','#7b6dff'][i]}"/></linearGradient></defs></svg>`).join('');
+  $('endN').textContent = win ? (G.errors ? G.errors + (G.errors>1?' erreurs':' erreur') : 'Sans faute') + (G.chrono ? ' · ' + fmt(G.time) : '') : why;
+  $('endNext').style.display = win && G.kind!=='daily' ? '' : 'none';
+  $('mEnd').classList.add('on');
+  if (win) [...$('endStars').children].forEach((el,i)=>{ if (i<s) setTimeout(()=>{ el.classList.add('on'); glass(i*2, .3); }, 250+i*260); });
+}
+
+// ---------- Screens & UI ----------
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if (id==='game') requestAnimationFrame(layout); if (id==='menu') menuMeta(); }
+function menuMeta(){
+  const total = Object.values(S.stars).reduce((a,b)=>a+b,0);
+  $('menuMeta').textContent = `Niveau ${S.level} · ${total} étoile${total>1?'s':''}`;
+  $('mZen').classList.toggle('on', S.mode==='zen'); $('mChrono').classList.toggle('on', S.mode==='chrono');
+}
+const tap = (id, fn, snd='ui_tap') => $(id).addEventListener('click', () => { initAudio(); if (snd) play(snd, .5); fn(); });
+tap('bPlay', () => { play('menu_ignite', .45); newGame('level', S.level); }, null);
+tap('bDaily', () => { play('menu_ignite', .45); newGame('daily', 0); }, null);
+tap('mZen', () => { S.mode='zen'; save(); menuMeta(); });
+tap('mChrono', () => { S.mode='chrono'; save(); menuMeta(); });
+tap('bSet', () => $('mSet').classList.add('on'));
+tap('setClose', () => $('mSet').classList.remove('on'));
+tap('gBack', () => { G.paused = true; $('mPause').classList.add('on'); });
+tap('gPause', () => { G.paused = true; $('mPause').classList.add('on'); });
+tap('pResume', () => { G.paused = false; $('mPause').classList.remove('on'); });
+tap('pRestart', () => { $('mPause').classList.remove('on'); anims.length = 0; newGame(G.kind, G.n); });
+tap('pSet', () => $('mSet').classList.add('on'));
+tap('pMenu', () => { $('mPause').classList.remove('on'); anims.length = 0; G = null; show('menu'); });
+tap('gHint', hint, null);
+tap('gUndo', undo, null);
+tap('endNext', () => { $('mEnd').classList.remove('on'); newGame('level', G.n+1); });
+tap('endRetry', () => { $('mEnd').classList.remove('on'); newGame(G.kind, G.n); });
+tap('endMenu', () => { $('mEnd').classList.remove('on'); G = null; show('menu'); });
+
+$('track').innerHTML = TRACKS.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
+$('track').value = S.track; $('vMus').value = S.mus; $('vSfx').value = S.sfx;
+$('swVib').setAttribute('aria-checked', S.vib); $('swCb').setAttribute('aria-checked', S.cb);
+$('track').addEventListener('change', e => { S.track = +e.target.value; save(); initAudio(); startMusic(); });
+$('vMus').addEventListener('input', e => { S.mus = +e.target.value; save(); initAudio(); applyVolumes(); });
+$('vSfx').addEventListener('input', e => { S.sfx = +e.target.value; save(); initAudio(); applyVolumes(); });
+$('vSfx').addEventListener('change', () => glass(2, .4));
+$('swVib').addEventListener('click', e => { S.vib = !S.vib; save(); e.currentTarget.setAttribute('aria-checked', S.vib); initAudio(); play(S.vib?'ui_toggle_on':'ui_toggle_off', .5); vib(20); });
+$('swCb').addEventListener('click', e => { S.cb = !S.cb; save(); e.currentTarget.setAttribute('aria-checked', S.cb); initAudio(); play(S.cb?'ui_toggle_on':'ui_toggle_off', .5); drawStatic(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over && $('game').classList.contains('on')) { G.paused = true; $('mPause').classList.add('on'); } if (musicEl) document.hidden ? musicEl.pause() : (AC && musicEl.play().catch(()=>{})); });
+addEventListener('resize', layout);
+
+// AWE Games : bouton de retour à l'appli quand le jeu est lancé depuis elle
+let HUB=false; try{ HUB=/\/lumen\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'; }catch(e){}
+const toHub = () => { save(); if (musicEl) musicEl.pause(); location.href = '../index.html'; };
+if (HUB){ $('bHub').classList.remove('gone'); $('pHub').classList.remove('gone'); }
+tap('bHub', toHub); tap('pHub', toHub);
+menuMeta();
+requestAnimationFrame(frame);
+window.__lumen = { generate, newGame, get G(){ return G; }, rayInfo, tapAt, cx, cy };
+}
