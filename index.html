@@ -1,163 +1,141 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AWE Games</title>
-<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. On choisit un jeu présenté dans une boule de verre dans une salle de jeux chaleureuse, façon étagère de jouets, puis on lance la partie. Jeux : Astromine (minage et construction en 3D), Karcher (nettoyage haute pression) et Prisme (empilement de dalles de verre).">
+<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet et Lumen.">
 <meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
-<meta name="theme-color" content="#1d4f52">
+<meta name="theme-color" content="#F4F5F7" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default" id="sbs">
 <meta name="apple-mobile-web-app-title" content="AWE Games">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
+<script>
+// v7 : thème choisi avant l'affichage (pas de flash) : choix enregistré, sinon réglage du téléphone
+(function(){ var t=null; try{ t=localStorage.getItem('awe.theme'); }catch(e){}
+  if(t!=='light'&&t!=='dark') t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t; })();
+</script>
 <style>
-@font-face{font-family:Fredoka;font-weight:500;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Fredoka;font-weight:700;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2');font-display:swap}
-:root{--cream:#f7ebd3;--cream2:#e9d3ad;--ink:#163b3d;--red:#e8492b;--red2:#b9301a;--teal:#1d5356;--sun:#ffbf3c;
-  --H:100vh;--u:min(calc(var(--H)*.005625),1.15vw);--sx:min(calc(var(--H)*.2025),calc(50vw - var(--u)*11.5 - 2vw))}
-@supports(height:100dvh){:root{--H:100dvh}}
+:root{--red:#E8442A;--r:22px;--gap:12px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+[data-theme=light]{--bg:#F4F5F7;--tile:#E6E9EE;--ink:#0E0F12;--sub:#5B6270;--line:rgba(14,15,18,.06);--sh:0 1px 0 rgba(255,255,255,.9) inset,0 10px 24px -14px rgba(20,30,50,.35);--knob:#fff;--track:#E2E5EA}
+[data-theme=dark]{--bg:#080C18;--tile:#0E1526;--ink:#F4F6FB;--sub:#9AA3B8;--line:rgba(255,255,255,.07);--sh:0 1px 0 rgba(255,255,255,.06) inset,0 14px 30px -16px rgba(0,0,0,.8);--knob:#26304A;--track:#1A2238}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#173f42;font-family:Fredoka,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
-#blur{position:fixed;inset:-40px;background:url(img/salle.jpg) center/cover;filter:blur(28px) brightness(.62);transform:scale(1.1)}
-#stage{position:fixed;top:0;left:50%;height:var(--H);width:calc(var(--H)*.5625);transform:translateX(-50%);background:url(img/salle.jpg) center/100% 100% no-repeat;overflow:hidden}
-.abs{position:absolute;left:50%;transform:translateX(-50%)}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;transition:background .35s,color .35s}
+body{overscroll-behavior-y:none}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 22px)}
 
-/* logo */
-#logo{top:6.2%;width:68%;text-align:center;pointer-events:none}
-#plate{position:relative;display:inline-block;padding:calc(var(--u)*3) calc(var(--u)*8.5) calc(var(--u)*3.6);background:linear-gradient(#f0603c,#d63c22);border-radius:calc(var(--u)*11);
-  box-shadow:0 calc(var(--u)*1.6) 0 #9e2a16,0 calc(var(--u)*3.4) calc(var(--u)*5) rgba(0,0,0,.35),inset 0 calc(var(--u)*.8) 0 rgba(255,255,255,.25);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
-#plate b{display:block;font-weight:700;color:var(--cream);line-height:.86;letter-spacing:calc(var(--u)*.3);
-  text-shadow:0 calc(var(--u)*.55) 0 var(--cream2),0 calc(var(--u)*1.1) 0 #c9ac7c,0 calc(var(--u)*1.9) calc(var(--u)*1.6) rgba(80,20,5,.45)}
-#plate .a{font-size:calc(var(--u)*14)}
-#plate .g{font-size:calc(var(--u)*9.8);margin-top:calc(var(--u)*.6)}
-.ray{position:absolute;width:calc(var(--u)*6.2);height:calc(var(--u)*2.2);border-radius:99px;background:var(--sun);box-shadow:0 calc(var(--u)*.5) 0 #d88f12}
-.r1{left:calc(var(--u)*-9);top:26%;transform:rotate(-24deg)}.r2{left:calc(var(--u)*-9.5);top:58%;transform:rotate(16deg)}
-.r3{right:calc(var(--u)*-9);top:26%;transform:rotate(24deg)}.r4{right:calc(var(--u)*-9.5);top:58%;transform:rotate(-16deg)}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
+/* en-tête */
+header{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 18px}
+h1{font-size:clamp(30px,9vw,40px);font-weight:900;letter-spacing:-.035em;line-height:.95}
+h1 i{color:var(--red);font-style:normal}
+#theme{position:relative;width:74px;height:38px;border:none;border-radius:99px;background:var(--track);cursor:pointer;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);transition:background .35s}
+#theme .k{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:var(--red);box-shadow:0 3px 8px rgba(232,68,42,.45);transition:transform .35s cubic-bezier(.4,1.4,.5,1)}
+[data-theme=dark] #theme .k{transform:translateX(36px)}
+#theme svg{position:absolute;top:10px;width:18px;height:18px;transition:color .35s}
+#theme .sun{left:10px;color:#fff}#theme .moon{right:10px;color:var(--sub)}
+[data-theme=dark] #theme .sun{color:var(--sub)}[data-theme=dark] #theme .moon{color:#fff}
 
-/* jeux : boules de présentation */
-.unit{--S:calc(var(--d)*var(--u));position:absolute;width:var(--S);height:var(--S);left:calc(var(--x)*1% - var(--S)/2);top:calc(var(--y)*1%)}
-.unit svg{position:absolute;left:-10%;width:120%;top:calc(var(--S)*.70);height:calc(var(--S)*.72);overflow:visible}
-.unit .back{z-index:1;pointer-events:none}.unit .front{z-index:3;pointer-events:none}.unit .glow{pointer-events:none}
-.orb{position:absolute;inset:0;z-index:2;border-radius:50%}
-@keyframes bob{50%{transform:translateY(calc(var(--S)*-.035))}}
-.orb .in{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#173a40;transform:translateZ(0)}
-.orb .in img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;display:block;animation:drift 9s ease-in-out infinite}
-@keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(1.5%,-2%) rotate(1.4deg)}}
-.orb .spk{position:absolute;width:3%;height:3%;border-radius:50%;background:#fff3c8;box-shadow:0 0 6px 2px rgba(255,220,140,.9);opacity:0;animation:spk 3.6s ease-in-out infinite}
-@keyframes spk{0%,100%{opacity:0;transform:translateY(0) scale(.4)}40%{opacity:1}70%{opacity:.8;transform:translateY(-140%) scale(1)}}
-/* verre : bord réfracté, reflets, liseré */
-.orb .gl{position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:
-   radial-gradient(ellipse 34% 20% at 33% 18%,rgba(255,255,255,.85),rgba(255,255,255,.25) 45%,rgba(255,255,255,0) 72%),
-   radial-gradient(circle 3.2% at 26% 30%,rgba(255,255,255,.95),rgba(255,255,255,0)),
-   radial-gradient(ellipse 30% 9% at 64% 90%,rgba(255,210,140,.55),rgba(255,210,140,0) 75%),
-   radial-gradient(circle at 50% 46%,rgba(0,0,0,0) 58%,rgba(140,220,215,.10) 76%,rgba(210,250,245,.45) 92%,rgba(255,255,255,.9) 99%);
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 calc(var(--S)*.05) calc(var(--S)*.1) rgba(0,0,0,.28),inset calc(var(--S)*-.04) calc(var(--S)*-.06) calc(var(--S)*.12) rgba(8,30,34,.55)}
-.orb .gl:before{content:"";position:absolute;left:14%;top:12%;width:72%;height:72%;border-radius:50%;
-  border:calc(var(--S)*.022) solid transparent;border-left-color:rgba(255,255,255,.45);border-top-color:rgba(255,255,255,.18);transform:rotate(18deg);filter:blur(.6px)}
-.orb .gl:after{content:"";position:absolute;right:13%;bottom:15%;width:13%;height:5%;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-40deg);filter:blur(1px)}
-.orb .sh{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none}
-.orb .sh:before{content:"";position:absolute;top:-20%;bottom:-20%;width:28%;left:-60%;transform:rotate(22deg);
-  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));animation:sweep 7s ease-in-out infinite}
-@keyframes sweep{0%,62%{left:-60%}100%{left:140%}}
-.unit .glow{position:absolute;left:8%;right:8%;top:30%;bottom:-6%;border-radius:50%;z-index:0;
-  background:radial-gradient(ellipse at 50% 85%,rgba(255,206,110,.55),rgba(255,206,110,0) 68%);filter:blur(calc(var(--S)*.05));animation:glow 4.6s ease-in-out infinite}
-@keyframes glow{50%{opacity:.55}}
-#u1{z-index:4}#u1 .orb{cursor:pointer}
-#u1 .orb:active .in img{transform:scale(1.06)}
-.side .orb{cursor:pointer}
-.orb .in{transition:transform .22s cubic-bezier(.5,0,.8,.4),filter .22s}
-.unit.out .orb .in{transform:scale(.15) rotate(-30deg);filter:brightness(2)}
-.label b,.label small,.play{transition:opacity .2s}.fade .label b,.fade .label small,.fade .play{opacity:0}
-.side .orb:active{transform:scale(.95)}
-#u3 .glow{animation-delay:-2.3s}
-.label{position:absolute;left:50%;transform:translateX(-50%);z-index:5;min-width:calc(var(--u)*31);padding:calc(var(--u)*1.5) calc(var(--u)*3.4) calc(var(--u)*1.3);text-align:center;
-  background:linear-gradient(#fbf2df,#ecdcbc);border-radius:99px;box-shadow:0 calc(var(--u)*.9) 0 #bfa47a,0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.3);white-space:nowrap}
-.label b{display:block;font-weight:600;font-size:calc(var(--u)*5);letter-spacing:calc(var(--u)*.25);color:var(--ink)}
-.label small{display:block;font-weight:500;font-size:calc(var(--u)*3.05);color:#6a5a40;margin-top:calc(var(--u)*.2)}
-#l1{top:64.6%}
-#pg{position:absolute;z-index:5;left:50%;top:82.6%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*2.2);white-space:nowrap;font-weight:500;font-size:calc(var(--u)*3.1);color:#fff3dc;text-shadow:0 1px 3px rgba(0,0,0,.45)}
-#pg b{font-weight:700}
-#pg button{width:calc(var(--u)*8.6);height:calc(var(--u)*8.6);border:none;border-radius:50%;font:700 calc(var(--u)*5.6)/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--ink);background:linear-gradient(#fbf2df,#ecdcbc);box-shadow:0 calc(var(--u)*.8) 0 #bfa47a,0 calc(var(--u)*1.6) calc(var(--u)*2.4) rgba(0,0,0,.3);cursor:pointer;padding:0 0 calc(var(--u)*.6)}
-.label.sm{min-width:0;padding:calc(var(--u)*1.1) calc(var(--u)*2.8) calc(var(--u)*1)}
-.label.sm b{font-size:calc(var(--u)*3.3)}
-#l2{top:70.4%;left:calc(50% - var(--sx))}#l3{top:70.4%;left:calc(50% + var(--sx))}
-#u2{left:calc(50% - var(--sx) - var(--S)/2)}#u3{left:calc(50% + var(--sx) - var(--S)/2)}
-.play{position:absolute;z-index:5;left:50%;top:74.2%;transform:translateX(-50%);border:calc(var(--u)*.9) solid var(--cream);border-radius:99px;padding:calc(var(--u)*1.7) calc(var(--u)*7.5) calc(var(--u)*1.5);
-  font:700 calc(var(--u)*5.8)/1 Fredoka,ui-rounded,system-ui,sans-serif;letter-spacing:calc(var(--u)*.35);color:#fff8ea;background:linear-gradient(#ff7346,#e0401f);cursor:pointer;
-  box-shadow:0 calc(var(--u)*1.4) 0 #8f2412,0 calc(var(--u)*3) calc(var(--u)*4) rgba(0,0,0,.4);text-shadow:0 calc(var(--u)*.4) 0 rgba(120,30,10,.5);transition:transform .12s}
-.play:active{transform:translateX(-50%) translateY(calc(var(--u)*1));box-shadow:0 calc(var(--u)*.4) 0 #8f2412,0 calc(var(--u)*1.5) calc(var(--u)*2) rgba(0,0,0,.4)}
+/* tuiles */
+.tile{position:relative;overflow:hidden;border-radius:var(--r);background:var(--tile);box-shadow:var(--sh);cursor:pointer;
+  transition:transform .18s cubic-bezier(.3,.7,.4,1),background .35s,box-shadow .35s;animation:in .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.tile:active{transform:scale(.965)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.tile:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c,var(--red))}
+.tile .art{position:absolute;pointer-events:none}
+.tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.tile .art img.d{opacity:0}
+[data-theme=dark] .tile .art img.d{opacity:1}[data-theme=dark] .tile .art img.l{opacity:0}
+.tile .art:after{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,transparent 72%,var(--tile) 100%);transition:background .35s}
+.txt{position:relative;z-index:2}
+.name{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.sub{margin-top:3px;font-size:13px;font-weight:500;color:var(--sub);line-height:1.25;transition:color .35s}
+.txt .name,.txt .sub,.txt .k{text-shadow:0 0 10px var(--tile),0 0 4px var(--tile)}
+#grid .tile .sub{max-width:62%}#grid .tile.s3 .sub{max-width:none}
 
-/* bas */
-#foot{top:89.6%;display:flex;gap:calc(var(--u)*3);align-items:center}
-#inst{border:none;border-radius:99px;padding:calc(var(--u)*1.7) calc(var(--u)*4.6);font:600 calc(var(--u)*3.6)/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--cream);box-shadow:0 calc(var(--u)*.9) 0 #bfa47a,0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.3);cursor:pointer}
-#ver{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*2.2 + env(safe-area-inset-bottom));font-size:calc(var(--u)*2.7);font-weight:500;color:rgba(255,240,220,.75);white-space:nowrap}
+/* ligne du haut */
+#top{display:grid;grid-template-columns:1.72fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
+#hero{min-height:214px;padding:16px}
+#hero .art{right:-14%;bottom:-6%;width:92%;aspect-ratio:1}
+#hero .k{font-size:14px;font-weight:600;color:var(--sub)}
+#hero .name{font-size:24px;font-weight:900;letter-spacing:-.02em;margin-top:1px}
+#hero .sub{max-width:62%}
+#hero .go{position:absolute;z-index:2;left:16px;bottom:20px;width:54px;height:54px;border-radius:50%;background:var(--red);box-shadow:0 8px 18px -6px rgba(232,68,42,.8),0 0 0 6px rgba(232,68,42,.14);display:grid;place-items:center}
+#hero .go svg{width:22px;height:22px;margin-left:3px;color:#fff}
+#col{display:grid;grid-template-rows:1fr auto;gap:var(--gap)}
+#defi{padding:13px 12px 12px;min-height:132px}
+#defi .art{right:-18%;bottom:-14%;width:84%;aspect-ratio:1}
+#defi .name{font-size:15px}
+#defi .cd{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+#defi .g{font-size:12px;font-weight:700;color:var(--red);margin-top:2px;letter-spacing:.02em}
+#info{padding:11px 12px 13px;cursor:default}
+#info:after{background:linear-gradient(90deg,var(--red) var(--p,0%),var(--line) var(--p,0%))}
+#info .name{font-size:14px}#info .sub{font-size:12px}
+#info button{margin-top:8px;width:100%;border:none;border-radius:99px;padding:8px 0;font:700 13px var(--font);color:#fff;background:var(--red);cursor:pointer}
+
+/* grille */
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--gap)}
+#grid .tile{grid-column:span 3;aspect-ratio:1.22;padding:14px}
+#grid .tile.s3{grid-column:span 2;aspect-ratio:.86;padding:12px}
+#grid .tile .art{right:-9%;bottom:-16%;width:70%;aspect-ratio:1}
+#grid .tile.s3 .art{right:-14%;bottom:-16%;width:96%}
+#grid .tile.s3 .name{font-size:15px}#grid .tile.s3 .sub{font-size:11.5px}
+
+footer{margin-top:22px;text-align:center;font-size:12px;font-weight:500;color:var(--sub)}
 
 /* fiche d'installation */
-#sheet{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(10,25,27,.55);z-index:5}
+#sheet{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(5,10,20,.55);z-index:5}
 #sheet.on{display:flex}
-#card{width:min(92vw,420px);margin-bottom:calc(18px + env(safe-area-inset-bottom));padding:22px 22px 18px;border-radius:26px;background:var(--cream);box-shadow:0 10px 40px rgba(0,0,0,.4);animation:up .35s cubic-bezier(.2,1.3,.5,1)}
+#card{width:min(92vw,420px);margin-bottom:calc(18px + env(safe-area-inset-bottom));padding:22px 22px 18px;border-radius:26px;background:var(--tile);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.4);animation:up .35s cubic-bezier(.2,1.3,.5,1)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-#card h2{font-size:22px;font-weight:700;margin-bottom:10px}
-#card ol{padding-left:22px;font-size:17px;line-height:1.45;font-weight:500}
-#card li{margin-bottom:4px}
-#card p{font-size:14px;color:#6a5a40;margin-top:8px;line-height:1.35}
-#card button{margin-top:14px;width:100%;border:none;border-radius:99px;padding:13px;font:700 18px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff8ea;background:linear-gradient(#ff7346,#e0401f);box-shadow:0 4px 0 #8f2412}
+#card h2{font-size:21px;font-weight:800;margin-bottom:10px}
+#card ol{padding-left:22px;font-size:16px;line-height:1.45}
+#card p{font-size:14px;color:var(--sub);margin-top:8px;line-height:1.35}
+#card button{margin-top:14px;width:100%;border:none;border-radius:99px;padding:13px;font:700 17px var(--font);color:#fff;background:var(--red)}
 
 /* passage vers le jeu */
-#warp{position:fixed;inset:0;background:#0d1a1f;opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}
+#warp{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s;z-index:9}
 body.go #warp{opacity:1}
-body.go #u1 .orb{animation:none;transform:scale(2.6);transition:transform .55s cubic-bezier(.5,0,.8,.4)}
+.tile.launch{transform:scale(1.04);transition:transform .4s}
+@media (prefers-reduced-motion:reduce){.tile{animation:none}}
 </style>
 </head>
 <body>
-<div id="blur"></div>
-<main id="stage">
-  <div id="logo" class="abs" aria-label="AWE Games"><span id="plate"><i class="ray r1"></i><i class="ray r2"></i><i class="ray r3"></i><i class="ray r4"></i><b class="a">AWE</b><b class="g">GAMES</b></span></div>
+<div id="app">
+  <header>
+    <h1>AWE GAMES<i>.</i></h1>
+    <button id="theme" type="button" aria-label="Passer en mode sombre">
+      <span class="k"></span>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+    </button>
+  </header>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="rd" x1="0" x2="1"><stop offset="0" stop-color="#a92c17"/><stop offset=".3" stop-color="#f0603c"/><stop offset=".55" stop-color="#e14a2a"/><stop offset="1" stop-color="#93250f"/></linearGradient>
-  <linearGradient id="cr" x1="0" x2="1"><stop offset="0" stop-color="#bfa173"/><stop offset=".35" stop-color="#f6e8cc"/><stop offset=".7" stop-color="#e5cfa6"/><stop offset="1" stop-color="#a98a5c"/></linearGradient>
-  <radialGradient id="crt" cx=".45" cy=".4"><stop offset="0" stop-color="#fff6e4"/><stop offset="1" stop-color="#e3c99c"/></radialGradient>
-  <radialGradient id="gd" cx=".5" cy=".5"><stop offset="0" stop-color="#fff8d8"/><stop offset=".45" stop-color="#ffd57a"/><stop offset="1" stop-color="#f09a32"/></radialGradient>
-  <filter id="bl" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="2.4"/></filter></defs></svg>
-  <section class="unit side" id="u2" style="--d:23;--x:14;--y:50.6" aria-label="Choisir ce jeu">
-    <div class="glow"></div><svg class="back" viewBox="0 0 120 72" aria-hidden="true"><ellipse cx="60" cy="59" rx="46" ry="5" fill="#000" opacity=".32" filter="url(#bl)"/>
-      <path d="M20 40V50A40 8.5 0 0 0 100 50V40Z" fill="url(#cr)"/><ellipse cx="60" cy="40" rx="40" ry="8.5" fill="url(#crt)"/>
-      <path d="M28 30V37A32 7 0 0 0 92 37V30Z" fill="url(#rd)"/><path d="M28 37A32 7 0 0 0 92 37" fill="none" stroke="#ffd9a6" stroke-opacity=".5" stroke-width=".8"/>
-      <ellipse cx="60" cy="30" rx="32" ry="7" fill="url(#gd)"/></svg>
-    <div class="orb"><div class="in"><img src="img/globe-karcher.jpg" alt=""><i class="spk" style="left:28%;top:62%;animation-delay:0s"></i><i class="spk" style="left:70%;top:55%;animation-delay:1.2s"></i><i class="spk" style="left:52%;top:70%;animation-delay:2.3s"></i><i class="spk" style="left:80%;top:38%;animation-delay:0.6s"></i></div><i class="sh"></i><i class="gl"></i></div>
-    <svg class="front" viewBox="0 0 120 72" aria-hidden="true"><path d="M34 23V29A26 5.6 0 0 0 86 29V23A26 5.2 0 0 1 34 23Z" fill="url(#rd)"/>
-      <path d="M86 23A26 5.2 0 0 1 34 23" fill="none" stroke="#ffe7c4" stroke-width="1.2" stroke-linecap="round"/><path d="M38 30.5A24 4 0 0 0 82 30.5" fill="none" stroke="#7d1f0c" stroke-opacity=".5" stroke-width=".8"/></svg></section>
-  <section class="unit side" id="u3" style="--d:23;--x:86;--y:50.6" aria-label="Choisir ce jeu">
-    <div class="glow"></div><svg class="back" viewBox="0 0 120 72" aria-hidden="true"><ellipse cx="60" cy="59" rx="46" ry="5" fill="#000" opacity=".32" filter="url(#bl)"/>
-      <path d="M20 40V50A40 8.5 0 0 0 100 50V40Z" fill="url(#cr)"/><ellipse cx="60" cy="40" rx="40" ry="8.5" fill="url(#crt)"/>
-      <path d="M28 30V37A32 7 0 0 0 92 37V30Z" fill="url(#rd)"/><path d="M28 37A32 7 0 0 0 92 37" fill="none" stroke="#ffd9a6" stroke-opacity=".5" stroke-width=".8"/>
-      <ellipse cx="60" cy="30" rx="32" ry="7" fill="url(#gd)"/></svg>
-    <div class="orb"><div class="in"><img src="img/globe-prisme.jpg" alt=""><i class="spk" style="left:28%;top:62%;animation-delay:0s"></i><i class="spk" style="left:70%;top:55%;animation-delay:1.2s"></i><i class="spk" style="left:52%;top:70%;animation-delay:2.3s"></i><i class="spk" style="left:80%;top:38%;animation-delay:0.6s"></i></div><i class="sh"></i><i class="gl"></i></div>
-    <svg class="front" viewBox="0 0 120 72" aria-hidden="true"><path d="M34 23V29A26 5.6 0 0 0 86 29V23A26 5.2 0 0 1 34 23Z" fill="url(#rd)"/>
-      <path d="M86 23A26 5.2 0 0 1 34 23" fill="none" stroke="#ffe7c4" stroke-width="1.2" stroke-linecap="round"/><path d="M38 30.5A24 4 0 0 0 82 30.5" fill="none" stroke="#7d1f0c" stroke-opacity=".5" stroke-width=".8"/></svg></section>
-  <section class="unit" id="u1" style="--d:60;--x:50;--y:22.4" aria-label="Jeu à la une">
-    <div class="glow"></div><svg class="back" viewBox="0 0 120 72" aria-hidden="true"><ellipse cx="60" cy="59" rx="46" ry="5" fill="#000" opacity=".32" filter="url(#bl)"/>
-      <path d="M20 40V50A40 8.5 0 0 0 100 50V40Z" fill="url(#cr)"/><ellipse cx="60" cy="40" rx="40" ry="8.5" fill="url(#crt)"/>
-      <path d="M28 30V37A32 7 0 0 0 92 37V30Z" fill="url(#rd)"/><path d="M28 37A32 7 0 0 0 92 37" fill="none" stroke="#ffd9a6" stroke-opacity=".5" stroke-width=".8"/>
-      <ellipse cx="60" cy="30" rx="32" ry="7" fill="url(#gd)"/></svg>
-    <div class="orb" id="open1" role="button" aria-label="Jouer"><div class="in"><img src="img/globe-astromine.jpg" alt=""><i class="spk" style="left:28%;top:62%;animation-delay:0s"></i><i class="spk" style="left:70%;top:55%;animation-delay:1.2s"></i><i class="spk" style="left:52%;top:70%;animation-delay:2.3s"></i><i class="spk" style="left:80%;top:38%;animation-delay:0.6s"></i></div><i class="sh"></i><i class="gl"></i></div>
-    <svg class="front" viewBox="0 0 120 72" aria-hidden="true"><path d="M34 23V29A26 5.6 0 0 0 86 29V23A26 5.2 0 0 1 34 23Z" fill="url(#rd)"/>
-      <path d="M86 23A26 5.2 0 0 1 34 23" fill="none" stroke="#ffe7c4" stroke-width="1.2" stroke-linecap="round"/><path d="M38 30.5A24 4 0 0 0 82 30.5" fill="none" stroke="#7d1f0c" stroke-opacity=".5" stroke-width=".8"/></svg></section>
-  <div class="label" id="l1"><b>ASTROMINE</b><small id="st1">Minage · Construction</small></div>
-  <button class="play" id="play1" type="button">JOUER</button>
-  <div class="label sm" id="l2"><b>KARCHER</b></div><div class="label sm" id="l3"><b>PRISME</b></div>
-  <div id="pg"><button id="pgL" type="button" aria-label="Jeux précédents">‹</button><span>Autres jeux <b id="pgN">1 / 3</b></span><button id="pgR" type="button" aria-label="Jeux suivants">›</button></div>
-    <div id="foot" class="abs"><button id="inst" type="button" hidden>Installer l'appli</button></div>
-  <div id="ver">AWE Games · v6.4</div>
-</main>
+  <section id="top">
+    <div class="tile" id="hero" role="button" style="--i:0">
+      <div class="art"><img class="l" alt=""><img class="d" alt=""></div>
+      <div class="txt"><div class="k">Continuer</div><div class="name" id="hn">ASTROMINE</div><div class="sub" id="hs"></div></div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg></span>
+    </div>
+    <div id="col">
+      <div class="tile" id="defi" role="button" style="--i:1">
+        <div class="art"><img class="l" src="img/home/defi-clair.jpg" alt=""><img class="d" src="img/home/defi-sombre.jpg" alt=""></div>
+        <div class="txt"><div class="name">Défi du jour</div><div class="cd" id="cd">--</div><div class="g" id="dg"></div></div>
+      </div>
+      <div class="tile" id="info" style="--i:2">
+        <div class="txt"><div class="name" id="in1">8 jeux</div><div class="sub" id="in2"></div><button id="inst" type="button" hidden>Installer l'appli</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="grid"></section>
+  <footer id="ver">AWE Games · v7.0</footer>
+</div>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
   <h2 id="sht">Installer AWE Games</h2>
@@ -170,60 +148,71 @@ body.go #u1 .orb{animation:none;transform:scale(2.6);transition:transform .55s c
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-// v5 : trois jeux ; celui de la grande boule est « à la une », on touche une petite boule pour l'y mettre
 const fmt=m=>(m>=1e9?(m/1e9).toFixed(1)+' Md':m>=1e6?(m/1e6).toFixed(1)+' M':m>=1e3?(m/1e3).toFixed(1)+' k':Math.round(m)+'').replace('.0','').replace('.',',');
+// v7 : accueil en grille ; chaque jeu = une maquette sur socle (version claire et version sombre)
 const G={
-  astromine:{name:'ASTROMINE',sub:'Minage · Construction',img:'img/globe-astromine.jpg',url:'astromine/index.html#awe',btn:'JOUER'},
-  karcher:{name:'KARCHER',sub:'Nettoyage · Lofi',img:'img/globe-karcher.jpg',url:'karcher/index.html#awe',btn:'JOUER'},
-  prisme:{name:'PRISME',sub:'Empile la lumière',img:'img/globe-prisme.jpg',url:'prisme/index.html#awe',btn:'JOUER'},
-  elixir:{name:'ÉLIXIR',sub:'Fioles · Apothicaire',img:'img/globe-elixir.jpg',url:'elixir/index.html#awe',btn:'JOUER'},
-  maquette:{name:'MAQUETTE',sub:'Avale la ville en papier',img:'img/globe-maquette.jpg',url:'maquette/index.html#awe',btn:'JOUER'},
-  argile:{name:'ARGILE',sub:'Tour de potier',img:'img/globe-argile.jpg',url:'argile/index.html#awe',btn:'JOUER'},
-  ricochet:{name:'RICOCHET',sub:'Dessine la lumière',img:'img/globe-ricochet.jpg',url:'ricochet/index.html#awe',btn:'JOUER'},
-  lumen:{name:'LUMEN',sub:'Libère les tubes de verre',img:'img/globe-lumen.jpg',url:'lumen/index.html#awe',btn:'JOUER'}};
-// progression lue dans la sauvegarde de chaque jeu
-try{ const s=JSON.parse(localStorage.getItem('astromine3d-save-v1')||'null');
-  if(s&&s.up&&(s.v|0)>=33){ const m=s.money||0; G.astromine.sub=m>=1?'Partie en cours · '+fmt(m):'Partie en cours'; G.astromine.btn='CONTINUER'; } }catch(e){}
-try{ const k=JSON.parse(localStorage.getItem('karcher.save')||'null'); if(k&&k.m){ const n=k.m.filter(x=>x&&x.stars>0).length;
-  if(n>0){ G.karcher.sub=n>=k.m.length?'Toutes les missions terminées':'Mission '+(n+1)+' sur '+k.m.length; G.karcher.btn='CONTINUER'; } } }catch(e){}
-try{ const q=JSON.parse(localStorage.getItem('prisme.save')||'null'); if(q&&q.best>0){ G.prisme.sub='Record · '+q.best+' étages'; } }catch(e){}
-try{ const q=JSON.parse(localStorage.getItem('elixir.save')||'null'); if(q&&q.lvl>1){ G.elixir.sub='Fiole n° '+q.lvl; G.elixir.btn='CONTINUER'; } }catch(e){}
-try{ const q=JSON.parse(localStorage.getItem('maquette.save')||'null'); if(q&&q.best&&q.best[q.q]){ G.maquette.sub='Quartier '+q.q+' · '+q.best[q.q]+' %'; } }catch(e){}
-try{ const q=JSON.parse(localStorage.getItem('argile.save')||'null'); if(q&&q.order>1){ G.argile.sub='Commande n° '+q.order; G.argile.btn='CONTINUER'; } }catch(e){}
-try{ const q=JSON.parse(localStorage.getItem('lumen_settings')||'null'); if(q&&q.level>1){ G.lumen.sub='Niveau '+q.level+(q.lumens?' · '+q.lumens+' lumens':''); G.lumen.btn='CONTINUER'; } }catch(e){}
-try{ const q=JSON.parse(localStorage.getItem('ricochet2.save')||'null'); if(q&&q.lvl>1){ G.ricochet.sub='Niveau '+q.lvl+' sur 12'; G.ricochet.btn='CONTINUER'; } }catch(e){}
-// v6.3 : huit jeux (LUMEN ajouté) ; les deux petites boules montrent les autres jeux, deux par deux
-let order=['astromine','karcher','prisme','elixir','maquette','argile','ricochet','lumen'],win=0; const NR=order.length-1,side=j=>1+((win+j)%NR+NR)%NR;
-try{ const f=localStorage.getItem('awe.une'); if(G[f]){ order=[f,...order.filter(x=>x!==f)]; } }catch(e){}
-const img=u=>$(u).querySelector('.in img');
-const paint=()=>{ const f=G[order[0]];
-  img('u1').src=f.img; $('l1').querySelector('b').textContent=f.name; $('st1').textContent=f.sub; $('play1').textContent=f.btn;
-  img('u2').src=G[order[side(0)]].img; $('l2').querySelector('b').textContent=G[order[side(0)]].name;
-  img('u3').src=G[order[side(1)]].img; $('l3').querySelector('b').textContent=G[order[side(1)]].name;
-  $('pgN').textContent=(Math.floor(((win%NR)+NR)%NR/2)+1)+' / '+Math.ceil(NR/2);
-  $('open1').setAttribute('aria-label','Jouer à '+f.name.charAt(0)+f.name.slice(1).toLowerCase()); };
-paint();
-let busy=false;
-const pick=i=>()=>{ if(busy||going)return; busy=true; const u='u'+(i+1);
-  $('u1').classList.add('out'); $(u).classList.add('out'); document.body.classList.add('fade');
-  setTimeout(()=>{ const k=side(i-1); [order[0],order[k]]=[order[k],order[0]]; try{localStorage.setItem('awe.une',order[0])}catch(e){} paint();
-    requestAnimationFrame(()=>{ $('u1').classList.remove('out'); $(u).classList.remove('out'); document.body.classList.remove('fade'); setTimeout(()=>busy=false,240); }); },230); };
-$('u2').querySelector('.orb').onclick=pick(1); $('u3').querySelector('.orb').onclick=pick(2);
-const turn=d=>()=>{ if(busy||going)return; busy=true; $('u2').classList.add('out'); $('u3').classList.add('out'); setTimeout(()=>{ win=((win+d*2)%NR+NR)%NR; paint(); requestAnimationFrame(()=>{ $('u2').classList.remove('out'); $('u3').classList.remove('out'); setTimeout(()=>busy=false,240); }); },230); };
-$('pgL').onclick=turn(-1); $('pgR').onclick=turn(1);
-let sx0=null; addEventListener('touchstart',e=>{ sx0=e.touches[0].clientX; },{passive:true}); addEventListener('touchend',e=>{ if(sx0==null)return; const d=e.changedTouches[0].clientX-sx0; sx0=null; if(Math.abs(d)>60)turn(d<0?1:-1)(); },{passive:true});
+  astromine:{name:'ASTROMINE',sub:'Minage lunaire',short:'Minage lunaire',c:'#4F7CFF',url:'astromine/index.html#awe'},
+  karcher:{name:'KARCHER',sub:'Nettoyage sous pression',short:'Haute pression',c:'#F5B301',url:'karcher/index.html#awe'},
+  prisme:{name:'PRISME',sub:'Jeu de lumière',short:'Lumière',c:'linear-gradient(90deg,#ff4d6d,#ffb020,#3ddc84,#3aa0ff,#a46bff)',url:'prisme/index.html#awe'},
+  elixir:{name:'ÉLIXIR',sub:'Alchimie des couleurs',short:'Alchimie',c:'#9B5CFF',url:'elixir/index.html#awe'},
+  maquette:{name:'MAQUETTE',sub:'Trou noir urbain',short:'Trou noir',c:'#7C8798',url:'maquette/index.html#awe'},
+  argile:{name:'ARGILE',sub:'Atelier de poterie',short:'Poterie',c:'#C9703D',url:'argile/index.html#awe'},
+  ricochet:{name:'RICOCHET',sub:'Parcours nocturne',short:'Parcours néon',c:'#FF4FA3',url:'ricochet/index.html#awe'},
+  lumen:{name:'LUMEN',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'}};
+const ALL=Object.keys(G);
+// progression lue dans la sauvegarde de chaque jeu (« p » = en cours)
+const J=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
+let s;
+if((s=J('astromine3d-save-v1'))&&s.up&&(s.v|0)>=33){ G.astromine.prog=(s.money>=1?'Partie en cours · '+fmt(s.money):'Partie en cours'); }
+if((s=J('karcher.save'))&&s.m){ const n=s.m.filter(x=>x&&x.stars>0).length; if(n>0) G.karcher.prog=n>=s.m.length?'Toutes les missions finies':'Mission '+(n+1)+' sur '+s.m.length; }
+if((s=J('prisme.save'))&&s.best>0) G.prisme.prog='Record · '+s.best+' étages';
+if((s=J('elixir.save'))&&s.lvl>1) G.elixir.prog='Fiole n° '+s.lvl;
+if((s=J('maquette.save'))&&s.best&&s.best[s.q]) G.maquette.prog='Quartier '+s.q+' · '+s.best[s.q]+' %';
+if((s=J('argile.save'))&&s.order>1) G.argile.prog='Commande n° '+s.order;
+if((s=J('ricochet2.save'))&&s.lvl>1) G.ricochet.prog='Niveau '+s.lvl+' sur 12';
+if((s=J('lumen_settings'))&&s.level>1) G.lumen.prog='Niveau '+s.level+(s.lumens?' · '+s.lumens+' lumens':'');
+const art=(el,k)=>{ const i=el.querySelectorAll('.art img'); i[0].src='img/home/'+k+'-clair.jpg'; i[1].src='img/home/'+k+'-sombre.jpg'; };
+// jeu à reprendre : le dernier lancé (sinon l'ancien jeu « à la une », sinon Astromine)
+let last=null; try{ last=localStorage.getItem('awe.last')||localStorage.getItem('awe.une'); }catch(e){}
+if(!G[last]) last=ALL.find(k=>G[k].prog)||'astromine';
+$('hn').textContent=G[last].name; $('hs').textContent=G[last].prog||G[last].sub; art($('hero'),last); $('hero').style.setProperty('--c',G[last].c);
+$('hero').setAttribute('aria-label','Continuer '+G[last].name);
+$('hero').onclick=()=>go(last,$('hero'));
+// grille : les sept autres jeux (2 + 2 + 3)
+const rest=ALL.filter(k=>k!==last);
+rest.forEach((k,n)=>{ const t=document.createElement('div'); t.className='tile'+(n>=4?' s3':''); t.setAttribute('role','button'); t.setAttribute('aria-label','Jouer à '+G[k].name);
+  t.style.cssText='--i:'+(n+3)+';--c:'+G[k].c;
+  t.innerHTML='<div class="art"><img class="l" alt="" loading="lazy"><img class="d" alt="" loading="lazy"></div><div class="txt"><div class="name"></div><div class="sub"></div></div>';
+  t.querySelector('.name').textContent=G[k].name; t.querySelector('.sub').textContent=G[k].prog||(n>=4?G[k].short:G[k].sub); art(t,k);
+  t.onclick=()=>go(k,t); $('grid').appendChild(t); });
+// défi du jour : un jeu différent chaque jour, compte à rebours jusqu'à minuit
+const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5), dk=ALL[(day*5+3)%ALL.length];
+$('dg').textContent=G[dk].name; $('defi').style.setProperty('--c',G[dk].c); $('defi').setAttribute('aria-label','Défi du jour : '+G[dk].name);
+$('defi').onclick=()=>go(dk,$('defi'));
+const tick=()=>{ const n=new Date(),m=new Date(n); m.setHours(24,0,0,0); const r=Math.max(0,m-n),h=Math.floor(r/36e5),mn=Math.floor(r%36e5/6e4); $('cd').textContent=h+'h '+String(mn).padStart(2,'0')+'m'; };
+tick(); setInterval(tick,30000);
+// tuile d'infos : jeux commencés
+const started=ALL.filter(k=>G[k].prog).length;
+$('in1').textContent=started?started+' / 8 jeux':'8 jeux'; $('in2').textContent=started?'commencés':'à découvrir';
+$('info').style.setProperty('--p',(started/8*100)+'%');
+// thème clair / sombre
+const setTheme=t=>{ document.documentElement.dataset.theme=t; try{localStorage.setItem('awe.theme',t)}catch(e){}
+  $('tc').content=t==='dark'?'#080C18':'#F4F5F7'; $('sbs').content=t==='dark'?'black':'default';
+  $('theme').setAttribute('aria-label',t==='dark'?'Passer en mode clair':'Passer en mode sombre'); };
+setTheme(document.documentElement.dataset.theme);
+$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 // lancement avec un petit passage
 let going=false;
-const go=()=>{ if(going||busy)return; going=true; document.body.classList.add('go'); const url=G[order[0]].url; setTimeout(()=>{ try{sessionStorage.setItem('awe','1')}catch(e){} location.href=url; },560); };
-$('play1').onclick=go; $('open1').onclick=go;
-addEventListener('pageshow',e=>{ if(e.persisted){ going=false; document.body.classList.remove('go'); } });
+function go(k,el){ if(going)return; going=true; try{ localStorage.setItem('awe.last',k); sessionStorage.setItem('awe','1'); }catch(e){}
+  el.classList.add('launch'); document.body.classList.add('go'); setTimeout(()=>{ location.href=G[k].url; },420); }
+addEventListener('pageshow',e=>{ if(e.persisted){ going=false; document.body.classList.remove('go'); document.querySelectorAll('.launch').forEach(x=>x.classList.remove('launch')); } });
 // installation sur l'écran d'accueil
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; if(!standalone)$('inst').hidden=false; });
 if(!standalone&&ios)$('inst').hidden=false;
-$('inst').onclick=async()=>{
+$('inst').onclick=async e=>{ e.stopPropagation();
   if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; return; }
   $('steps').innerHTML=ios?'<li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (carré avec une flèche).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li>'
     :'<li>Ouvre le menu du navigateur (⋮).</li><li>Choisis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</li>';
@@ -232,7 +221,6 @@ $('shok').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{ if(e.target.id==='sheet')$('sheet').classList.remove('on'); };
 // fonctionnement hors ligne
 if('serviceWorker' in navigator&&location.protocol==='https:'){ try{
-  // v3.1 : quand une nouvelle version de l'appli prend la main, la page se recharge une fois pour l'afficher tout de suite
   const had=!!navigator.serviceWorker.controller; let done=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had&&!done){ done=true; location.reload(); } });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{ reg.update().catch(()=>{}); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible')reg.update().catch(()=>{}); }); }).catch(()=>{});
