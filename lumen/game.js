@@ -1,4 +1,4 @@
-// LUMEN v0.10 — une seule progression : niveau 1 en grille, puis le cube dès le niveau 2 · v0.9 — flèches 2D dessinées sur les faces du cube · v0.8 — mode Cube 3D (une grille de flèches par face) · v0.7 mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
+// LUMEN v0.11 — écran de chargement des sons · v0.10 — une seule progression : niveau 1 en grille, puis le cube dès le niveau 2 · v0.9 — flèches 2D dessinées sur les faces du cube · v0.8 — mode Cube 3D (une grille de flèches par face) · v0.7 mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -70,6 +70,21 @@ const MIX = { tok:1.65, zip:3.8, pop:1.95, coin:1.9, pluck:1.9, glass:1.6, hum:.
   s:{ heart_lost:.77, menu_ignite:1.4, ui_tap:1.5, ui_toggle_on:.66, ui_toggle_off:.66, neon_blocked:.92, arrow_error:.92 } };
 let AC=null, master, sfxBus, musBus, verb, echo, buffers={}, musicEl=null, musicNode=null, humSrc=null;
 const SAMPLES = ['arrow_laser','arrow_laser2','arrow_sweep','arrow_error','neon_click','slide_whoosh','neon_blocked','heart_lost','menu_ignite','ambience_neon_hum_loop','ui_tap','ui_toggle_on','ui_toggle_off'];
+// v0.11 : écran « Chargement des sons… » (même règle que le socle AWE) : les effets sont téléchargés dès l'ouverture, prêts au premier geste ; 0,45 s mini, 6 s maxi ; la musique se précharge ensuite sans bloquer
+const PRE = {};
+SAMPLES.forEach(n => { PRE[n] = fetch('audio/'+n+'.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }); PRE[n].catch(()=>{}); });
+(function(){
+  const go = () => {
+    const ov = document.createElement('div'); ov.id = 'lload'; ov.setAttribute('role','status');
+    ov.innerHTML = '<div class="lt">LUMEN</div><div class="lb"><i></i></div><div class="ls">Chargement des sons…</div>'; document.body.appendChild(ov);
+    let n = 0, done = false; const tot = SAMPLES.length, t0 = performance.now();
+    const end = () => { if (done) return; done = true; setTimeout(() => { ov.classList.add('off'); setTimeout(() => ov.remove(), 450);
+      let tr = 0; try { tr = S.track || 0; } catch(e){} fetch(TRACKS[tr].f).then(r=>r.blob()).catch(()=>{}); }, Math.max(0, 450 - (performance.now() - t0))); };
+    const one = () => { n++; ov.querySelector('i').style.width = Math.round(n/tot*100) + '%'; if (n >= tot) end(); };
+    Object.values(PRE).forEach(p => p.then(one, one)); setTimeout(end, 6000);
+  };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
 function initAudio(){
   if (AC) { if (AC.state==='suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ return; }
@@ -89,7 +104,7 @@ function initAudio(){
   const ef = AC.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 3200;
   echo.connect(ef); ef.connect(fb); fb.connect(echo); ef.connect(eg); eg.connect(sfxBus);
   applyVolumes();
-  SAMPLES.forEach(n => fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{ buffers[n]=buf; if(n==='ambience_neon_hum_loop') startHum(); }).catch(()=>{}));
+  SAMPLES.forEach(n => (PRE[n]||Promise.reject()).catch(()=>fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer())).then(b=>AC.decodeAudioData(b.slice(0))).then(buf=>{ buffers[n]=buf; if(n==='ambience_neon_hum_loop') startHum(); }).catch(()=>{}));
   startMusic();
 }
 let duckV = 1;

@@ -25,6 +25,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 h1{margin:0;font:700 clamp(56px,17vw,84px)/1 Outfit;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.85);
  background:linear-gradient(100deg,#ff4d6d,#ffb347,#ffe66d,#5dfc8d,#4dd8ff,#7b6dff,#ff5df2);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(160,140,255,.55)) drop-shadow(0 0 40px rgba(255,90,200,.25))}
 
+/* ===== Chargement des sons (v0.11) ===== */
+#lload{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 40%,#2a0b54,#12052a 70%);color:#f5ecff;transition:opacity .45s}
+#lload.off{opacity:0;pointer-events:none}
+#lload .lt{font:700 34px/1 Orbitron,Outfit,system-ui,sans-serif;letter-spacing:.22em;text-shadow:0 0 18px #ff4fd8,0 0 4px #7ee9ff}
+#lload .lb{width:min(60vw,240px);height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+#lload .lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ee9ff,#ff4fd8);box-shadow:0 0 10px #ff4fd8;transition:width .2s}
+#lload .ls{font:500 13px Outfit,system-ui,sans-serif;letter-spacing:.06em;color:#c9a8f0}
 /* ===== Style Synthwave (v0.4) ===== */
 #sky{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:0}
 #crt{position:fixed;inset:0;pointer-events:none;z-index:4;display:none;
@@ -128,7 +135,7 @@ body.synth .badge{background:#ff3fa4;border-color:#fff}
  <button class="btn" id="bSet">RÉGLAGES</button>
  <button class="btn gone" id="bHub">← AWE GAMES</button>
  <div class="meta" id="menuMeta"></div>
- <div id="ver">LUMEN v0.10</div>
+ <div id="ver">LUMEN v0.11</div>
 </section>
 
 <style>
