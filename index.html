@@ -50,17 +50,17 @@ h1 i{color:var(--red);font-style:normal}
 .tile .art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .vit{background:#0E1526;color:#F4F6FB}
 .vit .sub{color:#AAB3C7}
-.vit .art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(14,21,38,.92) 0%,rgba(14,21,38,.55) 26%,rgba(14,21,38,0) 46%)}
+.vit .art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(14,21,38,.94) 0%,rgba(14,21,38,.62) 30%,rgba(14,21,38,0) 54%)}
 .tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1.32)) translateY(var(--ty,7%))}
 .txt{position:relative;z-index:2}
 .name{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
 .sub{margin-top:3px;font-size:13px;font-weight:500;color:var(--sub);line-height:1.25;transition:color .35s}
-.chip{display:inline-block;margin-top:7px;padding:3px 8px 3px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.chip:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 5px 1px 0;background:var(--c,var(--red))}
-#grid .tile.s3 .chip{font-size:9px;letter-spacing:.02em;padding:3px 6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;margin-top:5px;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.chip:before{content:"";width:5px;height:5px;border-radius:50%;margin-right:5px;background:var(--c,var(--red))}
+#grid .tile.s3 .chip{font-size:9px;letter-spacing:.05em;margin-top:4px}
 .chip{white-space:nowrap}
 #defi .g{text-shadow:0 1px 6px rgba(8,12,24,1),0 0 2px rgba(8,12,24,1)}
-.vit .txt .name,.vit .txt .sub,.vit .txt .k,.vit .txt .cd{text-shadow:0 1px 8px rgba(8,12,24,.9)}
+.vit .txt .name,.vit .txt .sub,.vit .txt .k,.vit .txt .cd,.vit .chip{text-shadow:0 1px 8px rgba(8,12,24,.95),0 0 3px rgba(8,12,24,.9)}
 
 /* ligne du haut */
 #top{display:grid;grid-template-columns:1.72fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
@@ -141,7 +141,7 @@ body.go #warp{opacity:1}
   </section>
 
   <section id="grid"></section>
-  <footer id="ver">AWE Games · v7.1</footer>
+  <footer id="ver">AWE Games · v7.2</footer>
 </div>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
@@ -190,7 +190,7 @@ const rest=ALL.filter(k=>k!==last);
 rest.forEach((k,n)=>{ const t=document.createElement('div'); t.className='tile vit'+(n>=4?' s3':''); t.setAttribute('role','button'); t.setAttribute('aria-label','Jouer à '+G[k].name);
   t.style.cssText='--i:'+(n+3)+';--c:'+G[k].c;
   t.innerHTML='<div class="art"><img alt="" loading="lazy"></div><div class="txt"><div class="name"></div><div class="sub"></div><span class="chip"></span></div>';
-  t.querySelector('.name').textContent=G[k].name; t.querySelector('.chip').textContent=G[k].genre; t.querySelector('.sub').textContent=G[k].prog||(n>=4?G[k].short:G[k].sub); art(t,k);
+  t.querySelector('.name').textContent=G[k].name; t.querySelector('.chip').textContent=G[k].genre; t.querySelector('.sub').textContent=G[k].prog||G[k].short; art(t,k);
   t.onclick=()=>go(k,t); $('grid').appendChild(t); });
 // défi du jour : un jeu différent chaque jour, compte à rebours jusqu'à minuit
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5), dk=ALL[(day*5+3)%ALL.length];
