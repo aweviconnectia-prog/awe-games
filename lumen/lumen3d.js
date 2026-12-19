@@ -23,8 +23,9 @@ const FACES = [
 
 // ---------- Progression ----------
 export function levelFor(n){
-  const N = Math.min(4 + Math.floor((n-1)/2), 9);           // taille d'une face : 4,4,5,5,6,6,7,7,8,8,9…
-  const maxLen = Math.min(4 + Math.floor(n/2), 11);          // tracés de plus en plus longs
+  const SIZES = [4,5,5,6,6,7,7,8,8,9];                      // taille d'une face selon le cube (niveau du jeu − 1)
+  const N = SIZES[Math.min(n, SIZES.length) - 1];
+  const maxLen = 3 + Math.floor((N - 4)/2);                  // tracés un peu plus longs sur les grands cubes
   const pBest = Math.min(.92, .35 + n*.06);                  // tendance à bloquer les flèches libres
   const tries = Math.min(4 + n*3, 40);
   return { N, maxLen, pBest, tries, turnP: .45, name: 'CUBE ' + N + '×' + N };

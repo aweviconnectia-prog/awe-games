@@ -1,4 +1,4 @@
-// LUMEN v0.9 — flèches 2D dessinées sur les faces du cube · v0.8 — mode Cube 3D (une grille de flèches par face) · v0.7 mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
+// LUMEN v0.10 — une seule progression : niveau 1 en grille, puis le cube dès le niveau 2 · v0.9 — flèches 2D dessinées sur les faces du cube · v0.8 — mode Cube 3D (une grille de flèches par face) · v0.7 mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -271,7 +271,7 @@ let cell = 30, ox = 0, oy = 0, dpr = 1;
 const anims = []; const parts = [];
 
 function newGame(kind, n){
-  if (kind === 'shape') return newShape(n);
+  if (kind === 'shape' || (kind === 'level' && n >= 2)) return newShape(n);
   if (window.L3D) L3D.stop(); cv.classList.remove('fx');
   const daily = kind === 'daily';
   const d = new Date(); const dkey = d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
@@ -388,13 +388,13 @@ function applyTheme(){ document.body.classList.toggle('synth', SYN()); drawStati
 // ---------- Mode Formes 3D ----------
 function load3D(){ return window.L3D ? Promise.resolve() : new Promise(res => addEventListener('l3d-ready', res, { once:true })); }
 async function newShape(n){
-  $('lvl').textContent = 'CUBE ' + n; $('left').textContent = 'Chargement…';
-  G = { kind:'shape', n, dim3:true, lines:[], removed:[], errors:0, hearts:3, hints:3, combo:0, chrono: S.mode==='chrono', time:0, limit:60, over:false, paused:false, hintLine:-1, flash:{}, earned:0 };
+  $('lvl').textContent = 'NIVEAU ' + n; $('left').textContent = 'Chargement…';
+  G = { kind:'level', n, dim3:true, lines:[], removed:[], errors:0, hearts:3, hints:3, combo:0, chrono: S.mode==='chrono', time:0, limit:60, over:false, paused:false, hintLine:-1, flash:{}, earned:0 };
   show('game'); cv.classList.add('fx'); renderHearts(); updWallet(); anims.length = 0; parts.length = 0; floats.length = 0;
   await load3D();
-  const info = L3D.start(n, G);
+  const info = L3D.start(n - 1, G);   // niveau 2 = premier cube
   G.limit = Math.round(info.count*3 + 30);
-  $('lvl').textContent = 'CUBE ' + n + ' · ' + info.name.split(' ')[1];
+  $('lvl').textContent = 'NIVEAU ' + n + ' · CUBE ' + info.name.split(' ')[1];
   $('hintN').textContent = G.hints; $('timer').textContent = G.chrono ? fmt(G.limit) : '';
   updLeft(); layout(); AIDE.first(); AIDE.act();
   if (!store.get('tipcube', 0)) { store.set('tipcube', 1); setTimeout(()=>AIDE.say('Chaque face du cube a ses flèches. Fais tourner le cube avec ton pouce, pince pour zoomer, puis touche une flèche : elle sort si rien ne la bloque jusqu\'au bord de sa face.'), 600); }
@@ -747,12 +747,11 @@ function endModal(win, s, why){
 function show(id){ if (id !== 'game' && window.L3D) { L3D.stop(); cv.classList.remove('fx'); } document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if (id==='game') requestAnimationFrame(layout); if (id==='menu') menuMeta(); }
 function menuMeta(){
   const total = Object.values(S.stars).reduce((a,b)=>a+b,0);
-  $('menuMeta').textContent = `Grilles : niveau ${S.level} · Cube 3D : ${S.level3} · ${total} étoile${total>1?'s':''}`; updWallet();
+  $('menuMeta').textContent = `Niveau ${S.level} · ${total} étoile${total>1?'s':''}`; updWallet();
   $('mZen').classList.toggle('on', S.mode==='zen'); $('mChrono').classList.toggle('on', S.mode==='chrono');
 }
 const tap = (id, fn, snd='ui_tap') => $(id).addEventListener('click', () => { initAudio(); if (snd) play(snd, .5); fn(); });
 tap('bPlay', () => { play('menu_ignite', .45); newGame('level', S.level); }, null);
-tap('b3d', () => { play('menu_ignite', .45); newGame('shape', S.level3); }, null);
 tap('bDaily', () => { play('menu_ignite', .45); newGame('daily', 0); }, null);
 tap('mZen', () => { S.mode='zen'; save(); menuMeta(); });
 tap('mChrono', () => { S.mode='chrono'; save(); menuMeta(); });
