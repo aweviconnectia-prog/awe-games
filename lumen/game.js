@@ -1,4 +1,4 @@
-// LUMEN v0.2 — intégré à AWE Games
+// LUMEN v0.3 — intégré à AWE Games (règles du jeu + astuces, volumes partagés)
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -53,7 +53,8 @@ const store = {
   set(k, v){ try { localStorage.setItem('lumen_'+k, JSON.stringify(v)); } catch(e){} }
 };
 const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{} }, store.get('settings', {}));
-const save = () => store.set('settings', S);
+const save = () => { store.set('settings', S); try { localStorage.setItem('awe.vol', JSON.stringify({ m:S.mus/100, s:S.sfx/100 })); } catch(e){} };
+try { const v = JSON.parse(localStorage.getItem('awe.vol')); if (v && v.m>=0 && v.m<=1 && v.s>=0 && v.s<=1) { S.mus = Math.round(v.m*100); S.sfx = Math.round(v.s*100); } } catch(e){}
 
 // ---------- Audio ----------
 const TRACKS = [
@@ -124,6 +125,36 @@ function glass(step, gain=.5, when=0, pan=0){
 }
 function vib(p){ if (S.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch(e){} } }
 
+/* ---------- aide : fiche « règles du jeu » et astuces (module partagé des jeux AWE) ---------- */
+const AIDE=(()=>{ let C=null,box,toast,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false; const now=()=>performance.now()/1000;
+  function init(c){ C=c; wait=c.idle||40; const t=c.theme,s=document.createElement('style');
+    s.textContent='#regles{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}#regles.off{opacity:0;pointer-events:none}#regles.off *{pointer-events:none!important}'
+     +'#regles .rc{width:min(340px,100%);max-height:86vh;overflow:auto;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:'+t.r+';padding:22px 20px 18px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto}'
+     +'#regles .rk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:'+t.ac+';text-align:center}#regles .rt{font-size:26px;font-weight:700;text-align:center;margin:4px 0 14px;line-height:1.1}'
+     +'#regles ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:11px}#regles li{counter-increment:r;position:relative;padding-left:36px;font-size:15px;line-height:1.38;letter-spacing:0;text-transform:none}'
+     +'#regles li::before{content:counter(r);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:'+t.ac+';color:'+t.on+';font-size:13px;font-weight:700;display:grid;place-items:center}'
+     +'#regles .rok{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:30px;background:'+t.ac+';color:'+t.on+';font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;pointer-events:auto}'
+     +'#astuce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + '+t.top+'px);transform:translateX(-50%);z-index:25;width:max-content;max-width:min(340px,calc(100% - 28px));box-sizing:border-box;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:14px;padding:9px 14px 10px;font-size:14px;line-height:1.32;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:auto;cursor:pointer}'
+     +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+t.ac+';margin-bottom:2px;font-weight:700}';
+    document.head.appendChild(s);
+    box=document.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');
+    box.innerHTML='<div class="rc"><div class="rk">Règles du jeu</div><div class="rt">'+c.title+'</div><ol>'+c.rules.map(r=>'<li>'+r+'</li>').join('')+'</ol><button type="button" class="rok">Compris</button></div>';
+    document.body.appendChild(box); box.querySelector('.rok').onclick=close; box.addEventListener('pointerdown',e=>{ if(e.target===box)close(); });
+    toast=document.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=()=>toast.classList.add('off'); document.body.appendChild(toast);
+    try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
+    if(!window.__KTEST)setInterval(tick,1000); }
+  function rules(){ box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
+  function close(){ box.classList.add('off'); idle=0; }
+  const open=()=>!!box&&!box.classList.contains('off');
+  function first(){ idle=0; misses=0; if(!seen&&!window.__KTEST)rules(); }
+  function say(txt){ toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(()=>toast.classList.add('off'),8000); lastTip=now(); }
+  function tip(i,force){ if(!C||open()||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
+  function act(){ idle=0; wait=C?C.idle||40:40; }
+  function miss(n){ if(++misses>=(n||3)){ misses=0; tip(); } }
+  function tick(){ if(!C||!C.playing||!C.playing()||open()||document.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
+  return {init,rules,first,tip,say,act,miss,open,tick,get state(){ return {idle,wait,misses,ti,tipOn:!toast.classList.contains('off'),txt:toast.lastChild.textContent,rulesOn:open()}; }};
+})();
+
 // ---------- Game state ----------
 const cv = $('cv'), ctx = cv.getContext('2d');
 const stat = document.createElement('canvas'), sctx = stat.getContext('2d');
@@ -142,7 +173,7 @@ function newGame(kind, n){
   lv.lines.forEach(l => { l.hue = hueFor(l, P.W, P.H); l.path.forEach(([x,y]) => G.occ[y*P.W+x] = l.id); });
   $('lvl').textContent = daily ? 'DÉFI DU JOUR' : 'NIVEAU ' + n;
   $('hintN').textContent = G.hints;
-  renderHearts(); updLeft();
+  renderHearts(); updLeft(); AIDE.first(); AIDE.act();
   $('timer').textContent = G.chrono ? fmt(G.limit) : '';
   show('game'); layout();
 }
@@ -247,7 +278,8 @@ function rayInfo(l){
   while (true){ x+=dx; y+=dy; if (x<0||y<0||x>=G.W||y>=G.H) return { free:true, dist:k }; const o = G.occ[y*G.W+x]; if (o>=0) return { free:false, dist:k, hit:o }; k++; }
 }
 function tapAt(px, py){
-  if (!G || G.over || G.paused) return;
+  if (!G || G.over || G.paused || AIDE.open()) return;
+  AIDE.act();
   const x = Math.floor((px-ox)/cell), y = Math.floor((py-oy)/cell);
   if (x<0||y<0||x>=G.W||y>=G.H) return;
   let id = G.occ[y*G.W+x];
@@ -269,7 +301,7 @@ function tapAt(px, py){
     anims.push({ type:'out', line:l, pts:ext, len:pathLen(pts), s:0, v:0, t0:performance.now() });
     drawStatic(); updLeft();
   } else {
-    G.errors++; G.combo = 0; G.hearts--; renderHearts();
+    G.errors++; G.combo = 0; G.hearts--; renderHearts(); AIDE.miss(2);
     play('neon_blocked', .7, 1, pan); setTimeout(()=>play('heart_lost', .45), 160); vib([30,40,30]);
     const pts = linePts(l); const [dx,dy] = DIRS[l.dir]; const t = pts[pts.length-1];
     const bump = r.dist*cell + cell*.28;
@@ -302,7 +334,7 @@ function hint(){
 let last = performance.now();
 function frame(now){
   const dt = Math.min(.05, (now-last)/1000); last = now;
-  if (G && !G.paused && !G.over && $('game').classList.contains('on')){
+  if (G && !G.paused && !G.over && !AIDE.open() && $('game').classList.contains('on')){
     if (G.chrono){ G.time += dt; const left = G.limit - G.time; $('timer').textContent = fmt(left); $('timer').classList.toggle('low', left < 10); if (left <= 0) lose('Temps écoulé'); }
   }
   if (G && $('game').classList.contains('on')) render(now, dt);
@@ -422,6 +454,19 @@ let HUB=false; try{ HUB=/\/lumen\/(index\.html)?$/.test(location.pathname)||loca
 const toHub = () => { save(); if (musicEl) musicEl.pause(); location.href = '../index.html'; };
 if (HUB){ $('bHub').classList.remove('gone'); $('pHub').classList.remove('gone'); }
 tap('bHub', toHub); tap('pHub', toHub);
+AIDE.init({ id:'lumen', title:'Lumen', idle:45,
+  playing:()=>!!G && !G.over && !G.paused && $('game').classList.contains('on'),
+  theme:{ bg:'rgba(16,13,36,.96)', fg:'#eeeaff', ac:'#4dd8ff', on:'#0a0918', line:'rgba(180,160,255,.45)', r:'22px', top:118 },
+  rules:['Chaque tube de verre se termine par une flèche : touche-le pour l\'allumer.',
+    'Si rien ne se trouve entre sa flèche et le bord, il glisse le long de son tracé et sort de la grille.',
+    'S\'il est bloqué par un autre tube, il cogne et tu perds un cœur. Tu en as trois par niveau.',
+    'Vide toute la grille. Sans faute, c\'est trois étoiles. En mode Chrono, finis avant la fin du temps.'],
+  tips:['Commence par les tubes au bord dont la flèche pointe vers l\'extérieur.',
+    'Suis la ligne droite devant une flèche : si un autre tube la coupe, libère-le d\'abord.',
+    'Bloqué ? L\'ampoule fait clignoter un tube qui peut sortir.',
+    'La grille a toujours une solution, quel que soit l\'ordre que tu as suivi jusque-là.',
+    '« Annuler » remet le dernier tube sorti.'] });
+tap('pRules', () => { $('mPause').classList.remove('on'); G.paused = false; AIDE.rules(); });
 menuMeta();
 requestAnimationFrame(frame);
 window.__lumen = { generate, newGame, get G(){ return G; }, rayInfo, tapAt, cx, cy };
