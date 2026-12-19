@@ -1,4 +1,4 @@
-// LUMEN v0.8 — mode Cube 3D (une grille de flèches par face) · v0.7 mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
+// LUMEN v0.9 — flèches 2D dessinées sur les faces du cube · v0.8 — mode Cube 3D (une grille de flèches par face) · v0.7 mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -382,7 +382,7 @@ function buy(id, btn){
   const card = document.querySelector(`#shopGrid .item[data-k="${id}"]`); if (card){ card.classList.add('flash'); }
 }
 
-function applyTheme(){ document.body.classList.toggle('synth', SYN()); drawStatic(); }
+function applyTheme(){ document.body.classList.toggle('synth', SYN()); drawStatic(); if (window.L3D && L3D.redraw) L3D.redraw(); }
 
 
 // ---------- Mode Formes 3D ----------
@@ -405,7 +405,8 @@ window.LUMEN_CORE = {
   tick(i, pan){ if (S.pack === 'satis') zipTick(i, pan); },
   onOut(step, pan, x, y, hue){ if (S.pack === 'satis') popOut(step, pan); gainLumen(x, y, { hue }); vib(8); },
   onBlocked(pan){ G.errors++; G.combo = 0; G.hearts--; renderHearts(); AIDE.miss(2); arrowBlocked(pan); setTimeout(()=>play('heart_lost', .4), 180); vib([30,40,30]); if (G.hearts <= 0) setTimeout(()=>lose('Plus de cœurs'), 600); },
-  afterChange(){ updLeft(); }, checkWin: () => checkWin()
+  afterChange(){ updLeft(); }, checkWin: () => checkWin(),
+  draw2D(c, pts, hue, lit, alpha, red, cellPx){ const keep = cell; cell = cellPx; strokeGlass(c, pts, hue, lit, alpha, red ? 1 : 0); cell = keep; }
 };
 
 // ---------- Layout & drawing ----------
