@@ -48,23 +48,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ver{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 2px);left:0;right:0;text-align:center;font-size:10px;letter-spacing:.24em;color:rgba(242,228,196,.3);z-index:6;pointer-events:none}
 .gone{display:none!important}
 
-/* ---------- panneau pause / réglages ---------- */
 .rb{z-index:12}
-#set{z-index:30;flex-direction:column;align-items:center;justify-content:center;padding:22px;background:rgba(10,7,13,.82);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-.setc{display:flex;flex-direction:column;align-items:stretch;width:min(320px,100%);text-align:center;padding:26px 22px 20px;background:linear-gradient(rgba(34,24,40,.96),rgba(21,15,26,.96));border:1px solid rgba(208,168,92,.5);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 4px rgba(21,15,26,.9),inset 0 0 0 5px rgba(208,168,92,.22)}
-.setk{font-size:30px;font-style:italic;font-weight:500;color:var(--parch);letter-spacing:.04em;margin:0 0 14px}
-.setr{display:flex;align-items:center;gap:12px;padding:5px 0;color:var(--parch);font-size:14px;letter-spacing:.05em;cursor:pointer}
-.setr span{width:66px;text-align:left}
-.setr output{width:50px;white-space:nowrap;text-align:right;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
-.setr input{flex:1;min-width:0;height:34px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-x;pointer-events:auto;cursor:pointer;--p:50%}
-.setr input:focus{outline:none}
-.setr input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-.setr input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--brass) var(--p),rgba(242,228,196,.18) var(--p))}
-.setr input::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--brass) var(--p),rgba(242,228,196,.18) var(--p))}
-.setr input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:linear-gradient(#f0d595,#b98a3c);border:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.setr input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:linear-gradient(#f0d595,#b98a3c);border:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.setb{display:flex;flex-direction:column;align-items:center;margin-top:6px;}
-.setb .big{margin-top:12px}
 </style>
 </head>
 <body>
@@ -104,14 +88,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p id="gP"></p>
   <button class="lnk" id="bBack">Retour</button>
 </div>
-<div class="ov hide" id="set" role="dialog" aria-modal="true" aria-labelledby="setk"><div class="setc">
-  <div class="setk" id="setk">Pause</div>
-  <label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>
-  <label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>
-  <div class="setb"><button class="big" id="sResume">Reprendre</button><button class="lnk" id="sRules">Règles du jeu</button><button class="lnk" id="sTitle">Menu principal</button><button class="lnk gone" id="sHub">← AWE Games</button></div>
-</div></div>
-<div id="ver">ÉLIXIR · v0.4</div>
+<div id="ver">ÉLIXIR · v0.5</div>
 
+<script src="awe-base.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -234,7 +213,7 @@ const SFX=['pour','glug','put','cork','chime','twinkle','clink1','clink2','clink
 function audioInit(){ if(AU.ctx){ if(AU.ctx.state==='suspended')AU.ctx.resume(); return; }
   try{ const C=window.AudioContext||window.webkitAudioContext; AU.ctx=new C(); }catch(e){ return; }
   const c=AU.ctx; AU.out=c.createGain(); AU.out.gain.value=SV.mute?0:1; AU.out.connect(c.destination);
-  AU.sg=c.createGain(); AU.sg.gain.value=.9; AU.vs=c.createGain(); AU.vs.gain.value=VOL.s*VOL.s; AU.vs.connect(AU.out); AU.sg.connect(AU.vs); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.vm=c.createGain(); AU.vm.gain.value=VOL.m*VOL.m; AU.vm.connect(AU.out); AU.mg.connect(AU.vm);
+  AU.sg=c.createGain(); AU.sg.gain.value=.9; AU.vs=c.createGain(); AU.vs.gain.value=AWE.gain('s'); AU.vs.connect(AU.out); AU.sg.connect(AU.vs); AU.mg=c.createGain(); AU.mg.gain.value=0; AU.vm=c.createGain(); AU.vm.gain.value=AWE.gain('m'); AU.vm.connect(AU.out); AU.mg.connect(AU.vm);
   // petite réverbération de pièce pour les notes
   const len=c.sampleRate*1.6,ib=c.createBuffer(2,len,c.sampleRate); for(let ch=0;ch<2;ch++){ const d=ib.getChannelData(ch); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
   AU.rev=c.createConvolver(); AU.rev.buffer=ib; const rg=c.createGain(); rg.gain.value=.28; AU.rev.connect(rg); rg.connect(AU.sg);
@@ -262,12 +241,12 @@ function tap(i){
   if(S.sel<0){ if(!t.L.length||isDone(t.L)){ t.shake=1; play('put',{vol:.35,rate:.8}); return; } S.sel=i; play('clink'+(1+Math.floor(Math.random()*3)),{vol:.5,rate:.95+Math.random()*.2}); return; }
   if(S.sel===i){ S.sel=-1; play('put',{vol:.4}); return; }
   if(canGo(S.sel,i)){ /* une fiole encore en mouvement : le geste est gardé et part dès qu'elle est reposée */ if(tubes[S.sel].busy||t.busy)S.q=[S.sel,i]; else pour(S.sel,i); S.sel=-1; }
-  else { t.shake=1; S.sel=-1; play('put',{vol:.4,rate:.8}); $('hM').textContent=t.L.length>=CAP?'Cette fiole est pleine':'Même couleur ou fiole vide'; AIDE.miss(3); }
+  else { t.shake=1; S.sel=-1; play('put',{vol:.4,rate:.8}); $('hM').textContent=t.L.length>=CAP?'Cette fiole est pleine':'Même couleur ou fiole vide'; AWE.miss(3); }
 }
 function snap(){ return tubes.map(t=>({L:t.L.slice(),K:t.K.slice()})); }
 function pour(i,j){
   const a=tubes[i],b=tubes[j]; const c=a.L[a.L.length-1]; const n=Math.min(topRun(a),CAP-b.L.length);
-  AIDE.act(); S.hist.push(snap()); if(S.hist.length>40)S.hist.shift();
+  AWE.act(); S.hist.push(snap()); if(S.hist.length>40)S.hist.shift();
   const f0=a.L.length; for(let q=0;q<n;q++){ a.L.pop(); a.K.pop(); b.L.push(c); b.K.push(true); }
   if(a.K.length)a.K[a.K.length-1]=true;
   a.busy=b.busy=true; S.moves++; hud();
@@ -279,7 +258,7 @@ function finishPour(A){
   if(isDone(b.L)&&!b.done){ b.done=true; b.corkT=0; play('cork',{vol:.8,delay:.12}); play('chime',{vol:.35,delay:.2}); const nd=tubes.filter(t=>t.done).length; note([0,4,7,9,12,14,16,19,21,24,26,28][Math.min(nd-1,11)],.2,.16);
     for(let k=0;k<22;k++)parts.push({x:b.tx+(Math.random()-.5)*LAY.tw,y:b.ty-LAY.th*(.2+Math.random()*.8),vx:(Math.random()-.5)*60,vy:-30-Math.random()*90,l:1,c:b.L[0],r:1+Math.random()*2.2}); }
   if(tubes.every(t=>t.L.length===0||t.done)&&!anims.some(x=>x!==A&&x.ph<3))win();
-  else if(!anyMove()&&!S.q){ $('hM').textContent='Bloqué : annule un geste, prends la fiole de réserve ou recommence'; AIDE.tip(3,true); $('bUndo').classList.toggle('pulse',S.undo>0&&S.hist.length>0); $('bExtra').classList.toggle('pulse',S.extra>0); $('bRe').classList.toggle('pulse',S.undo<=0&&S.extra<=0); }
+  else if(!anyMove()&&!S.q){ $('hM').textContent='Bloqué : annule un geste, prends la fiole de réserve ou recommence'; AWE.tip(3,true); $('bUndo').classList.toggle('pulse',S.undo>0&&S.hist.length>0); $('bExtra').classList.toggle('pulse',S.extra>0); $('bRe').classList.toggle('pulse',S.undo<=0&&S.extra<=0); }
 }
 function clearPulse(){ ['bUndo','bExtra','bRe'].forEach(b=>$(b).classList.remove('pulse')); }
 function undo(){ if(!S.hist.length||S.undo<=0||anims.length||S.won)return; const h=S.hist.pop(); h.forEach((s,i)=>{ if(!tubes[i])return; tubes[i].L=s.L; tubes[i].K=s.K; tubes[i].done=isDone(s.L); if(!tubes[i].done)tubes[i].cork=0; tubes[i].slosh=.6; tubes[i].sloshT=0; });
@@ -370,62 +349,20 @@ let last=0; function loop(ts){ const dt=Math.min(.05,(ts-last)/1000||0); last=ts
 
 /* ---------- entrées ---------- */
 cv.addEventListener('pointerdown',e=>{ audioInit(); if(S.mode!=='play')return; const x=e.clientX,y=e.clientY; let best=-1,bd=1e9; tubes.forEach((t,i)=>{ const dx=Math.abs(x-t.x),dy=y-(t.y-LAY.th/2); if(dx<LAY.tw*.85&&Math.abs(dy)<LAY.th/2+30){ const d=dx+Math.abs(dy)*.2; if(d<bd){ bd=d; best=i; } } }); if(best>=0)tap(best); else if(S.sel>=0){ S.sel=-1; } });
-function start(L){ audioInit(); AIDE.first(); loadLevel(L); S.mode='play'; ['title','win','levels'].forEach(o=>$(o).classList.add('hide')); play('clink1',{vol:.5}); }
+function start(L){ audioInit(); AWE.first(); loadLevel(L); S.mode='play'; ['title','win','levels'].forEach(o=>$(o).classList.add('hide')); play('clink1',{vol:.5}); }
 function showLevels(from){ const G=$('grid'); G.innerHTML=''; const n=Math.max(30,Math.ceil((SV.max+5)/5)*5); let tot=0; for(let i=1;i<=n;i++){ const b=document.createElement('button'); const st=SV.stars[i]||0; tot+=st; b.innerHTML=i+'<small>'+'✦'.repeat(st)+'</small>'; b.disabled=i>SV.max; if(i===SV.lvl)b.className='cur'; b.onclick=()=>start(i); G.appendChild(b); }
   $('gP').textContent=tot+' ✦ récoltées'; $('levels').dataset.from=from; ['title','win'].forEach(o=>$(o).classList.add('hide')); $('levels').classList.remove('hide'); }
 $('bPlay').onclick=()=>start(SV.lvl); $('bNext').onclick=()=>start(S.lvl+1); $('bLv').onclick=()=>{ audioInit(); showLevels('title'); }; $('bLv2').onclick=()=>showLevels('win');
 $('bBack').onclick=()=>{ $('levels').classList.add('hide'); $($('levels').dataset.from).classList.remove('hide'); };
 const goTitle=()=>{ audioInit(); S.mode='title'; S.sel=-1; $('bPlay').textContent=S.moves>0||SV.lvl>1?'Continuer':'Préparer'; $('win').classList.add('hide'); $('title').classList.remove('hide'); };
-/* ---------- aide : fiche « règles du jeu » (1re partie, puis depuis le menu) et astuces quand le joueur peine ---------- */
-const AIDE=(()=>{ let C=null,box,toast,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false; const now=()=>performance.now()/1000;
-  function init(c){ C=c; wait=c.idle||40; const t=c.theme,s=document.createElement('style');
-    s.textContent='#regles{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}#regles.off{opacity:0;pointer-events:none}#regles.off *{pointer-events:none!important}'
-     +'#regles .rc{width:min(340px,100%);max-height:86vh;overflow:auto;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:'+t.r+';padding:22px 20px 18px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto}'
-     +'#regles .rk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:'+t.ac+';text-align:center}#regles .rt{font-size:26px;font-weight:700;text-align:center;margin:4px 0 14px;line-height:1.1}'
-     +'#regles ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:11px}#regles li{counter-increment:r;position:relative;padding-left:36px;font-size:15px;line-height:1.38;letter-spacing:0;text-transform:none}'
-     +'#regles li::before{content:counter(r);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:'+t.ac+';color:'+t.on+';font-size:13px;font-weight:700;display:grid;place-items:center}'
-     +'#regles .rok{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:30px;background:'+t.ac+';color:'+t.on+';font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;pointer-events:auto}'
-     +'#astuce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + '+t.top+'px);transform:translateX(-50%);z-index:25;width:max-content;max-width:min(340px,calc(100% - 28px));box-sizing:border-box;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:14px;padding:9px 14px 10px;font-size:14px;line-height:1.32;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:auto;cursor:pointer}'
-     +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+t.ac+';margin-bottom:2px;font-weight:700}';
-    document.head.appendChild(s);
-    box=document.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');
-    box.innerHTML='<div class="rc"><div class="rk">Règles du jeu</div><div class="rt">'+c.title+'</div><ol>'+c.rules.map(r=>'<li>'+r+'</li>').join('')+'</ol><button type="button" class="rok">Compris</button></div>';
-    document.body.appendChild(box); box.querySelector('.rok').onclick=close; box.addEventListener('pointerdown',e=>{ if(e.target===box)close(); });
-    toast=document.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=()=>toast.classList.add('off'); document.body.appendChild(toast);
-    try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
-    if(!window.__KTEST)setInterval(tick,1000); }
-  function rules(){ box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
-  function close(){ box.classList.add('off'); idle=0; }
-  const open=()=>!!box&&!box.classList.contains('off');
-  function first(){ idle=0; misses=0; if(!seen&&!window.__KTEST)rules(); }
-  function say(txt){ toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(()=>toast.classList.add('off'),8000); lastTip=now(); }
-  function tip(i,force){ if(!C||open()||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
-  function act(){ idle=0; wait=C?C.idle||40:40; }
-  function miss(n){ if(++misses>=(n||3)){ misses=0; tip(); } }
-  function tick(){ if(!C||!C.playing||!C.playing()||open()||document.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
-  return {init,rules,first,tip,say,act,miss,open,tick,get state(){ return {idle,wait,misses,ti,tipOn:!toast.classList.contains('off'),txt:toast.lastChild.textContent,rulesOn:open()}; }};
-})();
-if(window.__KTEST)window.__aide=AIDE;
-AIDE.init({id:"elixir",title:"Élixir",idle:35,playing:()=>S.mode==='play'&&!S.won&&!SET.open,theme:{"bg": "rgba(28,20,34,.97)", "fg": "#f2e4c4", "ac": "#d0a85c", "on": "#2a1608", "line": "rgba(208,168,92,.5)", "r": "10px", "top": 100},
+/* ---------- socle commun AWE (awe-base.js) : pause, volumes, règles, astuces, retour au menu et à AWE Games ---------- */
+if(window.__KTEST)window.__au=AU;
+AWE.init(Object.assign({id:"elixir",title:"Élixir",idle:35,playing:()=>S.mode==='play'&&!S.won&&!AWE.paused,theme:{"bg": "rgba(28,20,34,.97)", "fg": "#f2e4c4", "ac": "#d0a85c", "on": "#2a1608", "line": "rgba(208,168,92,.5)", "r": "10px", "top": 100},
  rules:["Touche une fiole pour la soulever, puis touche celle où tu veux verser.", "On ne verse que sur <b>la même couleur</b>, ou dans une <b>fiole vide</b>.", "Une fiole contient 4 doses. Quand les 4 sont de la même couleur, elle se bouche : elle est terminée.", "Aux niveaux avancés, les doses « ? » sont cachées : elles se dévoilent en arrivant en haut."],
- tips:["Les chevrons dorés montrent où tu peux verser la fiole soulevée.", "Garde une fiole vide le plus longtemps possible : c'est ta marge de manœuvre.", "Vide complètement une fiole peu remplie : elle devient une nouvelle place libre.", "Coincé ? « Annuler » revient un geste en arrière, « + Fiole » ajoute une fiole vide.", "Commence par les couleurs dont deux doses se touchent déjà."]});
-/* ---------- pause / réglages : musique et effets réglés séparément (partagé entre les jeux AWE), retour au menu du jeu ---------- */
-const VOL=(()=>{ try{ const v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
-const SET={open:false}; if(window.__KTEST)window.__au=AU;
-function volApply(){ if(AU.vm)AU.vm.gain.value=VOL.m*VOL.m; if(AU.vs)AU.vs.gain.value=VOL.s*VOL.s; }
-function volUI(){ [['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(([i,o,v])=>{ const p=Math.round(v*100); $(i).value=p; $(i).style.setProperty('--p',p+'%'); $(o).textContent=p+' %'; }); }
-function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); volApply(); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
-function setOpen(){ audioInit(); if(SET.open)return; SET.open=true; const t=S.mode==='title';  $('setk').textContent=t?'Réglages':'Pause'; $('sResume').textContent=t?'Fermer':'Reprendre'; $('sTitle').classList.toggle('gone',t); volUI(); $('set').classList.remove('hide'); }
-function setClose(){ SET.open=false; $('set').classList.add('hide'); }
-$('vM').oninput=()=>volSet('m',$('vM').value/100); $('vS').oninput=()=>volSet('s',$('vS').value/100);
-$('vS').onchange=()=>{ play('clink2',{vol:.6}) };
-$('sRules').onclick=()=>{ setClose(); AIDE.rules(); };
-$('sResume').onclick=setClose; $('sTitle').onclick=()=>{ setClose(); goTitle(); };
-$('set').addEventListener('pointerdown',e=>{ if(e.target===$('set'))setClose(); });
-addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(SET.open)setClose(); else setOpen(); } });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&S.mode==='play'&&!window.__KTEST)setOpen(); });
-if(HUB){ $('sHub').classList.remove('gone'); $('sHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
-$('bMenu').onclick=setOpen; $('bSnd').onclick=setOpen;
+ tips:["Les chevrons dorés montrent où tu peux verser la fiole soulevée.", "Garde une fiole vide le plus longtemps possible : c'est ta marge de manœuvre.", "Vide complètement une fiole peu remplie : elle devient une nouvelle place libre.", "Coincé ? « Annuler » revient un geste en arrière, « + Fiole » ajoute une fiole vide.", "Commence par les couleurs dont deux doses se touchent déjà."]},{hub:HUB,audioInit,isTitle:()=>S.mode==='title',onTitle:()=>goTitle(),beforeLeave:()=>persist(),
+ onPause:()=>{  },onVolume:(m,s)=>{ if(AU.vm)AU.vm.gain.value=m; if(AU.vs)AU.vs.gain.value=s; },testSound:()=>{ play('clink2',{vol:.6}); },
+ panel:{"veil": "rgba(10,7,13,.82)", "fg": "var(--parch)", "ac": "var(--brass)", "track": "rgba(242,228,196,.18)", "tr": "6px", "thr": "50%", "thumb": "linear-gradient(#f0d595,#b98a3c)", "thb": "0", "card": "padding:26px 22px 20px;background:linear-gradient(rgba(34,24,40,.96),rgba(21,15,26,.96));border:1px solid rgba(208,168,92,.5);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 4px rgba(21,15,26,.9),inset 0 0 0 5px rgba(208,168,92,.22)", "title": "font-size:30px;font-style:italic;font-weight:500;color:var(--parch);letter-spacing:.04em", "bm": "6px", "bx": "", "cardcls": "", "b1": "big", "b2": "lnk", "extra": ".setb .big{margin-top:12px}"}}));
+$('bMenu').onclick=AWE.open; $('bSnd').onclick=AWE.open;
 $('bUndo').onclick=()=>{ audioInit(); undo(); }; $('bExtra').onclick=()=>{ audioInit(); extra(); };
 $('bRe').onclick=()=>{ audioInit(); if(anims.length)return; clearPulse(); play('glug',{vol:.5,off:.2,dur:.9}); loadLevel(S.lvl); };
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }

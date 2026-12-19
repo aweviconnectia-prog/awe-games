@@ -15,19 +15,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .hide{opacity:0!important;pointer-events:none!important}
 .gone{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#set{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(14,9,7,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .3s;pointer-events:auto}
-#set.hide *{pointer-events:none!important}
-.setc{width:min(320px,100%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 22px 22px;border-radius:26px;background:var(--glass);border:1px solid var(--line);text-align:center}
-.setk{font-size:22px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px}
-.setr{display:flex;align-items:center;gap:12px;width:100%;font-size:14px;letter-spacing:.05em;padding:4px 0}
-.setr span{width:64px;text-align:left}.setr output{width:50px;white-space:nowrap;text-align:right;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
-.setr input{flex:1;min-width:0;height:34px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-x;pointer-events:auto;--p:50%}
-.setr input:focus{outline:none}.setr input:focus-visible{outline:2px solid var(--verm);outline-offset:2px}
-.setr input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--verm) var(--p),rgba(255,255,255,.2) var(--p))}
-.setr input::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--verm) var(--p),rgba(255,255,255,.2) var(--p))}
-.setr input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.setr input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff}
-.setc .cta{margin-top:14px;width:100%}
 </style>
 </head>
 <body>
@@ -85,14 +72,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button class="tb on" id="bFine"><span>15°<small>PRÉCIS</small></span></button>
   </div>
 </div>
-<div id="set" class="hide" role="dialog" aria-modal="true" aria-labelledby="setk"><div class="setc">
-  <div class="setk" id="setk">Pause</div>
-  <label class="setr"><span>Musique</span><input type="range" id="vMu" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oMu"></output></label>
-  <label class="setr"><span>Effets</span><input type="range" id="vSf" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oSf"></output></label>
-  <button class="cta" id="sResume">REPRENDRE</button>
-  <div class="links"><button id="sRules">Règles</button><button id="sTitle">Menu principal</button><button id="sHub" class="gone">← AWE Games</button></div>
-</div></div>
-<div id="ver">KARCHER · v0.2.3</div>
+<div id="ver">KARCHER · v0.2.4</div>
 
 <style>
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .6s;padding:22px 24px 44px}
@@ -180,6 +160,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <button class="cta" id="bShopBack" style="margin-top:16px">RETOUR</button>
 </div>
 
+<script src="awe-base.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -570,15 +551,14 @@ const drops=new Pts(900,.032), mist=new Pts(70,.8), spark=new Pts(160,.16), mote
 for(let i=0;i<150;i++)motes.spawn((Math.random()-.5)*14,.2+Math.random()*3.4,(Math.random()-.5)*12,(Math.random()-.5)*.08,(Math.random()-.5)*.03,(Math.random()-.5)*.08,4+Math.random()*10,.25+Math.random()*.4);
 
 // ---------- son : jet doux, petites notes en do majeur, morceaux lofi
-let ac=null,master,musicG,sprayG,sprayBP,hissG,muted=false,vM=null,vS=null,SETO=false;
+let ac=null,master,musicG,sprayG,sprayBP,hissG,muted=false,vM=null,vS=null;
 // v0.2.2 : musique et effets se règlent séparément (réglage partagé entre les jeux AWE)
-const VOL=(()=>{ try{ const v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
 // v0.2.1 : dans l'appli AWE Games, le jeu vit dans le dossier karcher/ : il réutilise les morceaux d'Astromine et propose de revenir à l'accueil
 let HUB=false; try{ HUB=/\/karcher\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'||sessionStorage.getItem('awe')==='1'; }catch(e){}
 const MUSIC=HUB?'../astromine/music/':'music/';
 const TRACKS=['afternoon-light','warm-rhodes-groove','vinyl-rhodes-loop','afternoon-light-2']; let trackI=Math.floor(Math.random()*TRACKS.length);
 function audioInit(){ if(ac)return; try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
-  const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(ac.destination); master=ac.createGain(); master.gain.value=muted?0:1; master.connect(comp); vM=ac.createGain(); vM.gain.value=VOL.m*VOL.m; vM.connect(master); vS=ac.createGain(); vS.gain.value=VOL.s*VOL.s; vS.connect(master);
+  const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(ac.destination); master=ac.createGain(); master.gain.value=muted?0:1; master.connect(comp); vM=ac.createGain(); vM.gain.value=AWE.gain('m'); vM.connect(master); vS=ac.createGain(); vS.gain.value=AWE.gain('s'); vS.connect(master);
   musicG=ac.createGain(); musicG.gain.value=0; musicG.connect(vM);
   const len=ac.sampleRate*2, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0); let b0=0; for(let i=0;i<len;i++){ const w=Math.random()*2-1; b0=.97*b0+.03*w; d[i]=w*.6+b0*4; }
   const ns=ac.createBufferSource(); ns.buffer=buf; ns.loop=true;
@@ -628,47 +608,13 @@ addEventListener('keydown',e=>{ keys[e.code]=1; if(e.code==='Digit1')setNozzle(0
 function setNozzle(i){ S.nozzle=i; $('bFine').classList.toggle('on',i===0); $('bWide').classList.toggle('on',i===1); $('bSoap').classList.toggle('on',i===2); note([523.25,392,659.25][i],0,.12,.05); }
 $('bFine').onclick=()=>setNozzle(0); $('bWide').onclick=()=>setNozzle(1); $('bSoap').onclick=()=>setNozzle(2);
 $('bHint').onclick=()=>{ S.hintT=2.6; $('bHint').classList.add('on'); };
-/* ---------- aide : fiche « règles du jeu » (1re partie, puis depuis le menu) et astuces quand le joueur peine ---------- */
-const AIDE=(()=>{ let C=null,box,toast,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false; const now=()=>performance.now()/1000;
-  function init(c){ C=c; wait=c.idle||40; const t=c.theme,s=document.createElement('style');
-    s.textContent='#regles{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}#regles.off{opacity:0;pointer-events:none}#regles.off *{pointer-events:none!important}'
-     +'#regles .rc{width:min(340px,100%);max-height:86vh;overflow:auto;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:'+t.r+';padding:22px 20px 18px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto}'
-     +'#regles .rk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:'+t.ac+';text-align:center}#regles .rt{font-size:26px;font-weight:700;text-align:center;margin:4px 0 14px;line-height:1.1}'
-     +'#regles ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:11px}#regles li{counter-increment:r;position:relative;padding-left:36px;font-size:15px;line-height:1.38;letter-spacing:0;text-transform:none}'
-     +'#regles li::before{content:counter(r);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:'+t.ac+';color:'+t.on+';font-size:13px;font-weight:700;display:grid;place-items:center}'
-     +'#regles .rok{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:30px;background:'+t.ac+';color:'+t.on+';font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;pointer-events:auto}'
-     +'#astuce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + '+t.top+'px);transform:translateX(-50%);z-index:25;width:max-content;max-width:min(340px,calc(100% - 28px));box-sizing:border-box;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:14px;padding:9px 14px 10px;font-size:14px;line-height:1.32;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:auto;cursor:pointer}'
-     +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+t.ac+';margin-bottom:2px;font-weight:700}';
-    document.head.appendChild(s);
-    box=document.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');
-    box.innerHTML='<div class="rc"><div class="rk">Règles du jeu</div><div class="rt">'+c.title+'</div><ol>'+c.rules.map(r=>'<li>'+r+'</li>').join('')+'</ol><button type="button" class="rok">Compris</button></div>';
-    document.body.appendChild(box); box.querySelector('.rok').onclick=close; box.addEventListener('pointerdown',e=>{ if(e.target===box)close(); });
-    toast=document.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=()=>toast.classList.add('off'); document.body.appendChild(toast);
-    try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
-    if(!window.__KTEST)setInterval(tick,1000); }
-  function rules(){ box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
-  function close(){ box.classList.add('off'); idle=0; }
-  const open=()=>!!box&&!box.classList.contains('off');
-  function first(){ idle=0; misses=0; if(!seen&&!window.__KTEST)rules(); }
-  function say(txt){ toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(()=>toast.classList.add('off'),8000); lastTip=now(); }
-  function tip(i,force){ if(!C||open()||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
-  function act(){ idle=0; wait=C?C.idle||40:40; }
-  function miss(n){ if(++misses>=(n||3)){ misses=0; tip(); } }
-  function tick(){ if(!C||!C.playing||!C.playing()||open()||document.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
-  return {init,rules,first,tip,say,act,miss,open,tick,get state(){ return {idle,wait,misses,ti,tipOn:!toast.classList.contains('off'),txt:toast.lastChild.textContent,rulesOn:open()}; }};
-})();
-if(window.__KTEST)window.__aide=AIDE;
-AIDE.init({id:"karcher",title:"Karcher",idle:18,playing:()=>S.mode==='play'&&!SETO,theme:{"bg": "rgba(26,18,15,.95)", "fg": "#ffffff", "ac": "#ff4b2b", "on": "#ffffff", "line": "rgba(255,255,255,.18)", "r": "22px", "top": 116},
+/* ---------- socle commun AWE (awe-base.js) : pause, volumes, règles, astuces, retour au menu et à AWE Games ---------- */
+AWE.init(Object.assign({id:"karcher",title:"Karcher",idle:18,playing:()=>S.mode==='play',theme:{"bg": "rgba(26,18,15,.95)", "fg": "#ffffff", "ac": "#ff4b2b", "on": "#ffffff", "line": "rgba(255,255,255,.18)", "r": "22px", "top": 116},
  rules:["Pose le doigt sur l'objet : le jet part et suit ton doigt.", "Le rond en bas de l'écran sert à tourner autour de l'objet.", "Buse 15° : précise et puissante. Buse 40° : large, pour les grandes surfaces.", "Nettoie tout jusqu'à 100 %. Le chrono tourne : plus tu es rapide, mieux c'est."],
- tips:["Il reste de la saleté que tu ne vois pas ? Touche l'œil : elle se met à briller.", "Tourne autour de l'objet : la saleté se cache dessous et derrière.", "La boue tenace part mieux avec la buse précise, ou au savon de l'atelier.", "La buse large va plus vite sur les grandes surfaces."]});
-function volUI(){ [['vMu','oMu',VOL.m],['vSf','oSf',VOL.s]].forEach(([i,o,v])=>{ const p=Math.round(v*100); $(i).value=p; $(i).style.setProperty('--p',p+'%'); $(o).textContent=p+' %'; }); }
-function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); if(vM)vM.gain.value=VOL.m*VOL.m; if(vS)vS.gain.value=VOL.s*VOL.s; volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
-function setOpen(){ audioInit(); if(SETO)return; SETO=true; spraying=false; aimId=null; sprayAudio(false,false,0); const h=S.mode!=='play'&&S.mode!=='done'; $('setk').textContent=h?'Réglages':'Pause'; $('sResume').textContent=h?'FERMER':'REPRENDRE'; $('sTitle').classList.toggle('gone',h); volUI(); $('set').classList.remove('hide'); }
-function setClose(){ SETO=false; last=performance.now(); $('set').classList.add('hide'); }
-$('snd').onclick=setOpen; $('bSetH').onclick=setOpen; $('vMu').oninput=()=>volSet('m',$('vMu').value/100); $('vSf').oninput=()=>volSet('s',$('vSf').value/100); $('vSf').onchange=()=>note(880,0,.5,.12);
-$('sRules').onclick=()=>{ setClose(); AIDE.rules(); }; $('sResume').onclick=setClose; $('sTitle').onclick=()=>{ setClose(); goHome(); };
-$('set').addEventListener('pointerdown',e=>{ if(e.target===$('set'))setClose(); });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&S.mode==='play')setOpen(); });
+ tips:["Il reste de la saleté que tu ne vois pas ? Touche l'œil : elle se met à briller.", "Tourne autour de l'objet : la saleté se cache dessous et derrière.", "La boue tenace part mieux avec la buse précise, ou au savon de l'atelier.", "La buse large va plus vite sur les grandes surfaces."]},{hub:HUB,audioInit,isTitle:()=>S.mode!=='play'&&S.mode!=='done',onTitle:()=>goHome(),beforeLeave:()=>persist(),
+ onPause:()=>{ spraying=false; aimId=null; sprayAudio(false,false,0); },onResume:()=>{ last=performance.now(); },onVolume:(m,s)=>{ if(vM)vM.gain.value=m; if(vS)vS.gain.value=s; },testSound:()=>note(880,0,.5,.12),
+ panel:{"veil": "rgba(14,9,7,.72)", "fg": "#fff", "ac": "var(--verm)", "track": "rgba(255,255,255,.2)", "tr": "6px", "thr": "50%", "thumb": "#fff", "thb": "0", "card": "align-items:center;gap:6px;padding:26px 22px 22px;border-radius:26px;background:var(--glass);border:1px solid var(--line)", "title": "font-size:22px;font-weight:500;letter-spacing:.22em;text-transform:uppercase", "bm": "14px", "bx": "width:100%;gap:14px", "cardcls": "", "b1": "cta", "b2": "", "extra": ".setc .setr{width:100%}.setc .cta{width:100%}.setb button:not(.cta){border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:2px;opacity:.92;font-size:13.5px}"}}));
+$('snd').onclick=AWE.open; $('bSetH').onclick=AWE.open;
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const starSVG=n=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'y':''}"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg>`).join('');
 const wake=()=>{ audioInit(); if(ac&&ac.state==='suspended')ac.resume(); };
@@ -682,16 +628,16 @@ function shopUI(){ $('cards').innerHTML=UP.map(u=>{ const lv=save.up[u.k],mx=u.c
     return `<div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${u.ico}</svg><div class="mid"><b>${u.name}</b><div class="lv">${u.cost.map((_,i)=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div><small>${u.k==='s'&&!lv?'À débloquer · ':''}${u.desc}</small></div>${btn}</div>`; }).join(''); coinsUI(); $('bSoap').classList.toggle('gone',!save.up.s); }
 $('cards').addEventListener('click',e=>{ const b=e.target.closest('button.buy'); if(!b)return; wake(); const u=UP.find(x=>x.k===b.dataset.k),lv=save.up[u.k],c=u.cost[lv]; if(save.coins<c){ note(196,0,.18,.05); return; } save.coins-=c; save.up[u.k]=lv+1; persist(); note(659.25,0,.3,.07); note(987.77,.08,.4,.06); shopUI(); });
 function openShop(from){ wake(); S.shopFrom=from; shopUI(); $('shop').classList.remove('hide'); $(from).classList.add('hide'); }
-if(HUB){ $('sHub').classList.remove('gone'); $('sHub').onclick=()=>{ persist(); location.href='../index.html'; }; $('bAwe').classList.remove('gone'); $('bAwe').onclick=()=>{ persist(); location.href='../index.html'; }; }
+if(HUB){ $('bAwe').classList.remove('gone'); $('bAwe').onclick=()=>{ persist(); location.href='../index.html'; }; }
 $('bShopH').onclick=()=>openShop('home'); $('bShopE').onclick=()=>openShop('end'); $('bShopBack').onclick=()=>{ $('shop').classList.add('hide'); $(S.shopFrom).classList.remove('hide'); if(S.shopFrom==='home')homeUI(); };
 function goHome(i){ if(i!==undefined&&i!==MI)loadMission(i); else { resetDirt(); S.ra=CAM.fa; S.rb=CAM.fb; } S.mode='home'; spraying=false; aimId=null; sprayAudio(false,false,0); $('hud').classList.add('hide'); $('end').classList.add('hide'); $('shop').classList.add('hide'); $('home').classList.remove('hide'); homeUI(); }
-function startGame(){ wake(); if(!unlocked(MI)){ note(196,0,.18,.05); return; } AIDE.first(); AIDE.act(); resetDirt(); S.mode='play'; S.time=0; S.mile=0; S.theta=CAM.th0; S.h=CAM.h0; S.hintT=0; spraying=false; aimId=null; lastPct=-1; setNozzle(0);
+function startGame(){ wake(); if(!unlocked(MI)){ note(196,0,.18,.05); return; } AWE.first(); AWE.act(); resetDirt(); S.mode='play'; S.time=0; S.mile=0; S.theta=CAM.th0; S.h=CAM.h0; S.hintT=0; spraying=false; aimId=null; lastPct=-1; setNozzle(0);
   $('mname').textContent='Mission '+(MI+1)+' — '+MISSIONS[MI].name; $('bSoap').classList.toggle('gone',!save.up.s);
   $('home').classList.add('hide'); $('end').classList.add('hide'); $('hud').classList.remove('hide'); $('tip').classList.toggle('hide',save.m[0].stars>0); hud(); note(523.25,0,.25,.07); note(783.99,.09,.35,.06); }
 $('bPlay').onclick=startGame; $('bAgain').onclick=startGame; $('bMenu').onclick=()=>goHome(); $('bHomeE').onclick=()=>goHome();
 $('bNext').onclick=()=>{ const n=MI+1; if(n<MISSIONS.length&&unlocked(n)){ loadMission(n); startGame(); } else goHome(); };
 let lastPct=-1;
-function hud(){ const p=S.mode==='done'?100:Math.min(99,Math.floor(progress()*100)); if(p!==lastPct){ lastPct=p; AIDE.act(); $('pct').textContent=p+' %'; $('fill').style.width=p+'%'; } $('timer').textContent=fmt(S.time); }
+function hud(){ const p=S.mode==='done'?100:Math.min(99,Math.floor(progress()*100)); if(p!==lastPct){ lastPct=p; AWE.act(); $('pct').textContent=p+' %'; $('fill').style.width=p+'%'; } $('timer').textContent=fmt(S.time); }
 function finish(){ S.mode='done'; S.endT=0; spraying=false; aimId=null; for(const Dm of dirty){ Dm.attr.array.fill(0); Dm.sattr.array.fill(0); Dm.attr.needsUpdate=true; Dm.sattr.needsUpdate=true; } left=0; hud(); sprayAudio(false,false,0);
   $('flash').style.transition='none'; $('flash').style.opacity=.55; requestAnimationFrame(()=>{ $('flash').style.transition=''; $('flash').style.opacity=0; });
   [523.25,659.25,783.99,1046.5,1318.51].forEach((f,i)=>note(f,i*.11,1.1,.085)); note(2093,.6,1.4,.03);
@@ -741,7 +687,7 @@ function step(dt){ dt=Math.min(dt,.05); camPose(dt);
   renderer.render(scene,camera); }
 loadMission((()=>{ let i=0; while(i<MISSIONS.length-1&&save.m[i].stars>0)i++; return i; })()); homeUI(); shopUI();
 let last=performance.now();
-function loop(t){ const dt=(t-last)/1000; last=t; if(!SETO&&!AIDE.open())step(dt); requestAnimationFrame(loop); }
+function loop(t){ const dt=(t-last)/1000; last=t; if(!AWE.paused)step(dt); requestAnimationFrame(loop); }
 window.__k={S,step,startGame,finish,progress,aim,setSpray:v=>{ spraying=v; },setNozzle,loadMission,goHome,save,MISSIONS,get dirty(){ return dirty; },get CAM(){ return CAM; },camera,renderer,scene,force:i=>{ loadMission(i); for(let j=0;j<i;j++)save.m[j].stars=Math.max(1,save.m[j].stars); homeUI(); }};
 if(!window.__KTEST)requestAnimationFrame(loop);
 </script>

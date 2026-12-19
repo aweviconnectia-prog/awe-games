@@ -1,0 +1,93 @@
+/* AWE Games — socle commun (v1)
+   Un seul fichier pour tous les jeux : panneau Pause / Réglages (musique, effets, réglages propres au jeu),
+   fiche « Règles du jeu », astuces quand le joueur peine, retour au menu du jeu et à AWE Games.
+   Chaque jeu appelle AWE.init({...}) avec son habillage, ses textes et ses réglages maison. */
+(function(){
+'use strict';
+var W=window,D=document,C=null,T=null,panel=null,box=null,toast=null,isOpen=false,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false;
+var VOL=(function(){ try{ var v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
+function now(){ return performance.now()/1000; }
+function gain(k){ return VOL[k]*VOL[k]; }
+function q(id){ return D.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function css(t){ var r=t.rules||{};
+  return '#set{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;background:'+t.veil+';-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);transition:opacity .3s;pointer-events:auto}'
+  +'#set.hide{opacity:0;pointer-events:none}#set.hide *{pointer-events:none!important}#set .gone{display:none!important}'
+  +'.setc{display:flex;flex-direction:column;align-items:stretch;width:min(320px,100%);max-height:92vh;overflow:auto;text-align:center;'+(t.card||'')+'}'
+  +'.setk{'+(t.title||'')+';margin:0 0 14px}'
+  +'.setr{display:flex;align-items:center;gap:12px;padding:5px 0;color:'+t.fg+';font-size:14px;letter-spacing:.05em;cursor:pointer;text-transform:none}'
+  +'.setr span{width:66px;text-align:left}.setr.wide span{width:auto;flex:1}'
+  +'.setr output{width:50px;white-space:nowrap;text-align:right;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}'
+  +'.setr input{flex:1;min-width:0;height:34px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-x;pointer-events:auto;cursor:pointer;--p:50%}'
+  +'.setr input:focus{outline:none}.setr input:focus-visible,.awe-sw:focus-visible{outline:2px solid '+t.ac+';outline-offset:2px}'
+  +'.setr input::-webkit-slider-runnable-track{height:6px;border-radius:'+t.tr+';background:linear-gradient(to right,'+t.ac+' var(--p),'+t.track+' var(--p))}'
+  +'.setr input::-moz-range-track{height:6px;border-radius:'+t.tr+';background:linear-gradient(to right,'+t.ac+' var(--p),'+t.track+' var(--p))}'
+  +'.setr input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:'+t.thr+';background:'+t.thumb+';border:'+t.thb+';box-shadow:0 2px 8px rgba(0,0,0,.4)}'
+  +'.setr input::-moz-range-thumb{width:24px;height:24px;border-radius:'+t.thr+';background:'+t.thumb+';border:'+t.thb+';box-shadow:0 2px 8px rgba(0,0,0,.4)}'
+  +'.awe-sw{flex:none;width:52px;height:30px;border-radius:30px;border:0;padding:0;background:'+t.track+';position:relative;cursor:pointer;transition:background .2s;pointer-events:auto}'
+  +'.awe-sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:'+t.thumb+';box-shadow:0 1px 5px rgba(0,0,0,.4);transition:transform .2s}'
+  +'.awe-sw[aria-checked="true"]{background:'+t.ac+'}.awe-sw[aria-checked="true"]::after{transform:translateX(22px)}'
+  +'.setb{display:flex;flex-direction:column;align-items:center;margin-top:'+(t.bm||'10px')+';'+(t.bx||'')+'}'
+  +(t.extra||'')
+  +'#regles{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}#regles.off{opacity:0;pointer-events:none}#regles.off *{pointer-events:none!important}'
+  +'#regles .rc{width:min(340px,100%);max-height:86vh;overflow:auto;background:'+r.bg+';color:'+r.fg+';border:1px solid '+r.line+';border-radius:'+r.r+';padding:22px 20px 18px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto}'
+  +'#regles .rk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:'+r.ac+';text-align:center}#regles .rt{font-size:26px;font-weight:700;text-align:center;margin:4px 0 14px;line-height:1.1}'
+  +'#regles ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:11px}#regles li{counter-increment:r;position:relative;padding-left:36px;font-size:15px;line-height:1.38;letter-spacing:0;text-transform:none}'
+  +'#regles li::before{content:counter(r);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:'+r.ac+';color:'+r.on+';font-size:13px;font-weight:700;display:grid;place-items:center}'
+  +'#regles .rok{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:30px;background:'+r.ac+';color:'+r.on+';font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;pointer-events:auto}'
+  +'#astuce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + '+r.top+'px);transform:translateX(-50%);z-index:25;width:max-content;max-width:min(340px,calc(100% - 28px));box-sizing:border-box;background:'+r.bg+';color:'+r.fg+';border:1px solid '+r.line+';border-radius:14px;padding:9px 14px 10px;font-size:14px;line-height:1.32;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:auto;cursor:pointer}'
+  +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+r.ac+';margin-bottom:2px;font-weight:700}';
+}
+
+function volUI(){ if(!panel)return; [['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(function(a){ var p=Math.round(a[2]*100),i=q(a[0]); if(!i)return; i.value=p; i.style.setProperty('--p',p+'%'); q(a[1]).textContent=p+' %'; }); }
+function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); if(C&&C.onVolume)C.onVolume(gain('m'),gain('s')); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
+function refresh(){ if(!panel)return; (C.settings||[]).forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.setAttribute('aria-checked',s.get()?'true':'false'); else if(s.type==='range'){ var v=s.get(); e.value=v; e.style.setProperty('--p',((v-(s.min||0))/((s.max||100)-(s.min||0))*100)+'%'); var o=q('awe-o'+i); if(o)o.textContent=s.format?s.format(v):v; } else if(s.type==='button'&&typeof s.label==='function')e.textContent=s.label(); }); }
+
+function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns='';
+  S.forEach(function(s,i){ if(s.type==='toggle')rows+='<div class="setr wide"><span id="awe-l'+i+'">'+esc(s.label)+'</span><button type="button" class="awe-sw" id="awe-s'+i+'" role="switch" aria-labelledby="awe-l'+i+'"></button></div>';
+    else if(s.type==='range')rows+='<label class="setr"><span>'+esc(s.label)+'</span><input type="range" id="awe-s'+i+'" min="'+(s.min||0)+'" max="'+(s.max||100)+'" step="'+(s.step||1)+'"><output id="awe-o'+i+'"></output></label>';
+    else if(s.type==='button')btns+='<button type="button" class="'+b2+'" id="awe-s'+i+'">'+esc(typeof s.label==='function'?s.label():s.label)+'</button>'; });
+  if(!C.noPanel){ panel=D.createElement('div'); panel.id='set'; panel.className='hide'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true'); panel.setAttribute('aria-labelledby','setk');
+  panel.innerHTML='<div class="setc '+(t.cardcls||'')+'"><div class="setk" id="setk">Pause</div>'
+   +'<label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>'
+   +'<label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>'+rows
+   +'<div class="setb"><button type="button" class="'+b1+'" id="sResume">Reprendre</button>'+btns
+   +(C.rules?'<button type="button" class="'+b2+'" id="sRules">Règles du jeu</button>':'')
+   +'<button type="button" class="'+b2+'" id="sTitle">Menu principal</button><button type="button" class="'+b2+' gone" id="sHub">← AWE Games</button></div></div>';
+  D.body.appendChild(panel);
+  q('vM').oninput=function(){ volSet('m',this.value/100); }; q('vS').oninput=function(){ volSet('s',this.value/100); }; q('vS').onchange=function(){ if(C.testSound)C.testSound(); };
+  q('sResume').onclick=close; q('sTitle').onclick=function(){ close(); if(C.onTitle)C.onTitle(); };
+  if(C.rules)q('sRules').onclick=function(){ close(); rules(); };
+  if(C.hub){ q('sHub').classList.remove('gone'); q('sHub').onclick=function(){ if(C.beforeLeave)C.beforeLeave(); location.href=C.hubUrl||'../index.html'; }; }
+  S.forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.onclick=function(){ s.set(!s.get()); refresh(); }; else if(s.type==='range')e.oninput=function(){ s.set(+this.value); refresh(); }; else if(s.type==='button')e.onclick=function(){ if(s.close!==false)close(); s.action(); }; });
+  panel.addEventListener('pointerdown',function(e){ if(e.target===panel)close(); }); }
+  if(C.rules){ box=D.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');
+    box.innerHTML='<div class="rc"><div class="rk">Règles du jeu</div><div class="rt">'+C.title+'</div><ol>'+C.rules.map(function(r){ return '<li>'+r+'</li>'; }).join('')+'</ol><button type="button" class="rok">Compris</button></div>';
+    D.body.appendChild(box); box.querySelector('.rok').onclick=rulesClose; box.addEventListener('pointerdown',function(e){ if(e.target===box)rulesClose(); }); }
+  toast=D.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=function(){ toast.classList.add('off'); }; D.body.appendChild(toast);
+}
+
+function open(){ if(!C||!panel||isOpen)return; if(C.audioInit)C.audioInit(); isOpen=true; var t=C.isTitle?!!C.isTitle():false; if(C.onPause)C.onPause();
+  q('setk').textContent=t?'Réglages':'Pause'; q('sResume').textContent=t?'Fermer':'Reprendre'; q('sTitle').classList.toggle('gone',t||!C.onTitle); volUI(); refresh(); panel.classList.remove('hide'); }
+function close(){ if(!isOpen)return; isOpen=false; panel.classList.add('hide'); if(C.onResume)C.onResume(); }
+function rulesOpen(){ return !!box&&!box.classList.contains('off'); }
+function rules(){ if(!box)return; box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
+function rulesClose(){ box.classList.add('off'); idle=0; if(C.onResume)C.onResume(); }
+function first(){ if(!C)return; idle=0; misses=0; if(!seen&&!W.__KTEST)rules(); }
+function say(txt){ if(!toast)return; toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(function(){ toast.classList.add('off'); },8000); lastTip=now(); }
+function tip(i,force){ if(!C||!C.tips||!C.tips.length||rulesOpen()||isOpen||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
+function act(){ idle=0; wait=C?C.idle||40:40; }
+function miss(n){ if(!C)return; if(++misses>=(n||3)){ misses=0; tip(); } }
+function tick(){ if(!C||!C.playing||!C.playing()||rulesOpen()||isOpen||D.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
+
+function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; var s=D.createElement('style'); s.id='awe-base-css'; s.textContent=css(T); D.head.appendChild(s); build();
+  try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
+  if(!W.__KTEST)setInterval(tick,1000);
+  addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(rulesOpen())rulesClose(); else if(isOpen)close(); else open(); } });
+  D.addEventListener('visibilitychange',function(){ if(D.hidden&&!W.__KTEST&&!isOpen&&(c.pauseWhen?c.pauseWhen():(c.playing&&c.playing())))open(); }); }
+
+W.AWE={version:1,init:init,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
+  get vol(){ return {m:VOL.m,s:VOL.s}; }, get isOpen(){ return isOpen; }, get paused(){ return isOpen||rulesOpen(); },
+  get state(){ return {idle:idle,wait:wait,misses:misses,ti:ti,tipOn:!!toast&&!toast.classList.contains('off'),txt:toast?toast.lastChild.textContent:'',rulesOn:rulesOpen(),open:isOpen}; }};
+})();
