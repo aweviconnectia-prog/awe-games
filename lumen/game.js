@@ -1,4 +1,4 @@
-// LUMEN v0.7 — mode Formes 3D, mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
+// LUMEN v0.8 — mode Cube 3D (une grille de flèches par face) · v0.7 mixage des volumes · v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -388,16 +388,16 @@ function applyTheme(){ document.body.classList.toggle('synth', SYN()); drawStati
 // ---------- Mode Formes 3D ----------
 function load3D(){ return window.L3D ? Promise.resolve() : new Promise(res => addEventListener('l3d-ready', res, { once:true })); }
 async function newShape(n){
-  $('lvl').textContent = 'FORME ' + n; $('left').textContent = 'Chargement…';
+  $('lvl').textContent = 'CUBE ' + n; $('left').textContent = 'Chargement…';
   G = { kind:'shape', n, dim3:true, lines:[], removed:[], errors:0, hearts:3, hints:3, combo:0, chrono: S.mode==='chrono', time:0, limit:60, over:false, paused:false, hintLine:-1, flash:{}, earned:0 };
   show('game'); cv.classList.add('fx'); renderHearts(); updWallet(); anims.length = 0; parts.length = 0; floats.length = 0;
   await load3D();
   const info = L3D.start(n, G);
   G.limit = Math.round(info.count*3 + 30);
-  $('lvl').textContent = 'FORME ' + n + ' · ' + info.name.toUpperCase();
+  $('lvl').textContent = 'CUBE ' + n + ' · ' + info.name.split(' ')[1];
   $('hintN').textContent = G.hints; $('timer').textContent = G.chrono ? fmt(G.limit) : '';
   updLeft(); layout(); AIDE.first(); AIDE.act();
-  if (!store.get('tip3d', 0)) { store.set('tip3d', 1); setTimeout(()=>AIDE.say('Fais tourner la forme avec ton pouce, pince pour zoomer, puis touche une flèche pour la libérer.'), 600); }
+  if (!store.get('tipcube', 0)) { store.set('tipcube', 1); setTimeout(()=>AIDE.say('Chaque face du cube a ses flèches. Fais tourner le cube avec ton pouce, pince pour zoomer, puis touche une flèche : elle sort si rien ne la bloque jusqu\'au bord de sa face.'), 600); }
 }
 window.LUMEN_CORE = {
   G: () => G, aideOpen: () => AIDE.open(), act: () => AIDE.act(), initAudio: () => initAudio(), skinHS: (h) => skinHS(h),
@@ -746,7 +746,7 @@ function endModal(win, s, why){
 function show(id){ if (id !== 'game' && window.L3D) { L3D.stop(); cv.classList.remove('fx'); } document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if (id==='game') requestAnimationFrame(layout); if (id==='menu') menuMeta(); }
 function menuMeta(){
   const total = Object.values(S.stars).reduce((a,b)=>a+b,0);
-  $('menuMeta').textContent = `Grilles : niveau ${S.level} · Formes 3D : ${S.level3} · ${total} étoile${total>1?'s':''}`; updWallet();
+  $('menuMeta').textContent = `Grilles : niveau ${S.level} · Cube 3D : ${S.level3} · ${total} étoile${total>1?'s':''}`; updWallet();
   $('mZen').classList.toggle('on', S.mode==='zen'); $('mChrono').classList.toggle('on', S.mode==='chrono');
 }
 const tap = (id, fn, snd='ui_tap') => $(id).addEventListener('click', () => { initAudio(); if (snd) play(snd, .5); fn(); });
