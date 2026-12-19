@@ -1,4 +1,4 @@
-// LUMEN v0.3 — intégré à AWE Games (règles du jeu + astuces, volumes partagés)
+// LUMEN v0.4 — style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -52,7 +52,7 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem('lumen_'+k); return v==null ? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('lumen_'+k, JSON.stringify(v)); } catch(e){} }
 };
-const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{} }, store.get('settings', {}));
+const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{}, theme:'synth' }, store.get('settings', {}));
 const save = () => { store.set('settings', S); try { localStorage.setItem('awe.vol', JSON.stringify({ m:S.mus/100, s:S.sfx/100 })); } catch(e){} };
 try { const v = JSON.parse(localStorage.getItem('awe.vol')); if (v && v.m>=0 && v.m<=1 && v.s>=0 && v.s<=1) { S.mus = Math.round(v.m*100); S.sfx = Math.round(v.s*100); } } catch(e){}
 
@@ -187,6 +187,57 @@ function renderHearts(){
   $('hearts').innerHTML = [0,1,2].map(i => `<svg viewBox="0 0 24 24" class="${i<G.hearts?'':'off'}"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${i<G.hearts?'#ff5c7a':'none'}" stroke="#ff8fa3" stroke-width="1.4"/></svg>`).join('');
 }
 
+
+// ---------- Synthwave : décor animé en shader WebGL ----------
+const SKY = (() => {
+  const cvs = $('sky'); let gl = null, prog, uR, uT, uP, uH, uS, pulse = 0, t0 = performance.now(), ok = false;
+  const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const FS = `precision mediump float;uniform vec2 R;uniform float T,P,H,SR;
+  float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n1(float x){float i=floor(x),f=fract(x);return mix(h1(vec2(i,3.)),h1(vec2(i+1.,3.)),f*f*(3.-2.*f));}
+  void main(){vec2 uv=gl_FragCoord.xy/R;float asp=R.x/R.y;float hz=H;vec3 col;
+   vec3 top=vec3(.035,.01,.10),mid=vec3(.24,.04,.36),low=vec3(.85,.18,.52);
+   if(uv.y>hz){float t=(uv.y-hz)/(1.-hz);
+     col=mix(low*.6,mid,smoothstep(0.,.3,t));col=mix(col,top,smoothstep(.25,1.,t));
+     vec2 sp=floor(gl_FragCoord.xy/2.);float s=h1(sp);col+=step(.9965,s)*vec3(.9,.85,1.)*(.45+.55*sin(T*1.7+s*60.))*smoothstep(.1,.6,t);
+     vec2 c=vec2(.5,hz+.11);vec2 d=(uv-c)*vec2(asp,1.);float r=length(d);float sr=SR;
+     float sunM=smoothstep(sr,sr-.003,r);float below=clamp((c.y-uv.y)/sr,0.,1.);
+     float band=fract((c.y-uv.y)/.026+T*.25);float cut=step(band,below*.7)*step(uv.y,c.y);
+     vec3 sc=mix(vec3(1.,.9,.42),vec3(1.,.22,.6),clamp((c.y+sr-uv.y)/(2.*sr),0.,1.));
+     col=mix(col,sc,sunM*(1.-cut));col+=sc*.32*exp(-max(r-sr,0.)*7.)*(1.-sunM);
+     float m=hz+.022+.055*n1(uv.x*asp*5.+2.)+.018*n1(uv.x*asp*19.+7.);float m2=hz+.01+.03*n1(uv.x*asp*9.+11.);
+     if(uv.y<m){float k=(uv.y-hz)/(m-hz);col=mix(vec3(.04,.01,.09),vec3(.22,.05,.32),k*k);col+=vec3(1.,.3,.8)*exp(-(m-uv.y)*220.)*.55;}
+     if(uv.y<m2){col=mix(vec3(.02,0.,.05),vec3(.1,.02,.18),(uv.y-hz)/(m2-hz));}
+   }else{float y=hz-uv.y;float z=.11/(y+.002);float x=(uv.x-.5)*asp*z*9.;float gz=z*5.+T*.9;
+     float px=asp*z*9./R.x*1.4;float pz=.55/((y+.002)*(y+.002))/R.y*1.4;
+     float lx=1.-smoothstep(0.,px,abs(fract(x)-.5)*-1.+.5);float lz=1.-smoothstep(0.,pz,abs(fract(gz)-.5)*-1.+.5);
+     lx=clamp(lx,0.,1.);lz=clamp(lz,0.,1.);float g=max(lx,lz);float fade=exp(-z*.02)*smoothstep(0.,.02,y);
+     col=vec3(.07,.0,.13)+vec3(.25,0.,.3)*exp(-y*6.);col+=g*vec3(1.,.22,.85)*(.55+P*.9)*fade;col+=vec3(.5,.9,1.)*g*P*.35*fade;}
+   col+=vec3(1.,.35,.75)*exp(-abs(uv.y-hz)*110.)*.75;
+   gl_FragColor=vec4(col,1.);}`;
+  function init(){
+    try { gl = cvs.getContext('webgl', { antialias:false, alpha:false, powerPreference:'low-power' }); } catch(e){}
+    if (!gl) return;
+    const sh = (t,s) => { const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(o)); return null; } return o; };
+    const v = sh(gl.VERTEX_SHADER,VS), f = sh(gl.FRAGMENT_SHADER,FS); if (!v||!f) { gl = null; return; }
+    prog = gl.createProgram(); gl.attachShader(prog,v); gl.attachShader(prog,f); gl.linkProgram(prog); gl.useProgram(prog);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    uR = gl.getUniformLocation(prog,'R'); uT = gl.getUniformLocation(prog,'T'); uP = gl.getUniformLocation(prog,'P'); uH = gl.getUniformLocation(prog,'H'); uS = gl.getUniformLocation(prog,'SR');
+    ok = true; size();
+  }
+  function size(){ if (!ok) return; const s = Math.min(window.devicePixelRatio||1, 1.5); cvs.width = Math.round(innerWidth*s); cvs.height = Math.round(innerHeight*s); gl.viewport(0,0,cvs.width,cvs.height); }
+  function draw(dt){
+    if (!ok || !SYN() || document.hidden) return;
+    pulse = Math.max(0, pulse - dt*1.6);
+    const inGame = $('game').classList.contains('on');
+    gl.uniform2f(uR, cvs.width, cvs.height); gl.uniform1f(uT, (performance.now()-t0)/1000); gl.uniform1f(uP, Math.min(pulse,1.6)); gl.uniform1f(uH, inGame ? .2 : .14); gl.uniform1f(uS, inGame ? .15 : .07);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  return { init, size, draw, kick(v=1){ pulse = Math.min(2, pulse+v); }, get ok(){ return ok; } };
+})();
+function applyTheme(){ document.body.classList.toggle('synth', SYN()); drawStatic(); }
+
 // ---------- Layout & drawing ----------
 function layout(){
   if (!G) return;
@@ -209,8 +260,39 @@ function linePts(l){
   pts[pts.length-1] = [h[0]+dx*cell*.22, h[1]+dy*cell*.22];
   return pts;
 }
+
+// ---------- Synthwave : tube laser à aberration chromatique ----------
+const SYN = () => S.theme === 'synth';
+const synthHue = h => h < 95 ? 322 : h < 170 ? 278 : 188;
+const twin = h => h === 188 ? 322 : 188;
+function strokeLaser(c, pts, hue0, lit, alpha=1, red=0){
+  const hue = red ? 352 : synthHue(hue0), w = cell*.5;
+  const tip = pts[pts.length-1], prev = pts[pts.length-2];
+  const ang = Math.atan2(tip[1]-prev[1], tip[0]-prev[0]);
+  const path = (dx=0,dy=0) => { c.beginPath(); c.moveTo(pts[0][0]+dx,pts[0][1]+dy); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0]+dx,pts[i][1]+dy);
+    const L = cell*.34, a1 = ang+2.45, a2 = ang-2.45; const hx = tip[0]+Math.cos(ang)*cell*.12+dx, hy = tip[1]+Math.sin(ang)*cell*.12+dy;
+    c.moveTo(hx+Math.cos(a1)*L, hy+Math.sin(a1)*L); c.lineTo(hx,hy); c.lineTo(hx+Math.cos(a2)*L, hy+Math.sin(a2)*L); };
+  c.lineCap='round'; c.lineJoin='round';
+  const k = lit ? 1 : .78;
+  // halo
+  c.save(); c.shadowColor = `hsla(${hue},100%,60%,${.9*alpha})`; c.shadowBlur = cell*(lit?1.1:.55);
+  c.strokeStyle = `hsla(${hue},100%,55%,${(lit?.55:.32)*alpha})`; c.lineWidth = w*(lit?.62:.46); path(); c.stroke(); c.restore();
+  // aberration chromatique : fantômes décalés de la couleur jumelle
+  if (!red){ const o = Math.max(1, cell*.045)*(lit?1.6:1);
+    c.globalCompositeOperation = 'lighter';
+    c.strokeStyle = `hsla(${twin(hue)},100%,60%,${.22*alpha*k})`; c.lineWidth = w*.16; path(o,0); c.stroke();
+    c.strokeStyle = `hsla(${(hue+40)%360},100%,60%,${.16*alpha*k})`; path(-o,o*.5); c.stroke();
+    c.globalCompositeOperation = 'source-over'; }
+  // tube
+  c.strokeStyle = `hsla(${hue},100%,${lit?70:62}%,${alpha})`; c.lineWidth = w*.26; path(); c.stroke();
+  // filament
+  c.strokeStyle = `hsla(${hue},100%,${lit?97:88}%,${alpha*(lit?1:.85)})`; c.lineWidth = w*(lit?.12:.08); path(); c.stroke();
+  if (S.cb && !red) { const dash = CB_DASH[[322,278,188].indexOf(hue)*2+1] || []; if (dash.length){ c.save(); c.setLineDash(dash.map(v=>v*cell)); c.strokeStyle='rgba(18,4,40,.9)'; c.lineWidth=w*.14; c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); c.stroke(); c.restore(); } }
+}
+
 const CB_DASH = [[],[.05,.16],[.32,.12],[.02,.1,.18,.1],[.5,.08,.06,.08],[.12,.12]];
 function strokeGlass(c, pts, hue, lit, alpha=1, red=0){
+  if (SYN()) return strokeLaser(c, pts, hue, lit, alpha, red);
   const w = cell*.5;
   const col = (s,l,a) => red ? `hsla(352,${s}%,${l}%,${a*alpha})` : `hsla(${hue},${s}%,${l}%,${a*alpha})`;
   const tip = pts[pts.length-1], prev = pts[pts.length-2];
@@ -241,6 +323,22 @@ function drawStatic(){
   sctx.clearRect(0,0,stat.width,stat.height);
   // board frame
   const bw = cell*G.W, bh = cell*G.H;
+  if (SYN()){
+    const x0 = ox-cell*.3, y0 = oy-cell*.3, W0 = bw+cell*.6, H0 = bh+cell*.6;
+    sctx.save();
+    sctx.fillStyle = 'rgba(16,3,36,.78)'; sctx.fillRect(x0,y0,W0,H0);
+    const sg = sctx.createLinearGradient(0,y0,0,y0+H0); sg.addColorStop(0,'rgba(120,40,200,.18)'); sg.addColorStop(1,'rgba(255,60,170,.10)'); sctx.fillStyle = sg; sctx.fillRect(x0,y0,W0,H0);
+    sctx.fillStyle = 'rgba(255,255,255,.035)'; for (let y=y0; y<y0+H0; y+=3) sctx.fillRect(x0,y,W0,1);
+    sctx.shadowColor = '#ff5fcf'; sctx.shadowBlur = cell*.6; sctx.strokeStyle = '#ffb6f0'; sctx.lineWidth = 2; sctx.strokeRect(x0,y0,W0,H0);
+    sctx.shadowBlur = 0; sctx.strokeStyle = 'rgba(126,233,255,.9)'; sctx.lineWidth = 2.5; const t = cell*.6;
+    [[x0,y0,1,1],[x0+W0,y0,-1,1],[x0,y0+H0,1,-1],[x0+W0,y0+H0,-1,-1]].forEach(([x,y,a,b])=>{ sctx.beginPath(); sctx.moveTo(x+a*t,y); sctx.lineTo(x,y); sctx.lineTo(x,y+b*t); sctx.stroke(); });
+    sctx.restore();
+    sctx.strokeStyle = 'rgba(160,120,255,.16)'; sctx.lineWidth = 1;
+    for (let y=0;y<G.H;y++) for (let x=0;x<G.W;x++){ const a=cx(x), b=cy(y), s=cell*.07; sctx.beginPath(); sctx.moveTo(a-s,b); sctx.lineTo(a+s,b); sctx.moveTo(a,b-s); sctx.lineTo(a,b+s); sctx.stroke(); }
+    const moving0 = new Set(anims.map(a=>a.line.id));
+    for (const l of G.lines) if (l.alive && !moving0.has(l.id)) strokeGlass(sctx, linePts(l), l.hue, false);
+    return;
+  }
   sctx.save();
   const g = sctx.createLinearGradient(ox,oy,ox+bw,oy+bh);
   ['#ff4d6d','#ffb347','#ffe66d','#5dfc8d','#4dd8ff','#7b6dff','#ff5df2'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));
@@ -294,7 +392,7 @@ function tapAt(px, py){
     l.alive = false; l.path.forEach(([x,y]) => G.occ[y*G.W+x] = -1);
     G.removed.push(l.id);
     glass(G.combo, .42, 0, pan); play('neon_click', .55, 1, pan); setTimeout(()=>play('slide_whoosh', .45, 1+Math.random()*.1, pan), 70);
-    G.combo++; vib(12);
+    G.combo++; vib(12); SKY.kick(.7);
     const pts = linePts(l); const [dx,dy] = DIRS[l.dir]; const t = pts[pts.length-1];
     const far = cell*(Math.max(G.W,G.H)+l.path.length+3);
     const ext = pts.concat([[t[0]+dx*far, t[1]+dy*far]]);
@@ -337,6 +435,7 @@ function frame(now){
   if (G && !G.paused && !G.over && !AIDE.open() && $('game').classList.contains('on')){
     if (G.chrono){ G.time += dt; const left = G.limit - G.time; $('timer').textContent = fmt(left); $('timer').classList.toggle('low', left < 10); if (left <= 0) lose('Temps écoulé'); }
   }
+  SKY.draw(dt);
   if (G && $('game').classList.contains('on')) render(now, dt);
   requestAnimationFrame(frame);
 }
@@ -360,9 +459,9 @@ function render(now, dt){
       if (p.length >= 2){
         // light trail
         const tr = subPath(a.pts, Math.max(0,a.s-cell*2.5), a.s+cell*.2);
-        if (tr.length>=2){ ctx.save(); ctx.lineCap='round'; ctx.strokeStyle = `hsla(${a.line.hue},100%,70%,.25)`; ctx.lineWidth = cell*.25; ctx.beginPath(); ctx.moveTo(tr[0][0],tr[0][1]); tr.forEach(q=>ctx.lineTo(q[0],q[1])); ctx.stroke(); ctx.restore(); }
+        if (tr.length>=2){ ctx.save(); ctx.lineCap='round'; ctx.strokeStyle = `hsla(${SYN()?synthHue(a.line.hue):a.line.hue},100%,70%,.25)`; ctx.lineWidth = cell*.25; ctx.beginPath(); ctx.moveTo(tr[0][0],tr[0][1]); tr.forEach(q=>ctx.lineTo(q[0],q[1])); ctx.stroke(); ctx.restore(); }
         strokeGlass(ctx, p, a.line.hue, lit>0);
-        if (Math.random() < .6){ const h = p[p.length-1]; parts.push({ x:h[0], y:h[1], vx:(Math.random()-.5)*cell*2, vy:(Math.random()-.5)*cell*2, life:.5, hue:(a.line.hue + (Math.random()*120-60)+360)%360 }); }
+        if (Math.random() < .6){ const h = p[p.length-1]; parts.push({ x:h[0], y:h[1], vx:(Math.random()-.5)*cell*2, vy:(Math.random()-.5)*cell*2, life:.5, hue:SYN() ? (Math.random()<.5 ? synthHue(a.line.hue) : twin(synthHue(a.line.hue))) : (a.line.hue + (Math.random()*120-60)+360)%360 }); }
       }
       const tail = a.pts.length ? subPath(a.pts, a.s, a.s+1) : [];
       if (a.s > pathLen(a.pts) - a.len || (tail.length && offBoard(tail[0]))){ anims.splice(i,1); checkWin(); }
@@ -394,7 +493,7 @@ function checkWin(){
   save();
   // finale: arpeggio + ignition
   [0,1,2,3,4,5,7].forEach((st,i)=>glass(st, .32, i*.075, (i/6)*1.2-.6));
-  play('menu_ignite', .45);
+  play('menu_ignite', .45); SKY.kick(2);
   vib([20,60,20,60,40]);
   setTimeout(()=>endModal(true, s), 700);
 }
@@ -438,8 +537,9 @@ tap('endRetry', () => { $('mEnd').classList.remove('on'); newGame(G.kind, G.n); 
 tap('endMenu', () => { $('mEnd').classList.remove('on'); G = null; show('menu'); });
 
 $('track').innerHTML = TRACKS.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
-$('track').value = S.track; $('vMus').value = S.mus; $('vSfx').value = S.sfx;
+$('track').value = S.track; $('theme').value = S.theme; $('vMus').value = S.mus; $('vSfx').value = S.sfx;
 $('swVib').setAttribute('aria-checked', S.vib); $('swCb').setAttribute('aria-checked', S.cb);
+$('theme').addEventListener('change', e => { S.theme = e.target.value; save(); initAudio(); play('ui_toggle_on', .5); applyTheme(); });
 $('track').addEventListener('change', e => { S.track = +e.target.value; save(); initAudio(); startMusic(); });
 $('vMus').addEventListener('input', e => { S.mus = +e.target.value; save(); initAudio(); applyVolumes(); });
 $('vSfx').addEventListener('input', e => { S.sfx = +e.target.value; save(); initAudio(); applyVolumes(); });
@@ -447,7 +547,7 @@ $('vSfx').addEventListener('change', () => glass(2, .4));
 $('swVib').addEventListener('click', e => { S.vib = !S.vib; save(); e.currentTarget.setAttribute('aria-checked', S.vib); initAudio(); play(S.vib?'ui_toggle_on':'ui_toggle_off', .5); vib(20); });
 $('swCb').addEventListener('click', e => { S.cb = !S.cb; save(); e.currentTarget.setAttribute('aria-checked', S.cb); initAudio(); play(S.cb?'ui_toggle_on':'ui_toggle_off', .5); drawStatic(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over && $('game').classList.contains('on')) { G.paused = true; $('mPause').classList.add('on'); } if (musicEl) document.hidden ? musicEl.pause() : (AC && musicEl.play().catch(()=>{})); });
-addEventListener('resize', layout);
+addEventListener('resize', () => { layout(); SKY.size(); });
 
 // AWE Games : bouton de retour à l'appli quand le jeu est lancé depuis elle
 let HUB=false; try{ HUB=/\/lumen\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'; }catch(e){}
@@ -467,6 +567,7 @@ AIDE.init({ id:'lumen', title:'Lumen', idle:45,
     'La grille a toujours une solution, quel que soit l\'ordre que tu as suivi jusque-là.',
     '« Annuler » remet le dernier tube sorti.'] });
 tap('pRules', () => { $('mPause').classList.remove('on'); G.paused = false; AIDE.rules(); });
+SKY.init(); applyTheme();
 menuMeta();
 requestAnimationFrame(frame);
 window.__lumen = { generate, newGame, get G(){ return G; }, rayInfo, tapAt, cx, cy };

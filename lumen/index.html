@@ -6,7 +6,7 @@
 <title>LUMEN — prototype</title>
 <meta name="claude:search" content="Prototype jouable de LUMEN, jeu de puzzle mobile à flèches : on touche des tubes de verre arc-en-ciel fléchés pour les faire sortir de la grille quand la voie est libre. Modes zen et chrono, indice, annuler, étoiles, défi du jour, réglages du son et musique lo-fi. Style verre prismatique sur fond indigo nuit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Audiowide&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0918;--ink:#eeeaff;--mute:#9c97bd;--glass:rgba(255,255,255,.07);--rim:rgba(255,255,255,.18)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -24,11 +24,53 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .screen.on{display:flex}
 h1{margin:0;font:700 clamp(56px,17vw,84px)/1 Outfit;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.85);
  background:linear-gradient(100deg,#ff4d6d,#ffb347,#ffe66d,#5dfc8d,#4dd8ff,#7b6dff,#ff5df2);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(160,140,255,.55)) drop-shadow(0 0 40px rgba(255,90,200,.25))}
+
+/* ===== Style Synthwave (v0.4) ===== */
+#sky{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:0}
+#crt{position:fixed;inset:0;pointer-events:none;z-index:4;display:none;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(10,0,25,.65) 100%);
+ mix-blend-mode:multiply;animation:flk 5s steps(1) infinite}
+@keyframes flk{0%,100%{opacity:1}47%{opacity:.92}48%{opacity:1}83%{opacity:.95}}
+#app{z-index:1}
+body.synth{--bg:#12052a;--ink:#f5ecff;--mute:#c9a8f0;font-family:Orbitron,Outfit,sans-serif}
+body.synth #sky,body.synth #crt{display:block}
+body.synth #bgfx{display:none}
+body.synth h1{font:400 clamp(58px,18vw,90px)/1 Audiowide,Orbitron,sans-serif;letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px #ffe9ff;
+ background:linear-gradient(180deg,#ffffff 0%,#c8f4ff 30%,#7fd6ff 47%,#2a0a55 50%,#ff5fcf 53%,#ffc4f0 78%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;
+ filter:drop-shadow(0 3px 0 #5b1aa8) drop-shadow(0 6px 0 #2a0b54) drop-shadow(0 0 18px rgba(255,80,200,.7))}
+#sun{display:none;position:absolute;left:50%;top:50%;width:min(210px,52vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);z-index:-1;
+ background:linear-gradient(180deg,#ffe86a 0%,#ffb347 40%,#ff4f9a 78%,#d82ea8 100%);box-shadow:0 0 60px rgba(255,120,150,.55),0 0 140px rgba(255,60,170,.35);
+ -webkit-mask:linear-gradient(#000 52%,transparent 52%),repeating-linear-gradient(180deg,#000 0 9px,transparent 9px 14px);-webkit-mask-composite:source-over;
+ mask:linear-gradient(#000 52%,transparent 52%),repeating-linear-gradient(180deg,#000 0 9px,transparent 9px 14px)}
+body.synth #sun{display:block}
+.ttl{position:relative;padding:40px 0 10px}
+body.synth #menu .sub{font:500 12px Orbitron;letter-spacing:.2em;text-transform:uppercase;color:#ff9ce6}
+body.synth .btn{font:700 17px Orbitron,sans-serif;letter-spacing:.06em;color:#fff;border:2px solid #7ee9ff;border-radius:12px;
+ background:linear-gradient(180deg,#7a3fc0 0%,#4a1d8a 48%,#33115f 52%,#4d1f8f 100%);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.35),0 0 14px rgba(126,233,255,.55),0 0 30px rgba(255,80,200,.25);text-shadow:0 0 8px rgba(255,255,255,.6)}
+body.synth .modes{background:rgba(40,10,80,.6);border-color:#7ee9ff66}
+body.synth .modes button{font-family:Orbitron;font-size:13px;letter-spacing:.08em}
+body.synth .modes button.on{background:linear-gradient(180deg,#ff5fcf,#a22ad1);color:#fff;box-shadow:0 0 12px #ff5fcf88}
+body.synth .icon{background:linear-gradient(180deg,#6a34b0,#33115f);border:2px solid #7ee9ff;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 0 12px rgba(126,233,255,.5)}
+body.synth #lvl{font:700 16px Orbitron;letter-spacing:.14em;text-shadow:0 0 10px #ff5fcf}
+body.synth #timer{font:700 24px Orbitron;color:#ffd166;text-shadow:0 0 12px rgba(255,190,80,.8)}
+body.synth #left{font:500 11px Orbitron;letter-spacing:.14em;text-transform:uppercase;color:#ff9ce6}
+body.synth .panel{background:linear-gradient(180deg,rgba(60,18,110,.95),rgba(24,6,52,.96)) padding-box,linear-gradient(180deg,#7ee9ff,#ff5fcf) border-box;border-width:2px}
+body.synth .panel h2{font:700 20px Orbitron;letter-spacing:.16em;text-shadow:0 0 12px #ff5fcf}
+body.synth .row label,body.synth .row span{font-family:Orbitron;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+body.synth input[type=range]{background:linear-gradient(90deg,#ff3fa4,#a63dff,#5b6cff);box-shadow:0 0 8px #ff3fa488}
+body.synth .sw[aria-checked=true]{background:linear-gradient(90deg,#ff3fa4,#a63dff)}
+body.synth select{font-family:Orbitron;font-size:13px;background:#2a0b54;border-color:#7ee9ff88}
+body.synth #ver{font-family:Orbitron;letter-spacing:.1em}
+body.synth .badge{background:#ff3fa4;border-color:#fff}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div id="bgfx"></div>
+<div id="crt" aria-hidden="true"></div>
 <div id="app">
 
 <style>
@@ -42,7 +84,7 @@ h1{margin:0;font:700 clamp(56px,17vw,84px)/1 Outfit;letter-spacing:.04em;color:t
 #ver{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ffffff40;font-size:12px}
 </style>
 <section id="menu" class="screen on">
- <h1>LUMEN</h1>
+ <div class="ttl"><div id="sun"></div><h1>LUMEN</h1></div>
  <div class="sub">vide la grille, un tube à la fois</div>
  <button class="btn" id="bPlay">JOUER</button>
  <div class="modes" role="group" aria-label="Mode"><button id="mZen" class="on">Zen</button><button id="mChrono">Chrono</button></div>
@@ -50,7 +92,7 @@ h1{margin:0;font:700 clamp(56px,17vw,84px)/1 Outfit;letter-spacing:.04em;color:t
  <button class="btn" id="bSet">RÉGLAGES</button>
  <button class="btn gone" id="bHub">← AWE GAMES</button>
  <div class="meta" id="menuMeta"></div>
- <div id="ver">LUMEN v0.3</div>
+ <div id="ver">LUMEN v0.4</div>
 </section>
 
 <style>
@@ -110,6 +152,7 @@ select{font:16px Outfit;color:var(--ink);background:#1c1938;border:1px solid var
  <h2>RÉGLAGES</h2>
  <div class="row"><label for="vMus">Musique</label><input type="range" id="vMus" min="0" max="100" value="60"></div>
  <div class="row"><label for="vSfx">Effets</label><input type="range" id="vSfx" min="0" max="100" value="80"></div>
+ <div class="row"><label for="theme">Style</label><select id="theme"><option value="synth">Synthwave</option><option value="prisme">Prisme</option></select></div>
  <div class="row"><label for="track">Morceau</label><select id="track"></select></div>
  <div class="row"><span>Vibrations</span><button class="sw" id="swVib" role="switch" aria-checked="true" aria-label="Vibrations"></button></div>
  <div class="row"><span>Mode daltonien</span><button class="sw" id="swCb" role="switch" aria-checked="false" aria-label="Mode daltonien"></button></div>
