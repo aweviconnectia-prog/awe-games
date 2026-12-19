@@ -115,9 +115,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="setk" id="setk">Pause</div>
   <label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>
   <label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>
-  <div class="setb"><button class="pill big" id="sResume">Reprendre</button><button class="pill" id="sTitle">Menu principal</button><button class="pill gone" id="sHub">← AWE Games</button></div>
+  <div class="setb"><button class="pill big" id="sResume">Reprendre</button><button class="pill" id="sRules">Règles du jeu</button><button class="pill" id="sTitle">Menu principal</button><button class="pill gone" id="sHub">← AWE Games</button></div>
 </div></div>
-<div id="ver">RICOCHET · v0.5</div>
+<div id="ver">RICOCHET · v0.6</div>
 
 <script>
 "use strict";
@@ -178,7 +178,7 @@ const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(e){} };
 const S={hist:[],ghost:null,mode:'title',lvl:1,L:LEVELS[0],strokes:[],cur:null,el:0,erase:false,w:null,run:false,free:false,t:0,sparks:[],dropX:180,bestRun:0,lastY:0};
 const used=()=>S.strokes.reduce((a,s)=>a+lenOf(s.pts)*(s.el?2:1),0)+(S.cur?lenOf(S.cur.pts)*(S.cur.el?2:1):0);
 function hud(){ if(S.free){ $('gI').style.width='100%'; $('bUndo').disabled=!S.hist.length; $('bClear').disabled=!S.strokes.length; $('bErase').disabled=false; return; } const left=Math.max(0,1-used()/S.L.ink); $('gI').style.width=(left*100)+'%'; $('gauge').classList.toggle('low',left<.15); $('crn').classList.toggle('on',left>=.5); const got=S.w?S.w.got:0; [...$('stars').children].forEach((s,i)=>s.classList.toggle('on',i<got)); const lock=S.run&&!S.free; $('bUndo').disabled=!S.hist.length||lock; $('bClear').disabled=!S.strokes.length||lock; $('bErase').disabled=lock; }
-function setLevel(n){ S.lvl=n; S.L=LEVELS[n-1]; S.free=false; S.hist=[]; S.ghost=null; S.strokes=[]; S.cur=null; S.el=0; S.erase=false; S.run=false; S.w=null; S.dropX=S.L.drop; $('hN').textContent='Niveau '+n; $('tip').textContent=S.L.tip||''; $('inks').classList.toggle('gone',!S.L.el); ui(); paintStatic(); paintStrokes(); hud(); }
+function setLevel(n){ AIDE.first(); AIDE.act(); S.lvl=n; S.L=LEVELS[n-1]; S.free=false; S.hist=[]; S.ghost=null; S.strokes=[]; S.cur=null; S.el=0; S.erase=false; S.run=false; S.w=null; S.dropX=S.L.drop; $('hN').textContent='Niveau '+n; $('tip').textContent=S.L.tip||''; $('inks').classList.toggle('gone',!S.L.el); ui(); paintStatic(); paintStrokes(); hud(); }
 function setFree(){ S.hist=[]; S.ghost=null; S.free=true; S.L={drop:180,jar:null,stars:[],ink:1e9,fix:[],no:[],el:1}; S.strokes=[]; S.cur=null; S.el=0; S.erase=false; S.dropX=180; S.run=true; S.w=buildWorld(S.L,S.strokes,{free:true,dropX:180}); $('hN').textContent='Atelier libre'; $('tip').textContent='Dessine pendant que les billes tombent. Lumière illimitée.'; $('inks').classList.remove('gone'); ui(); paintStatic(); paintStrokes(); hud(); }
 function ui(){ $('bErase').classList.toggle('on',S.erase); $('bPlay').classList.toggle('stop',S.run&&!S.free); $('pIc').setAttribute('d',S.run&&!S.free?'M7 6h10v12H7z':'M8 5l12 7-12 7z'); $('plW').classList.toggle('gone',S.free); $('plT').textContent=S.run&&!S.free?'Stop':'Lâcher'; $('bPlay').classList.toggle('ready',!S.run&&S.strokes.length>0); document.querySelectorAll('#inks button').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.el)); $('row').classList.toggle('gone',S.free); }
 function rebuildFree(){ if(S.free&&S.w){ const o=S.w; S.w=buildWorld(S.L,S.strokes,{free:true,dropX:S.dropX}); S.w.m=o.m; S.w.spawned=o.spawned; S.w.t=o.t; } }
@@ -188,7 +188,7 @@ function endRun(){ const w=S.w; if(w.scored>0){ const st=w.got; SV.stars[S.lvl]=
     $('wH').textContent='NIVEAU '+S.lvl; $('wS').innerHTML=[0,1,2].map(()=>'<svg viewBox="0 0 24 24">'+STAR+'</svg>').join(''); const left=Math.round(Math.max(0,1-used()/S.L.ink)*100),crown=left>=50; if(crown){ SV.crown[S.lvl]=1; persist(); } $('wC').classList.remove('on'); $('wCt').textContent=crown?'Couronne gagnée':'Couronne : garde la moitié de ta lumière';
     $('wP').textContent=(st===3?'Trois étoiles. ':st>0?st+' étoile'+(st>1?'s':'')+' sur 3. ':'Dans le bocal, mais sans étoile. ')+'Il te restait '+left+' % de lumière.'; $('bNext').classList.toggle('gone',S.lvl>=LEVELS.length);
     setTimeout(()=>{ $('win').classList.remove('hide'); snd('win',.7); duck(.12,2.2); [...$('wS').children].forEach((s,i)=>setTimeout(()=>{ if(i<st){ s.classList.add('on'); tone(9+i*2+12,.12,.9); } },250+i*240)); if(crown)setTimeout(()=>{ $('wC').classList.add('on'); tone(24,.12,1.1); },1050); },S.test?0:650); }
-  else { S.ghost=S.trace; const e=$('msg'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); setTimeout(stopRun,S.test?0:700); } }
+  else { AIDE.miss(2); S.ghost=S.trace; const e=$('msg'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); setTimeout(stopRun,S.test?0:700); } }
 
 /* ---------- son ---------- */
 const AU={ctx:null,buf:{},mus:null,mi:0,roll:null,osc:null}; const SFX=['roll','jar','star','win'],MUS=['m1','m2','m3'];
@@ -256,7 +256,7 @@ function update(dt){ S.t+=dt; for(let i=S.sparks.length-1;i>=0;i--){ const p=S.s
       else { const v=Math.min(1,h.sp/600); tone(noteAt(h.y)+(h.ref.el?12:0),.05+.09*v,h.ref.el?.5:.3); burst(h.x,h.y,h.ref.el?'#ff5cf0':h.ref.pts?'#5ff2ff':'#9fc8ff',4+Math.round(v*6)); } } S.w.hits.length=0;
     if(!S.free&&S.w.done&&!S.ended){ S.ended=true; endRun(); } }
   if(AU.osc){ const c=AU.ctx,t=c.currentTime,on=con&&con.sp>40; AU.osc.q.gain.setTargetAtTime(on?Math.min(.06,con.sp/900*.06):0,t,on?.05:.12); if(on){ const f=220*Math.pow(2,(noteAt(con.y)+(con.el?12:0))/12); AU.osc.o.frequency.setTargetAtTime(f,t,.035); AU.osc.o2.frequency.setTargetAtTime(f*2,t,.035); } if(AU.roll)AU.roll.gain.setTargetAtTime(on?Math.min(.38,con.sp/500*.38):0,t,.07); } }
-let last=0,fAcc=0,fN=0,QCAP=2; function loop(ts){ const raw=(ts-last)/1000||0,dt=Math.min(.04,raw); last=ts; if(!SET.open)update(dt); draw();
+let last=0,fAcc=0,fN=0,QCAP=2; function loop(ts){ const raw=(ts-last)/1000||0,dt=Math.min(.04,raw); last=ts; if(!SET.open&&!AIDE.open())update(dt); draw();
   if(S.mode==='play'&&raw<.25){ fAcc+=raw; if(++fN>=90){ if(fAcc/fN>1/42&&QCAP>1){ QCAP=QCAP>1.5?1.5:1; resize(); } fAcc=0; fN=0; } } if(!window.__KTEST)requestAnimationFrame(loop); }
 
 /* ---------- entrées : on dessine au doigt ---------- */
@@ -294,6 +294,39 @@ $('bFree').onclick=()=>{ audioInit(); show('play'); setFree(); };
 $('bNext').onclick=()=>startLevel(Math.min(LEVELS.length,S.lvl+1)); $('bRetry').onclick=()=>{ const st=S.strokes; startLevel(S.lvl); S.strokes=st; paintStrokes(); hud(); ui(); };
 $('bBack').onclick=()=>{ audioInit(); S.run=false; S.w=null; if(S.mode==='map'||S.free){ show('title'); } else { mapUI(); show('map'); } };
 const goTitle=()=>{ S.run=false; S.w=null; show('title'); };
+/* ---------- aide : fiche « règles du jeu » (1re partie, puis depuis le menu) et astuces quand le joueur peine ---------- */
+const AIDE=(()=>{ let C=null,box,toast,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false; const now=()=>performance.now()/1000;
+  function init(c){ C=c; wait=c.idle||40; const t=c.theme,s=document.createElement('style');
+    s.textContent='#regles{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}#regles.off{opacity:0;pointer-events:none}#regles.off *{pointer-events:none!important}'
+     +'#regles .rc{width:min(340px,100%);max-height:86vh;overflow:auto;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:'+t.r+';padding:22px 20px 18px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto}'
+     +'#regles .rk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:'+t.ac+';text-align:center}#regles .rt{font-size:26px;font-weight:700;text-align:center;margin:4px 0 14px;line-height:1.1}'
+     +'#regles ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:11px}#regles li{counter-increment:r;position:relative;padding-left:36px;font-size:15px;line-height:1.38;letter-spacing:0;text-transform:none}'
+     +'#regles li::before{content:counter(r);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:'+t.ac+';color:'+t.on+';font-size:13px;font-weight:700;display:grid;place-items:center}'
+     +'#regles .rok{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:30px;background:'+t.ac+';color:'+t.on+';font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;pointer-events:auto}'
+     +'#astuce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + '+t.top+'px);transform:translateX(-50%);z-index:25;width:max-content;max-width:min(340px,calc(100% - 28px));box-sizing:border-box;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:14px;padding:9px 14px 10px;font-size:14px;line-height:1.32;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:auto;cursor:pointer}'
+     +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+t.ac+';margin-bottom:2px;font-weight:700}';
+    document.head.appendChild(s);
+    box=document.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');
+    box.innerHTML='<div class="rc"><div class="rk">Règles du jeu</div><div class="rt">'+c.title+'</div><ol>'+c.rules.map(r=>'<li>'+r+'</li>').join('')+'</ol><button type="button" class="rok">Compris</button></div>';
+    document.body.appendChild(box); box.querySelector('.rok').onclick=close; box.addEventListener('pointerdown',e=>{ if(e.target===box)close(); });
+    toast=document.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=()=>toast.classList.add('off'); document.body.appendChild(toast);
+    try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
+    if(!window.__KTEST)setInterval(tick,1000); }
+  function rules(){ box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
+  function close(){ box.classList.add('off'); idle=0; }
+  const open=()=>!!box&&!box.classList.contains('off');
+  function first(){ idle=0; misses=0; if(!seen&&!window.__KTEST)rules(); }
+  function say(txt){ toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(()=>toast.classList.add('off'),8000); lastTip=now(); }
+  function tip(i,force){ if(!C||open()||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
+  function act(){ idle=0; wait=C?C.idle||40:40; }
+  function miss(n){ if(++misses>=(n||3)){ misses=0; tip(); } }
+  function tick(){ if(!C||!C.playing||!C.playing()||open()||document.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
+  return {init,rules,first,tip,say,act,miss,open,tick,get state(){ return {idle,wait,misses,ti,tipOn:!toast.classList.contains('off'),txt:toast.lastChild.textContent,rulesOn:open()}; }};
+})();
+if(window.__KTEST)window.__aide=AIDE;
+AIDE.init({id:"ricochet",title:"Ricochet",idle:75,playing:()=>S.mode==='play'&&!S.free&&!S.run&&!SET.open,theme:{"bg": "rgba(8,14,34,.95)", "fg": "#e9f6ff", "ac": "#5ff2ff", "on": "#06122a", "line": "rgba(150,225,255,.5)", "r": "22px", "top": 92},
+ rules:["Dessine des traits de lumière au doigt : ce sont les rampes de la bille.", "Touche « Lâcher » : la bille tombe du repère en haut et doit finir dans le bocal.", "Chaque trait consomme de la lumière (la jauge en haut). Ramasse les étoiles au passage.", "Raté ? La trace de la dernière chute reste affichée : corrige avec « Annuler » ou la « Gomme », puis relâche."],
+ tips:["Une pente douce garde la bille sous contrôle. Trop raide, elle rebondit.", "Regarde la trace pâle de la dernière chute : pose ta rampe là où la bille est partie de travers.", "Un petit trait en cuvette juste avant le bocal freine la bille.", "Deux rampes courtes coûtent moins de lumière qu'un long trait.", "La Gomme efface un bout de trait sans tout recommencer.", "Garde plus de la moitié de la lumière pour décrocher la couronne."]});
 /* ---------- pause / réglages : musique et effets réglés séparément (partagé entre les jeux AWE), retour au menu du jeu ---------- */
 const VOL=(()=>{ try{ const v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
 const SET={open:false}; if(window.__KTEST)window.__au=AU;
@@ -304,6 +337,7 @@ function setOpen(){ audioInit(); if(SET.open)return; SET.open=true; const t=S.mo
 function setClose(){ SET.open=false; $('set').classList.add('hide'); }
 $('vM').oninput=()=>volSet('m',$('vM').value/100); $('vS').oninput=()=>volSet('s',$('vS').value/100);
 $('vS').onchange=()=>{ snd('star',.7) };
+$('sRules').onclick=()=>{ setClose(); AIDE.rules(); };
 $('sResume').onclick=setClose; $('sTitle').onclick=()=>{ setClose(); goTitle(); };
 $('set').addEventListener('pointerdown',e=>{ if(e.target===$('set'))setClose(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(SET.open)setClose(); else setOpen(); } });

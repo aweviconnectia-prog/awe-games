@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <button class="rb gone" id="bHub" aria-label="Retour à AWE Games"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
   <button class="rb" id="bMenu" aria-label="Menu et pause"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 7v10M14.5 7v10"/></svg></button>
 </div>
-<div id="ver">PRISME · v0.6</div>
+<div id="ver">PRISME · v0.7</div>
 
 <style>
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .6s;padding:calc(9vh + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));pointer-events:none}
@@ -149,6 +149,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div class="mbtns">
       <button class="cta main" id="mResume">REPRENDRE</button>
       <button class="cta" id="mNew">NOUVELLE PARTIE</button>
+      <div class="mrow"><button class="cta" id="mRules">RÈGLES DU JEU</button></div>
       <div class="mrow"><button class="cta" id="mPhoto">PHOTO</button><button class="cta" id="mGlass">VERRES</button></div>
     </div>
     <div class="msec">SON</div>
@@ -434,7 +435,41 @@ function perfectFX(s,n,grew){ const u=s.userData; u.flash=1; glassNote(comboNote
   r.scale.set(u.w,.02,u.d); r.position.set(s.position.x,s.position.y-TH/2,s.position.z); scene.add(r); rings.push({o:r,t:0,w:u.w,d:u.d});
   if(grew)sparks.burst(s.position.x,s.position.y,s.position.z,u.col,24,1.4,1.6); }
 function gains(){ return S.score+S.perfects+4*S.gold+3*S.crackOk+2*S.ghostOk; }
-function gameOver(){ $('zone').classList.remove('on'); $('perfect').classList.remove('on'); S.mode='over'; S.endT=0; const c=cur; cur=null; S.combo=0; S.endShown=false;
+/* ---------- aide : fiche « règles du jeu » (1re partie, puis depuis le menu) et astuces quand le joueur peine ---------- */
+const AIDE=(()=>{ let C=null,box,toast,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false; const now=()=>performance.now()/1000;
+  function init(c){ C=c; wait=c.idle||40; const t=c.theme,s=document.createElement('style');
+    s.textContent='#regles{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}#regles.off{opacity:0;pointer-events:none}#regles.off *{pointer-events:none!important}'
+     +'#regles .rc{width:min(340px,100%);max-height:86vh;overflow:auto;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:'+t.r+';padding:22px 20px 18px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto}'
+     +'#regles .rk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:'+t.ac+';text-align:center}#regles .rt{font-size:26px;font-weight:700;text-align:center;margin:4px 0 14px;line-height:1.1}'
+     +'#regles ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:11px}#regles li{counter-increment:r;position:relative;padding-left:36px;font-size:15px;line-height:1.38;letter-spacing:0;text-transform:none}'
+     +'#regles li::before{content:counter(r);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:'+t.ac+';color:'+t.on+';font-size:13px;font-weight:700;display:grid;place-items:center}'
+     +'#regles .rok{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:30px;background:'+t.ac+';color:'+t.on+';font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;pointer-events:auto}'
+     +'#astuce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + '+t.top+'px);transform:translateX(-50%);z-index:25;width:max-content;max-width:min(340px,calc(100% - 28px));box-sizing:border-box;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:14px;padding:9px 14px 10px;font-size:14px;line-height:1.32;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:auto;cursor:pointer}'
+     +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+t.ac+';margin-bottom:2px;font-weight:700}';
+    document.head.appendChild(s);
+    box=document.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');
+    box.innerHTML='<div class="rc"><div class="rk">Règles du jeu</div><div class="rt">'+c.title+'</div><ol>'+c.rules.map(r=>'<li>'+r+'</li>').join('')+'</ol><button type="button" class="rok">Compris</button></div>';
+    document.body.appendChild(box); box.querySelector('.rok').onclick=close; box.addEventListener('pointerdown',e=>{ if(e.target===box)close(); });
+    toast=document.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=()=>toast.classList.add('off'); document.body.appendChild(toast);
+    try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
+    if(!window.__KTEST)setInterval(tick,1000); }
+  function rules(){ box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
+  function close(){ box.classList.add('off'); idle=0; }
+  const open=()=>!!box&&!box.classList.contains('off');
+  function first(){ idle=0; misses=0; if(!seen&&!window.__KTEST)rules(); }
+  function say(txt){ toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(()=>toast.classList.add('off'),8000); lastTip=now(); }
+  function tip(i,force){ if(!C||open()||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
+  function act(){ idle=0; wait=C?C.idle||40:40; }
+  function miss(n){ if(++misses>=(n||3)){ misses=0; tip(); } }
+  function tick(){ if(!C||!C.playing||!C.playing()||open()||document.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
+  return {init,rules,first,tip,say,act,miss,open,tick,get state(){ return {idle,wait,misses,ti,tipOn:!toast.classList.contains('off'),txt:toast.lastChild.textContent,rulesOn:open()}; }};
+})();
+if(window.__KTEST)window.__aide=AIDE;
+AIDE.init({id:"prisme",title:"Prisme",idle:40,playing:null,theme:{"bg": "rgba(14,11,20,.95)", "fg": "#ffffff", "ac": "#ff9a5a", "on": "#1a0f08", "line": "rgba(255,255,255,.2)", "r": "18px", "top": 120},
+ rules:["Le bloc de verre va et vient : touche l'écran pour le poser.", "Tout ce qui dépasse du bloc du dessous est coupé : le suivant sera plus petit.", "Une pose parfaite ne coupe rien. À partir de 5 parfaites d'affilée, le bloc regrossit.", "La partie s'arrête quand un bloc tombe complètement à côté."],
+ tips:["Touche un instant avant l'alignement : le bloc avance encore pendant ton geste.", "Le va-et-vient est régulier : prends son rythme plutôt que de guetter le bord.", "Mieux vaut une pose un peu décalée qu'un bloc raté.", "Cinq poses parfaites d'affilée et le bloc regagne de la largeur."]});
+$('mRules').onclick=e=>{ e.stopPropagation(); AIDE.rules(); }; AIDE.first();
+function gameOver(){ if((S.score|0)<6)AIDE.miss(2); $('zone').classList.remove('on'); $('perfect').classList.remove('on'); S.mode='over'; S.endT=0; const c=cur; cur=null; S.combo=0; S.endShown=false;
   pieces.push({o:c,v:new THREE.Vector3(axis==='x'?dir*1.5:0,.4,axis==='z'?dir*1.5:0),w:new THREE.Vector3(rand(-2,2),rand(-.5,.5),rand(-2,2)),t:0,hit:false,big:3});
   play('smash',.6,.9); glassNote(deg(0,0),.12); glassNote(deg(2,0),.08,.12); vibrate([20,40,30]); setDuck(.45);
   const best=S.score>SV.best; if(best)SV.best=S.score; SV.games=(SV.games|0)+1; SV.bestCombo=Math.max(SV.bestCombo|0,S.maxCombo); const g=gains(); SV.shards+=g; persist();

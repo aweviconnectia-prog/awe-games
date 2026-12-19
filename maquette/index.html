@@ -101,9 +101,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="setk" id="setk">Pause</div>
   <label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>
   <label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>
-  <div class="setb"><button class="big" id="sResume">Reprendre</button><button class="lnk" id="sTitle">Menu principal</button><button class="lnk gone" id="sHub">← AWE Games</button></div>
+  <div class="setb"><button class="big" id="sResume">Reprendre</button><button class="lnk" id="sRules">Règles du jeu</button><button class="lnk" id="sTitle">Menu principal</button><button class="lnk gone" id="sHub">← AWE Games</button></div>
 </div></div>
-<div id="ver">MAQUETTE · v0.2</div>
+<div id="ver">MAQUETTE · v0.3</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -240,16 +240,16 @@ document.addEventListener('visibilitychange',()=>{ if(AU.mus){ document.hidden?A
 /* ---------- jeu ---------- */
 const FL=[]; for(let i=0;i<10;i++){ const d=document.createElement('div'); d.className='fl'; document.body.appendChild(d); FL.push({d,t:9,x:0,y:0,z:0}); } let fli=0;
 function floater(o){ const f=FL[fli++%FL.length]; f.t=0; f.x=o.x; f.y=1.2+o.tier; f.z=o.z; f.d.textContent='+'+o.pts; f.d.style.fontSize=(16+o.tier*5)+'px'; }
-function start(q){ audioInit(); if(S.q!==q||S.dirty)build(q); S.dirty=true; Object.assign(S,{mode:'play',q,time:80,pts:0,lvl:0,R:SIZES[0],Rv:SIZES[0],x:5,z:5,vx:0,vz:0,jx:0,jz:0,chain:0,endT:0,eat:0}); SV.q=q; persist();
+function start(q){ audioInit(); AIDE.first(); AIDE.act(); if(S.q!==q||S.dirty)build(q); S.dirty=true; Object.assign(S,{mode:'play',q,time:80,pts:0,lvl:0,R:SIZES[0],Rv:SIZES[0],x:5,z:5,vx:0,vz:0,jx:0,jz:0,chain:0,endT:0,eat:0}); SV.q=q; persist();
   ['title','end'].forEach(o=>$(o).classList.add('hide')); ['time','size'].forEach(o=>$(o).classList.remove('gone')); hud(); play('pop2',.8); }
 function hud(){ const t=Math.max(0,Math.ceil(S.time)); $('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); $('time').classList.toggle('low',t<=10);
   $('sL').textContent='Taille '+(S.lvl+1); $('sP').textContent=Math.floor(S.pts/TOTAL*100)+' %'; const a=STEPS[S.lvl],b=STEPS[S.lvl+1]; $('sB').style.width=(b?Math.min(1,(S.pts-a)/(b-a))*100:100)+'%'; }
-function swallow(o){ o.st=1; o.vy=0; o.ax=S.x-o.x; o.az=S.z-o.z; S.pts+=o.pts; S.eat++; S.chain=S.chainT>0?S.chain+1:0; S.chainT=.7;
+function swallow(o){ o.st=1; o.vy=0; o.ax=S.x-o.x; o.az=S.z-o.z; S.pts+=o.pts; S.eat++; AIDE.act(); S.chain=S.chainT>0?S.chain+1:0; S.chainT=.7;
   const pr=1+Math.min(S.chain,14)*.045; if(o.tier<=1)play('pop'+(1+Math.floor(Math.random()*4)),.75,(o.tier?0.85:1.15)*pr); else if(o.tier===2){ play('box',.9,1.1); play('pop1',.6,.7*pr); } else { play('paper',.9,o.tier>3?.7:.95); play('suck',o.tier>3?1:.7,o.tier>3?.8:1.15); }
   if(o.pts>=3)floater(o);
   while(S.lvl<SIZES.length-1&&S.pts>=STEPS[S.lvl+1]){ S.lvl++; S.R=SIZES[S.lvl]; play('up',.7); const g=$('grow'); g.textContent='TAILLE '+(S.lvl+1)+' !'; g.classList.remove('on'); void g.offsetWidth; g.classList.add('on'); wave.userData.t=0; }
   hud(); }
-function finish(){ S.mode='over'; const pc=Math.floor(S.pts/TOTAL*100),st=pc>=80?3:pc>=55?2:pc>=30?1:0; const prev=SV.best[S.q]||0; SV.best[S.q]=Math.max(prev,pc); if(st>0)SV.max=Math.max(SV.max,S.q+1); persist();
+function finish(){ S.mode='over'; const pc=Math.floor(S.pts/TOTAL*100),st=pc>=80?3:pc>=55?2:pc>=30?1:0; if(st<2)AIDE.tip(undefined,true); const prev=SV.best[S.q]||0; SV.best[S.q]=Math.max(prev,pc); if(st>0)SV.max=Math.max(SV.max,S.q+1); persist();
   $('eK').textContent='Quartier '+S.q; $('eP').textContent=pc+' %'; const bef=objs.some(o=>o.type==='beffroi'&&o.st>0);
   $('eT').textContent=(bef?'Le beffroi y est passé. ':'')+'Taille '+(S.lvl+1)+' atteinte, '+S.eat+' pièces avalées.'+(pc>prev&&prev>0?' Nouveau record !':'')+(st===0?' Il faut 30 % pour ouvrir le quartier suivant.':'');
   $('bNext').classList.toggle('gone',st===0); ['time','size'].forEach(o=>$(o).classList.add('gone')); $('joy').style.display='none'; $('end').classList.remove('hide'); play('up',.8,.8);
@@ -282,7 +282,7 @@ function update(dt){
   for(const f of FL){ if(f.t>1){ if(f.on){ f.d.style.opacity=0; f.on=false; } continue; } f.t+=dt*1.5; f.on=true; V.set(f.x,f.y+f.t*3,f.z).project(camera); f.d.style.transform='translate('+((V.x*.5+.5)*innerWidth-14)+'px,'+((-V.y*.5+.5)*innerHeight-14)+'px)'; f.d.style.opacity=Math.min(1,(1-f.t)*3); }
 }
 function frame(){ renderer.render(scene,camera); }
-let last=0; function loop(ts){ const dt=Math.min(.05,(ts-last)/1000||0); last=ts; if(!SET.open)update(dt); frame();
+let last=0; function loop(ts){ const dt=Math.min(.05,(ts-last)/1000||0); last=ts; if(!SET.open&&!AIDE.open())update(dt); frame();
   if(!SV.eco&&S.mode==='play'){ slowAcc+=dt; if(++slowN>=120){ if(slowAcc/slowN>1/34){ SV.eco=true; persist(); renderer.shadowMap.enabled=false; sun.castShadow=false; paper.needsUpdate=true; matMat.needsUpdate=true; deskMat.needsUpdate=true; resize(); } slowAcc=0; slowN=0; } }
   if(!window.__KTEST)requestAnimationFrame(loop); }
 
@@ -295,6 +295,39 @@ const keys={}; addEventListener('keydown',e=>{ keys[e.key]=1; kb(); }); addEvent
 function kb(){ if(jo)return; const x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.q||keys.a?1:0),z=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.z||keys.w?1:0),l=Math.hypot(x,z)||1; S.jx=x/l; S.jz=z/l; }
 $('bPlay').onclick=()=>start(SV.q); $('bAgain').onclick=()=>start(S.q); $('bNext').onclick=()=>start(S.q+1);
 const goTitle=()=>{ audioInit(); if(S.mode==='play'){ S.dirty=true; } S.mode='title'; ['time','size'].forEach(o=>$(o).classList.add('gone')); $('end').classList.add('hide'); joy.style.display='none'; jo=null; S.jx=S.jz=0; titleUI(); $('title').classList.remove('hide'); };
+/* ---------- aide : fiche « règles du jeu » (1re partie, puis depuis le menu) et astuces quand le joueur peine ---------- */
+const AIDE=(()=>{ let C=null,box,toast,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false; const now=()=>performance.now()/1000;
+  function init(c){ C=c; wait=c.idle||40; const t=c.theme,s=document.createElement('style');
+    s.textContent='#regles{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}#regles.off{opacity:0;pointer-events:none}#regles.off *{pointer-events:none!important}'
+     +'#regles .rc{width:min(340px,100%);max-height:86vh;overflow:auto;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:'+t.r+';padding:22px 20px 18px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto}'
+     +'#regles .rk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:'+t.ac+';text-align:center}#regles .rt{font-size:26px;font-weight:700;text-align:center;margin:4px 0 14px;line-height:1.1}'
+     +'#regles ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:11px}#regles li{counter-increment:r;position:relative;padding-left:36px;font-size:15px;line-height:1.38;letter-spacing:0;text-transform:none}'
+     +'#regles li::before{content:counter(r);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:'+t.ac+';color:'+t.on+';font-size:13px;font-weight:700;display:grid;place-items:center}'
+     +'#regles .rok{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:30px;background:'+t.ac+';color:'+t.on+';font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;pointer-events:auto}'
+     +'#astuce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + '+t.top+'px);transform:translateX(-50%);z-index:25;width:max-content;max-width:min(340px,calc(100% - 28px));box-sizing:border-box;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:14px;padding:9px 14px 10px;font-size:14px;line-height:1.32;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:auto;cursor:pointer}'
+     +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+t.ac+';margin-bottom:2px;font-weight:700}';
+    document.head.appendChild(s);
+    box=document.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');
+    box.innerHTML='<div class="rc"><div class="rk">Règles du jeu</div><div class="rt">'+c.title+'</div><ol>'+c.rules.map(r=>'<li>'+r+'</li>').join('')+'</ol><button type="button" class="rok">Compris</button></div>';
+    document.body.appendChild(box); box.querySelector('.rok').onclick=close; box.addEventListener('pointerdown',e=>{ if(e.target===box)close(); });
+    toast=document.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=()=>toast.classList.add('off'); document.body.appendChild(toast);
+    try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
+    if(!window.__KTEST)setInterval(tick,1000); }
+  function rules(){ box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
+  function close(){ box.classList.add('off'); idle=0; }
+  const open=()=>!!box&&!box.classList.contains('off');
+  function first(){ idle=0; misses=0; if(!seen&&!window.__KTEST)rules(); }
+  function say(txt){ toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(()=>toast.classList.add('off'),8000); lastTip=now(); }
+  function tip(i,force){ if(!C||open()||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
+  function act(){ idle=0; wait=C?C.idle||40:40; }
+  function miss(n){ if(++misses>=(n||3)){ misses=0; tip(); } }
+  function tick(){ if(!C||!C.playing||!C.playing()||open()||document.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
+  return {init,rules,first,tip,say,act,miss,open,tick,get state(){ return {idle,wait,misses,ti,tipOn:!toast.classList.contains('off'),txt:toast.lastChild.textContent,rulesOn:open()}; }};
+})();
+if(window.__KTEST)window.__aide=AIDE;
+AIDE.init({id:"maquette",title:"Maquette",idle:9,playing:()=>S.mode==='play'&&!SET.open,theme:{"bg": "#fbf8f1", "fg": "#1d2733", "ac": "#ff5a3c", "on": "#ffffff", "line": "rgba(29,39,51,.18)", "r": "3px", "top": 118},
+ rules:["Glisse ton doigt n'importe où sur l'écran : le trou se déplace dans cette direction.", "Passe sous les objets <b>plus petits que le trou</b> pour les avaler.", "Chaque objet avalé fait grossir le trou : tu peux alors avaler plus gros.", "Tu as 80 secondes pour engloutir le plus possible de la ville."],
+ tips:["Commence par les petits : arbres, bancs, voitures. Les immeubles viendront ensuite.", "Un objet vacille sans tomber ? Le trou est encore trop petit, reviens plus tard.", "Enchaîne les objets proches les uns des autres pour garder ta série.", "Reste dans les coins bien remplis plutôt que de traverser toute la planche."]});
 /* ---------- pause / réglages : musique et effets réglés séparément (partagé entre les jeux AWE), retour au menu du jeu ---------- */
 const VOL=(()=>{ try{ const v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
 const SET={open:false}; if(window.__KTEST)window.__au=AU;
@@ -305,6 +338,7 @@ function setOpen(){ audioInit(); if(SET.open)return; SET.open=true; const t=S.mo
 function setClose(){ SET.open=false; $('set').classList.add('hide'); }
 $('vM').oninput=()=>volSet('m',$('vM').value/100); $('vS').oninput=()=>volSet('s',$('vS').value/100);
 $('vS').onchange=()=>{ play('pop2',.8) };
+$('sRules').onclick=()=>{ setClose(); AIDE.rules(); };
 $('sResume').onclick=setClose; $('sTitle').onclick=()=>{ setClose(); goTitle(); };
 $('set').addEventListener('pointerdown',e=>{ if(e.target===$('set'))setClose(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(SET.open)setClose(); else setOpen(); } });
