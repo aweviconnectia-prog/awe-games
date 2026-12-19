@@ -57,14 +57,14 @@ function css(t){ var r=t.rules||{};
 
 function volUI(){ if(!panel)return; [['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(function(a){ var p=Math.round(a[2]*100),i=q(a[0]); if(!i)return; i.value=p; i.style.setProperty('--p',p+'%'); q(a[1]).textContent=p+' %'; }); }
 function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); if(C&&C.onVolume)C.onVolume(gain('m'),gain('s')); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
-function refresh(){ if(!panel)return; (C.settings||[]).forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.setAttribute('aria-checked',s.get()?'true':'false'); else if(s.type==='range'){ var v=s.get(); e.value=v; e.style.setProperty('--p',((v-(s.min||0))/((s.max||100)-(s.min||0))*100)+'%'); var o=q('awe-o'+i); if(o)o.textContent=s.format?s.format(v):v; } else if(s.type==='button'&&typeof s.label==='function')e.textContent=s.label(); }); }
+function refresh(){ if(!panel)return; var t=C.isTitle?!!C.isTitle():false; q('setk').textContent=t?'Réglages':'Pause'; q('sResume').textContent=t?'Fermer':'Reprendre'; q('sTitle').classList.toggle('gone',t||!C.onTitle); if(C.info)q('seti').innerHTML=C.info(); (C.settings||[]).forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.setAttribute('aria-checked',s.get()?'true':'false'); else if(s.type==='range'){ var v=s.get(); e.value=v; e.style.setProperty('--p',((v-(s.min||0))/((s.max||100)-(s.min||0))*100)+'%'); var o=q('awe-o'+i); if(o)o.textContent=s.format?s.format(v):v; } else if(s.type==='button'&&typeof s.label==='function')e.textContent=s.label(); }); }
 
 function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns='';
   S.forEach(function(s,i){ if(s.type==='toggle')rows+='<div class="setr wide"><span id="awe-l'+i+'">'+esc(s.label)+'</span><button type="button" class="awe-sw" id="awe-s'+i+'" role="switch" aria-labelledby="awe-l'+i+'"></button></div>';
     else if(s.type==='range')rows+='<label class="setr"><span>'+esc(s.label)+'</span><input type="range" id="awe-s'+i+'" min="'+(s.min||0)+'" max="'+(s.max||100)+'" step="'+(s.step||1)+'"><output id="awe-o'+i+'"></output></label>';
     else if(s.type==='button')btns+='<button type="button" class="'+b2+'" id="awe-s'+i+'">'+esc(typeof s.label==='function'?s.label():s.label)+'</button>'; });
   if(!C.noPanel){ panel=D.createElement('div'); panel.id='set'; panel.className='hide'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true'); panel.setAttribute('aria-labelledby','setk');
-  panel.innerHTML='<div class="setc '+(t.cardcls||'')+'"><div class="setk" id="setk">Pause</div>'
+  panel.innerHTML='<div class="setc '+(t.cardcls||'')+'"><div class="setk" id="setk">Pause</div>'+(C.info?'<div class="seti" id="seti"></div>':'')
    +'<label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>'
    +'<label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>'+rows
    +'<div class="setb"><button type="button" class="'+b1+'" id="sResume">Reprendre</button>'+btns
@@ -83,8 +83,8 @@ function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns=
   toast=D.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=function(){ toast.classList.add('off'); }; D.body.appendChild(toast);
 }
 
-function open(){ if(!C||!panel||isOpen)return; if(C.audioInit)C.audioInit(); isOpen=true; var t=C.isTitle?!!C.isTitle():false; if(C.onPause)C.onPause();
-  q('setk').textContent=t?'Réglages':'Pause'; q('sResume').textContent=t?'Fermer':'Reprendre'; q('sTitle').classList.toggle('gone',t||!C.onTitle); volUI(); refresh(); panel.classList.remove('hide'); }
+function open(){ if(!C||!panel||isOpen)return; if(C.audioInit)C.audioInit(); isOpen=true; if(C.onPause)C.onPause(); volUI(); refresh(); panel.classList.remove('hide'); }
+function cover(b){ if(panel&&isOpen)panel.classList.toggle('hide',!!b); }
 function close(){ if(!isOpen)return; isOpen=false; panel.classList.add('hide'); if(C.onResume)C.onResume(); }
 function rulesOpen(){ return !!box&&!box.classList.contains('off'); }
 function rules(){ if(!box)return; box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
@@ -102,7 +102,7 @@ function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; var 
   addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(rulesOpen())rulesClose(); else if(isOpen)close(); else open(); } });
   D.addEventListener('visibilitychange',function(){ if(D.hidden&&!W.__KTEST&&!isOpen&&(c.pauseWhen?c.pauseWhen():(c.playing&&c.playing())))open(); }); }
 
-W.AWE={version:2,init:init,asset:asset,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
+W.AWE={version:3,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
   get vol(){ return {m:VOL.m,s:VOL.s}; }, get isOpen(){ return isOpen; }, get paused(){ return isOpen||rulesOpen(); },
   get state(){ return {idle:idle,wait:wait,misses:misses,ti:ti,tipOn:!!toast&&!toast.classList.contains('off'),txt:toast?toast.lastChild.textContent:'',rulesOn:rulesOpen(),open:isOpen}; }};
 })();

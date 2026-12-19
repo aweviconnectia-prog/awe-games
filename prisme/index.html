@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <button class="rb gone" id="bHub" aria-label="Retour à AWE Games"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
   <button class="rb" id="bMenu" aria-label="Menu et pause"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 7v10M14.5 7v10"/></svg></button>
 </div>
-<div id="ver">PRISME · v0.9</div>
+<div id="ver">PRISME · v1.0</div>
 
 <style>
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .6s;padding:calc(9vh + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));pointer-events:none}
@@ -136,28 +136,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .slid input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
 .mrow{display:flex;gap:8px}.mrow .cta{flex:1;width:auto;padding:12px 0;font-size:11.5px}
 </style>
-<div id="menu" class="panel hide" role="dialog" aria-label="Menu">
-  <div class="head"><div class="ttl" id="mTtl">PAUSE</div><div class="cur" id="mShards">✦ 0</div></div>
-  <div class="sc">
-    <div class="mstats">
-      <div class="mst now" id="mNowBox"><small>EN COURS</small><b id="mNow">0</b></div>
-      <div class="mst"><small>RECORD</small><b id="mBest">0</b></div>
-      <div class="mst"><small>PARTIES</small><b id="mGames">0</b></div>
-      <div class="mst"><small>MEILLEURE SÉRIE</small><b id="mCombo">0</b></div>
-      <div class="mst wide"><small id="mDailyT">DÉFI DU JOUR</small><b id="mDaily"></b></div>
-    </div>
-    <div class="mbtns">
-      <button class="cta main" id="mResume">REPRENDRE</button>
-      <button class="cta" id="mNew">NOUVELLE PARTIE</button>
-      <div class="mrow"><button class="cta" id="mRules">RÈGLES DU JEU</button></div>
-      <div class="mrow"><button class="cta" id="mPhoto">PHOTO</button><button class="cta" id="mGlass">VERRES</button></div>
-    </div>
-    <div class="msec">SON</div>
-    <label class="slid"><span>MUSIQUE</span><input type="range" id="vMus" min="0" max="100" step="1"><output id="oMus"></output></label>
-    <label class="slid"><span>EFFETS</span><input type="range" id="vSfx" min="0" max="100" step="1"><output id="oSfx"></output></label>
-    <div class="mrow"><button class="cta" id="mMute">COUPER LE SON</button><button class="cta" id="mEco">QUALITÉ HAUTE</button></div>
-  </div>
-</div>
 <div id="story" class="panel hide">
   <div class="head"><div class="ttl" id="sTtl">PHOTO</div><div></div></div>
   <img id="sImg" alt="Image de ta partie à partager">
@@ -210,7 +188,7 @@ const TILT={uniforms:{tDiffuse:{value:null},dir:{value:new THREE.Vector2()},focu
     vec4 c=vec4(0.0); float w=0.0; for(int i=-4;i<=4;i++){ float f=float(i), g=exp(-f*f/8.0); c+=texture2D(tDiffuse,vUv+dir*f*s)*g; w+=g; } gl_FragColor=c/w; }`};
 const tiltH=new ShaderPass(TILT), tiltV=new ShaderPass(TILT); composer.addPass(tiltH); composer.addPass(tiltV);
 composer.addPass(new OutputPass());
-function applyEco(){ tiltH.enabled=tiltV.enabled=!SV.eco; bloom.strength=SV.eco?.3:.42; renderer.setPixelRatio(SV.eco?Math.min(DPR,1.4):DPR); resize(); $('bEco').textContent=SV.eco?'ÉCONOMIE':'HAUTE'; if(PAUSED)$('mEco').textContent=SV.eco?'QUALITÉ ÉCO':'QUALITÉ HAUTE'; }
+function applyEco(){ tiltH.enabled=tiltV.enabled=!SV.eco; bloom.strength=SV.eco?.3:.42; renderer.setPixelRatio(SV.eco?Math.min(DPR,1.4):DPR); resize(); $('bEco').textContent=SV.eco?'ÉCONOMIE':'HAUTE'; }
 
 // fond : dégradé de ciel qui change à chaque palier d'altitude (étoiles, aurore)
 const bgU={top:{value:new THREE.Color(0x0a0c1c)},bot:{value:new THREE.Color(0x020204)},hor:{value:new THREE.Color(0x000000)},horK:{value:0},glow:{value:new THREE.Color(0xff6a2a)},gk:{value:.07},stars:{value:0},aur:{value:0},time:{value:0}};
@@ -439,9 +417,20 @@ function gains(){ return S.score+S.perfects+4*S.gold+3*S.crackOk+2*S.ghostOk; }
 /* ---------- socle commun AWE (awe-base.js) : règles, astuces, volume partagé entre les jeux ---------- */
 AWE.init(Object.assign({id:"prisme",title:"Prisme",idle:40,playing:null,theme:{"bg": "rgba(14,11,20,.95)", "fg": "#ffffff", "ac": "#ff9a5a", "on": "#1a0f08", "line": "rgba(255,255,255,.2)", "r": "18px", "top": 120},
  rules:["Le bloc de verre va et vient : touche l'écran pour le poser.", "Tout ce qui dépasse du bloc du dessous est coupé : le suivant sera plus petit.", "Une pose parfaite ne coupe rien. À partir de 5 parfaites d'affilée, le bloc regrossit.", "La partie s'arrête quand un bloc tombe complètement à côté.", "Dalles spéciales : la <b>fissurée</b> (zébrée de blanc) doit être posée parfaitement, sinon elle éclate. La dorée rapporte plus, la fantôme va plus vite."],
- tips:["Touche un instant avant l'alignement : le bloc avance encore pendant ton geste.", "Le va-et-vient est régulier : prends son rythme plutôt que de guetter le bord.", "Mieux vaut une pose un peu décalée qu'un bloc raté.", "Cinq poses parfaites d'affilée et le bloc regagne de la largeur."]},{noPanel:true,keepWarm:true,preload:['clink1','clink2','clink3','crystal','shards','smash','debris'].map(n=>'sfx/'+n+'.mp3'),warm:['bright-white','observations','snowbrain'].map(n=>'music/'+n+'.mp3'),panel:{loadBg:'#07060b',title:'font-size:34px;font-weight:300;letter-spacing:.3em',track:'rgba(255,255,255,.18)',ac:'#ff9a5a'}}));
-try{ if(localStorage.getItem('awe.vol')){ SV.vm=Math.round(AWE.vol.m*100); SV.vs=Math.round(AWE.vol.s*100); } }catch(e){}
-$('mRules').onclick=e=>{ e.stopPropagation(); AWE.rules(); }; AWE.first();
+ tips:["Touche un instant avant l'alignement : le bloc avance encore pendant ton geste.", "Le va-et-vient est régulier : prends son rythme plutôt que de guetter le bord.", "Mieux vaut une pose un peu décalée qu'un bloc raté.", "Cinq poses parfaites d'affilée et le bloc regagne de la largeur."]},{keepWarm:true,preload:['clink1','clink2','clink3','crystal','shards','smash','debris'].map(n=>'sfx/'+n+'.mp3'),warm:['bright-white','observations','snowbrain'].map(n=>'music/'+n+'.mp3'),
+ hub:HUB,audioInit,beforeLeave:()=>persist(),isTitle:()=>S.mode!=='play',
+ onPause:()=>{ PAUSED=true; if(ac)setDuck(Math.min(duck,.35)); },
+ onResume:()=>{ last=performance.now(); if(!PAUSED)return; PAUSED=false; if(ac)setDuck(S.mode==='play'?1:S.mode==='over'?.45:1); },
+ onVolume:()=>{ SV.vm=Math.round(AWE.vol.m*100); SV.vs=Math.round(AWE.vol.s*100); applyVol(); persist(); },testSound:()=>play('clink1',.75),
+ info:()=>{ const live=S.mode==='play',D=dailyCheck(); return '<div class="mstats">'+(live?'<div class="mst now"><small>EN COURS</small><b>'+S.score+'</b></div>':'')+'<div class="mst"><small>RECORD</small><b>'+SV.best+'</b></div><div class="mst"><small>PARTIES</small><b>'+(SV.games|0)+'</b></div><div class="mst"><small>MEILLEURE SÉRIE</small><b>'+Math.max(SV.bestCombo|0,live?S.maxCombo:0)+'</b></div><div class="mst"><small>ÉCLATS</small><b>✦ '+SV.shards+'</b></div><div class="mst wide"><small>DÉFI DU JOUR'+(SV.daily.done?' · RÉUSSI':' · +50 ✦')+'</small><b>'+D.t+'</b></div></div>'; },
+ settings:[{type:'toggle',label:'Qualité économie',get:()=>!!SV.eco,set:v=>{ SV.eco=v; SV.ecoAuto=false; persist(); applyEco(); }},
+  {type:'button',label:()=>S.mode==='play'?'RECOMMENCER':'NOUVELLE PARTIE',action:()=>start()},
+  {type:'button',label:'PHOTO',close:false,action:()=>{ if(!(S.mode==='play'||S.mode==='over')){ AWE.say('La photo se prend pendant ou après une partie.'); return; } AWE.cover(true); openStory('menu'); }},
+  {type:'button',label:'VERRES',close:false,action:()=>{ AWE.cover(true); glassUI(); $('glass').classList.remove('hide'); }}],
+ panel:{loadBg:'#07060b',veil:'rgba(6,5,10,.8)',fg:'#fff',ac:'#ff7a5a',track:'rgba(255,255,255,.2)',tr:'4px',thr:'50%',thumb:'#fff',thb:'0',card:'width:min(400px,100%);gap:4px',title:'font-size:22px;font-weight:200;letter-spacing:.4em;text-transform:uppercase',bm:'10px',bx:'gap:8px;align-items:stretch',cardcls:'',b1:'cta main',b2:'cta',
+  extra:'.setc .cta{width:100%;padding:13px 0;text-transform:uppercase}.seti{margin-bottom:10px}.setr{text-transform:uppercase;font-size:12px;letter-spacing:.16em;font-weight:300}.setr span{width:78px}'}}));
+SV.mute=false; { let has=false; try{ has=!!localStorage.getItem('awe.vol'); }catch(e){} if(has){ SV.vm=Math.round(AWE.vol.m*100); SV.vs=Math.round(AWE.vol.s*100); } else { const m0=SV.vm/100,s0=SV.vs/100; AWE.volSet('m',m0); AWE.volSet('s',s0); } }
+AWE.first();
 function gameOver(){ if((S.score|0)<6)AWE.miss(2); $('zone').classList.remove('on'); $('perfect').classList.remove('on'); S.mode='over'; S.endT=0; const c=cur; cur=null; S.combo=0; S.endShown=false;
   pieces.push({o:c,v:new THREE.Vector3(axis==='x'?dir*1.5:0,.4,axis==='z'?dir*1.5:0),w:new THREE.Vector3(rand(-2,2),rand(-.5,.5),rand(-2,2)),t:0,hit:false,big:3});
   play('smash',.6,.9); glassNote(deg(0,0),.12); glassNote(deg(2,0),.08,.12); vibrate([20,40,30]); setDuck(.45);
@@ -499,33 +488,16 @@ $('bSShare').onclick=async e=>{ e.stopPropagation(); try{ await navigator.share(
 $('bSClose').onclick=e=>{ e.stopPropagation(); $('story').classList.add('hide'); $('bSShare').classList.add('gone'); if(storyFrom==='menu')menuUI(); };
 
 // ---------- commandes : toucher n'importe où, ou barre d'espace
-cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(PAUSED)return; tap(); });
-addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(!PAUSED&&$('glass').classList.contains('hide')&&$('story').classList.contains('hide'))tap(); } if(e.code==='Escape'||e.code==='KeyP'){ e.preventDefault(); PAUSED?closeMenu():openMenu(); } });
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(PAUSED||AWE.paused)return; tap(); });
+addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(!PAUSED&&$('glass').classList.contains('hide')&&$('story').classList.contains('hide'))tap(); } if(e.code==='KeyP'){ e.preventDefault(); PAUSED?closeMenu():openMenu(); } });
 $('bAgain').onclick=e=>{ e.stopPropagation(); start(); };
 // ---------- menu : pause, records, nouvelle partie, photo, verres, son
 let PAUSED=false;
 const pct=v=>Math.round(v)+'%';
-function menuUI(){ const live=S.mode==='play';
-  $('mTtl').textContent=live?'PAUSE':'MENU'; $('mShards').textContent='✦ '+SV.shards;
-  $('mNowBox').classList.toggle('gone',!live); $('mNow').textContent=S.score; $('mBest').textContent=SV.best; $('mGames').textContent=SV.games|0; $('mCombo').textContent=Math.max(SV.bestCombo|0,live?S.maxCombo:0);
-  const D=dailyCheck(); $('mDailyT').textContent='DÉFI DU JOUR'+(SV.daily.done?' · RÉUSSI':' · +50 ✦'); $('mDaily').textContent=D.t;
-  $('mResume').textContent=live?'REPRENDRE':'FERMER'; $('mNew').textContent=live?'RECOMMENCER':'NOUVELLE PARTIE';
-  $('mPhoto').disabled=!(live||S.mode==='over'); $('mPhoto').style.opacity=$('mPhoto').disabled?.35:1;
-  $('vMus').value=SV.vm; $('oMus').textContent=pct(SV.vm); $('vSfx').value=SV.vs; $('oSfx').textContent=pct(SV.vs);
-  $('mMute').textContent=SV.mute?'RÉTABLIR LE SON':'COUPER LE SON'; $('mEco').textContent=SV.eco?'QUALITÉ ÉCO':'QUALITÉ HAUTE';
-  $('menu').classList.remove('hide'); }
-function openMenu(){ if(PAUSED)return; audioInit(); PAUSED=true; if(ac)setDuck(Math.min(duck,.35)); menuUI(); }
-function closeMenu(){ if(!PAUSED)return; PAUSED=false; $('menu').classList.add('hide'); if(ac)setDuck(S.mode==='play'?1:S.mode==='over'?.45:1); last=performance.now(); }
+function menuUI(){ if(!PAUSED){ AWE.open(); return; } AWE.cover(false); AWE.refresh(); }
+function openMenu(){ if(PAUSED)return; AWE.open(); }
+function closeMenu(){ if(!PAUSED)return; AWE.close(); }
 $('bMenu').onclick=e=>{ e.stopPropagation(); openMenu(); };
-$('mResume').onclick=e=>{ e.stopPropagation(); closeMenu(); };
-$('mNew').onclick=e=>{ e.stopPropagation(); PAUSED=false; $('menu').classList.add('hide'); start(); };
-$('mPhoto').onclick=e=>{ e.stopPropagation(); if($('mPhoto').disabled)return; $('menu').classList.add('hide'); openStory('menu'); };
-$('mGlass').onclick=e=>{ e.stopPropagation(); glassUI(); $('glass').classList.remove('hide'); };
-$('vMus').oninput=e=>{ SV.vm=+e.target.value; AWE.volSet('m',SV.vm/100); $('oMus').textContent=pct(SV.vm); applyVol(); };
-$('vSfx').oninput=e=>{ SV.vs=+e.target.value; AWE.volSet('s',SV.vs/100); $('oSfx').textContent=pct(SV.vs); applyVol(); };
-$('vMus').onchange=$('vSfx').onchange=e=>{ persist(); if(e.target.id==='vSfx')play('clink1',.75); };
-$('mMute').onclick=e=>{ e.stopPropagation(); SV.mute=!SV.mute; persist(); if(master)master.gain.setTargetAtTime(SV.mute?0:1,ac.currentTime,.05); menuUI(); };
-$('mEco').onclick=e=>{ e.stopPropagation(); SV.eco=!SV.eco; SV.ecoAuto=false; persist(); applyEco(); menuUI(); };
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&S.mode==='play')openMenu(); });
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=e=>{ e.stopPropagation(); persist(); location.href='../index.html'; }; }
 
@@ -576,7 +548,7 @@ reset(); cur.visible=false; syncMirror(cur); titleUI(); applyEco();
 let last=performance.now(), ft=0, fn=0;
 function loop(t){ const dt=(t-last)/1000; last=t;
   if(S.mode==='play'&&!SV.eco&&SV.ecoAuto!==false&&dt<.5){ ft+=dt; fn++; if(fn>=150){ if(ft/fn>1/36){ SV.eco=true; SV.ecoAuto=true; persist(); applyEco(); } ft=0; fn=0; } }
-  step(PAUSED?0:dt); requestAnimationFrame(loop); }
+  step(PAUSED||AWE.paused?0:dt); requestAnimationFrame(loop); }
 window.__p={openMenu,closeMenu,get paused(){ return PAUSED; },get last(){ return last; },force:k=>{ FORCE=k; },S,SV,step,tap,place,start,showEnd,newTheme,storyCanvas,setGlass:id=>{ G=GLASSES.find(g=>g.id===id); },setTheme:i=>{ themeI=i; },get themeI(){ return themeI; },get stack(){ return stack; },get cur(){ return cur; },get axis(){ return axis; },renderer,camera,scene,composer};
 if(!window.__KTEST)requestAnimationFrame(loop);
 </script>
