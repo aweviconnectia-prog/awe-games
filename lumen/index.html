@@ -64,6 +64,40 @@ body.synth select{font-family:Orbitron;font-size:13px;background:#2a0b54;border-
 body.synth #ver{font-family:Orbitron;letter-spacing:.1em}
 body.synth .badge{background:#ff3fa4;border-color:#fff}
 
+
+/* ===== Lumens & Atelier (v0.6) ===== */
+.wallet{display:inline-flex;align-items:center;gap:6px;font:700 16px Orbitron,Outfit,sans-serif;color:#fff;text-shadow:0 0 10px #ff7ad9}
+.wallet .lm{width:18px;height:18px;filter:drop-shadow(0 0 6px #ff7ad9)}
+.wallet.top{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;padding:8px 14px;border-radius:999px;background:rgba(30,8,60,.6);border:1px solid #ff7ad966}
+.wallet.sm{font-size:13px}.wallet.sm .lm{width:14px;height:14px}
+.wallet.big{display:flex;justify-content:center;font-size:30px;margin:10px 0 4px}.wallet.big .lm{width:28px;height:28px}
+.wallet.bump{animation:bump .12s ease-out}
+@keyframes bump{50%{transform:scale(1.14)}}
+#leftRow{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:-4px}
+#leftRow #left{margin:0}
+#endGain .gl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.08)}
+#endGain .gl b{color:#fff;font-family:Orbitron,Outfit;font-weight:700}
+.shop{width:min(440px,100%);max-height:92vh;overflow:auto}
+.shop .modes{width:100%;margin:8px 0 12px}
+#shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{border-radius:14px;padding:10px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:center}
+.item.on{border-color:#7ee9ff;box-shadow:0 0 14px #7ee9ff66}
+.item .pv{width:100%;height:auto;aspect-ratio:2/1;border-radius:10px;background:#0c0420;display:block}
+.item .swt{position:relative;overflow:hidden}
+.item .swt i{position:absolute;left:50%;top:38%;width:34%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);-webkit-mask:linear-gradient(#000 55%,transparent 55%),repeating-linear-gradient(#000 0 4px,transparent 4px 6px);mask:linear-gradient(#000 55%,transparent 55%),repeating-linear-gradient(#000 0 4px,transparent 4px 6px)}
+.item .swt u{position:absolute;left:0;right:0;bottom:0;height:36%;opacity:.8}
+.item .prs{background:radial-gradient(60% 50% at 30% 30%,#3b1d6a,transparent),linear-gradient(120deg,#ff4d6d55,#ffe66d55,#5dfc8d55,#4dd8ff55,#7b6dff55),#0a0918}
+.item .nm{font:600 13px Orbitron,Outfit;letter-spacing:.04em}
+.buy{min-height:40px;border-radius:10px;border:1px solid #7ee9ff;background:rgba(126,233,255,.12);color:#fff;font:700 14px Orbitron,Outfit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.buy .lm{width:15px;height:15px}
+.buy.on{border-color:transparent;background:rgba(255,255,255,.08);color:var(--mute)}
+.buy.poor{opacity:.55}
+.item.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.item.flash{animation:fl .6s}
+@keyframes fl{0%{box-shadow:0 0 0 #fff}30%{box-shadow:0 0 30px #fff}100%{box-shadow:0 0 14px #7ee9ff66}}
+#shopMsg{min-height:20px;margin-top:10px}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -84,15 +118,17 @@ body.synth .badge{background:#ff3fa4;border-color:#fff}
 #ver{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ffffff40;font-size:12px}
 </style>
 <section id="menu" class="screen on">
+ <div class="wallet top" aria-label="Lumens"><svg viewBox="0 0 20 20" class="lm"><path d="M10 1l4.2 6.3L10 19 5.8 7.3z" fill="#ff7ad9"/></svg><b>0</b></div>
  <div class="ttl"><div id="sun"></div><h1>LUMEN</h1></div>
  <div class="sub">vide la grille, un tube à la fois</div>
  <button class="btn" id="bPlay">JOUER</button>
  <div class="modes" role="group" aria-label="Mode"><button id="mZen" class="on">Zen</button><button id="mChrono">Chrono</button></div>
  <button class="btn" id="bDaily">DÉFI DU JOUR</button>
+ <button class="btn" id="bShop">ATELIER</button>
  <button class="btn" id="bSet">RÉGLAGES</button>
  <button class="btn gone" id="bHub">← AWE GAMES</button>
  <div class="meta" id="menuMeta"></div>
- <div id="ver">LUMEN v0.5</div>
+ <div id="ver">LUMEN v0.6</div>
 </section>
 
 <style>
@@ -120,7 +156,7 @@ body.synth .badge{background:#ff3fa4;border-color:#fff}
   <button class="icon" id="gPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
  </div>
  <div id="boardWrap"><canvas id="cv"></canvas></div>
- <div id="left"></div>
+ <div id="leftRow"><div id="left"></div><div class="wallet sm" aria-label="Lumens"><svg viewBox="0 0 20 20" class="lm"><path d="M10 1l4.2 6.3L10 19 5.8 7.3z" fill="#ff7ad9"/></svg><b>0</b></div></div>
  <div class="bottom">
   <button class="icon" id="gHint" aria-label="Indice"><svg viewBox="0 0 24 24" fill="none" stroke="#ffe66d" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="badge" id="hintN">3</span></button>
   <button class="icon" id="gUndo" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -152,13 +188,21 @@ select{font:16px Outfit;color:var(--ink);background:#1c1938;border:1px solid var
  <h2>RÉGLAGES</h2>
  <div class="row"><label for="vMus">Musique</label><input type="range" id="vMus" min="0" max="100" value="60"></div>
  <div class="row"><label for="vSfx">Effets</label><input type="range" id="vSfx" min="0" max="100" value="80"></div>
- <div class="row"><label for="theme">Style</label><select id="theme"><option value="synth">Synthwave</option><option value="prisme">Prisme</option></select></div>
- <div class="row"><label for="pack">Sons des flèches</label><select id="pack"><option value="synth">Synthé</option><option value="laser">Laser</option><option value="verre">Verre</option></select></div>
+ <div class="row"><label for="pack">Sons des flèches</label><select id="pack"><option value="satis">Satisfaisant</option><option value="synth">Synthé</option><option value="laser">Laser</option><option value="verre">Verre</option></select></div>
  <div class="row"><label for="track">Morceau</label><select id="track"></select></div>
  <div class="row"><span>Vibrations</span><button class="sw" id="swVib" role="switch" aria-checked="true" aria-label="Vibrations"></button></div>
  <div class="row"><span>Mode daltonien</span><button class="sw" id="swCb" role="switch" aria-checked="false" aria-label="Mode daltonien"></button></div>
  <div class="row"><span>Langue</span><span class="note" style="color:var(--ink)">FR</span></div>
  <button class="btn" id="setClose">FERMER</button>
+</div></div>
+
+<div class="modal" id="mShop"><div class="panel shop">
+ <h2>ATELIER</h2>
+ <div class="wallet big" aria-label="Lumens"><svg viewBox="0 0 20 20" class="lm"><path d="M10 1l4.2 6.3L10 19 5.8 7.3z" fill="#ff7ad9"/></svg><b>0</b></div>
+ <div id="shopTabs" class="modes"><button data-t="skin" class="on">Flèches</button><button data-t="decor">Décor</button></div>
+ <div id="shopGrid"></div>
+ <p class="note" id="shopMsg"></p>
+ <button class="btn" id="shopClose">FERMER</button>
 </div></div>
 
 <div class="modal" id="mPause"><div class="panel">
@@ -175,6 +219,7 @@ select{font:16px Outfit;color:var(--ink);background:#1c1938;border:1px solid var
  <h2 id="endT">BRAVO</h2>
  <div class="stars" id="endStars"></div>
  <p class="note" id="endN"></p>
+ <div id="endGain"></div>
  <button class="btn" id="endNext">NIVEAU SUIVANT</button>
  <button class="btn" id="endRetry">REJOUER</button>
  <button class="btn" id="endMenu">MENU PRINCIPAL</button>

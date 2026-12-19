@@ -1,4 +1,4 @@
-// LUMEN v0.5 — nouveaux sons de flèches (synthé, laser, verre) · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
+// LUMEN v0.6 — toucher satisfaisant, lumens à gagner, atelier (flèches et décors) · v0.5 sons de flèches · style Synthwave (décor en shader, lasers à aberration chromatique), style Prisme en option
 {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -52,7 +52,9 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem('lumen_'+k); return v==null ? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('lumen_'+k, JSON.stringify(v)); } catch(e){} }
 };
-const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{}, theme:'synth', pack:'synth' }, store.get('settings', {}));
+const S = Object.assign({ mus:60, sfx:80, vib:true, cb:false, track:0, mode:'zen', level:1, stars:{}, theme:'synth', pack:'satis', lumens:0, skin:'neon', decor:'synth', owned:{ skin:['neon'], decor:['synth','prisme'] } }, store.get('settings', {}));
+if (S.theme === 'prisme' && !store.get('migr6', 0)) { S.decor = 'prisme'; }
+if (!store.get('migr6', 0)) { if (S.pack === 'synth') S.pack = 'satis'; store.set('migr6', 1); }
 const save = () => { store.set('settings', S); try { localStorage.setItem('awe.vol', JSON.stringify({ m:S.mus/100, s:S.sfx/100 })); } catch(e){} };
 try { const v = JSON.parse(localStorage.getItem('awe.vol')); if (v && v.m>=0 && v.m<=1 && v.s>=0 && v.s<=1) { S.mus = Math.round(v.m*100); S.sfx = Math.round(v.s*100); } } catch(e){}
 
@@ -141,16 +143,47 @@ function pluck(step, gain=.4, when=0, pan=0, bright=1){
 }
 // son d'une flèche libérée / bloquée, selon le jeu de sons choisi
 function arrowOk(step, pan){
+  if (S.pack === 'satis'){ tok(pan); return; }
   const semis = PENTA[((step%5)+5)%5] + 12*Math.min(Math.floor(step/5),1);
   if (S.pack === 'verre'){ glass(step, .42, 0, pan); play('neon_click', .55, 1, pan); setTimeout(()=>play('slide_whoosh', .45, 1+Math.random()*.1, pan), 70); return; }
   if (S.pack === 'laser'){ play(step%2 ? 'arrow_laser2' : 'arrow_laser', .5, Math.pow(2,(semis-4)/12), pan); setTimeout(()=>play('arrow_sweep', .3, 1.05+Math.random()*.1, pan), 60); return; }
   pluck(step, .34, 0, pan); play('arrow_laser', .16, Math.pow(2,(semis+3)/12), pan); setTimeout(()=>play('arrow_sweep', .26, 1.1+Math.random()*.08, pan), 50);
 }
 function arrowBlocked(pan){
+  if (S.pack === 'satis'){ tok(pan); play('arrow_error', .4, .9, pan); play('neon_blocked', .3, .75, pan); return; }
   if (S.pack === 'verre'){ play('neon_blocked', .7, 1, pan); return; }
   play('arrow_error', .55, 1, pan); play('neon_blocked', .25, .8, pan);
 }
 function finale(){ [0,1,2,3,4,5,7].forEach((st,i)=> S.pack==='verre' ? glass(st, .32, i*.075, (i/6)*1.2-.6) : pluck(st, .28, i*.075, (i/6)*1.2-.6, 1.3)); }
+
+
+// ---------- Toucher « satisfaisant » : déclic net au toucher, cliquetis quand le tube passe le bord, pop rond à la sortie ----------
+let noiseBuf = null;
+function noise(){ if (!noiseBuf){ noiseBuf = AC.createBuffer(1, AC.sampleRate*.05, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; } return noiseBuf; }
+function panNode(pan){ if (AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.value = pan; p.connect(sfxBus); return p; } return sfxBus; }
+function tok(pan=0){
+  if (!AC) return; const t = AC.currentTime, out = panNode(pan);
+  const o = AC.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(110, t+.05);
+  const g = AC.createGain(); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t+.075); o.connect(g); g.connect(out); o.start(t); o.stop(t+.09);
+  const n = AC.createBufferSource(); n.buffer = noise(); const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
+  const ng = AC.createGain(); ng.gain.setValueAtTime(.32, t); ng.gain.exponentialRampToValueAtTime(.001, t+.012); n.connect(hp); hp.connect(ng); ng.connect(out); n.start(t); n.stop(t+.02);
+}
+function zipTick(i, pan=0){
+  if (!AC) return; const t = AC.currentTime, out = panNode(pan);
+  const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = 1300*Math.pow(2, Math.min(i,14)*1.5/12);
+  const g = AC.createGain(); g.gain.setValueAtTime(.13, t); g.gain.exponentialRampToValueAtTime(.001, t+.03); o.connect(g); g.connect(out); o.start(t); o.stop(t+.04);
+}
+function popOut(step, pan=0){
+  if (!AC) return; const t = AC.currentTime, out = panNode(pan);
+  // bulle ronde
+  const o = AC.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(1050, t+.055);
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t+.006); g.gain.exponentialRampToValueAtTime(.001, t+.14); o.connect(g); g.connect(out); o.start(t); o.stop(t+.16);
+  // la note de la série (accordée sur le morceau) + scintillement de la pièce gagnée
+  pluck(step, .2, .01, pan, .75);
+  const b = AC.createOscillator(); b.type = 'sine'; b.frequency.value = noteFreq(step, 36);
+  const bg = AC.createGain(); bg.gain.setValueAtTime(0, t+.03); bg.gain.linearRampToValueAtTime(.07, t+.035); bg.gain.exponentialRampToValueAtTime(.001, t+.4); b.connect(bg); bg.connect(out); bg.connect(verb); b.start(t+.03); b.stop(t+.45);
+}
+function coinTick(i){ if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(); o.type='sine'; o.frequency.value = noteFreq(i%10, 36); const g = AC.createGain(); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t+.12); o.connect(g); g.connect(sfxBus); g.connect(verb); o.start(t); o.stop(t+.14); }
 
 function vib(p){ if (S.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch(e){} } }
 
@@ -202,7 +235,7 @@ function newGame(kind, n){
   lv.lines.forEach(l => { l.hue = hueFor(l, P.W, P.H); l.path.forEach(([x,y]) => G.occ[y*P.W+x] = l.id); });
   $('lvl').textContent = daily ? 'DÉFI DU JOUR' : 'NIVEAU ' + n;
   $('hintN').textContent = G.hints;
-  renderHearts(); updLeft(); AIDE.first(); AIDE.act();
+  G.earned = 0; renderHearts(); updLeft(); updWallet(); AIDE.first(); AIDE.act();
   $('timer').textContent = G.chrono ? fmt(G.limit) : '';
   show('game'); layout();
 }
@@ -219,30 +252,30 @@ function renderHearts(){
 
 // ---------- Synthwave : décor animé en shader WebGL ----------
 const SKY = (() => {
-  const cvs = $('sky'); let gl = null, prog, uR, uT, uP, uH, uS, pulse = 0, t0 = performance.now(), ok = false;
+  const cvs = $('sky'); let gl = null, prog, uR, uT, uP, uH, uS, U, pulse = 0, t0 = performance.now(), ok = false;
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-  const FS = `precision mediump float;uniform vec2 R;uniform float T,P,H,SR;
+  const FS = `precision mediump float;uniform vec2 R;uniform float T,P,H,SR;uniform vec3 CT,CM,CL,CG,S1,S2;
   float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n1(float x){float i=floor(x),f=fract(x);return mix(h1(vec2(i,3.)),h1(vec2(i+1.,3.)),f*f*(3.-2.*f));}
   void main(){vec2 uv=gl_FragCoord.xy/R;float asp=R.x/R.y;float hz=H;vec3 col;
-   vec3 top=vec3(.035,.01,.10),mid=vec3(.24,.04,.36),low=vec3(.85,.18,.52);
+   vec3 top=CT,mid=CM,low=CL;
    if(uv.y>hz){float t=(uv.y-hz)/(1.-hz);
      col=mix(low*.6,mid,smoothstep(0.,.3,t));col=mix(col,top,smoothstep(.25,1.,t));
      vec2 sp=floor(gl_FragCoord.xy/2.);float s=h1(sp);col+=step(.9965,s)*vec3(.9,.85,1.)*(.45+.55*sin(T*1.7+s*60.))*smoothstep(.1,.6,t);
      vec2 c=vec2(.5,hz+.11);vec2 d=(uv-c)*vec2(asp,1.);float r=length(d);float sr=SR;
      float sunM=smoothstep(sr,sr-.003,r);float below=clamp((c.y-uv.y)/sr,0.,1.);
      float band=fract((c.y-uv.y)/.026+T*.25);float cut=step(band,below*.7)*step(uv.y,c.y);
-     vec3 sc=mix(vec3(1.,.9,.42),vec3(1.,.22,.6),clamp((c.y+sr-uv.y)/(2.*sr),0.,1.));
+     vec3 sc=mix(S1,S2,clamp((c.y+sr-uv.y)/(2.*sr),0.,1.));
      col=mix(col,sc,sunM*(1.-cut));col+=sc*.32*exp(-max(r-sr,0.)*7.)*(1.-sunM);
      float m=hz+.022+.055*n1(uv.x*asp*5.+2.)+.018*n1(uv.x*asp*19.+7.);float m2=hz+.01+.03*n1(uv.x*asp*9.+11.);
-     if(uv.y<m){float k=(uv.y-hz)/(m-hz);col=mix(vec3(.04,.01,.09),vec3(.22,.05,.32),k*k);col+=vec3(1.,.3,.8)*exp(-(m-uv.y)*220.)*.55;}
-     if(uv.y<m2){col=mix(vec3(.02,0.,.05),vec3(.1,.02,.18),(uv.y-hz)/(m2-hz));}
+     if(uv.y<m){float k=(uv.y-hz)/(m-hz);col=mix(top*1.1,mid*.9,k*k);col+=CG*exp(-(m-uv.y)*220.)*.55;}
+     if(uv.y<m2){col=mix(top*.5,mid*.45,(uv.y-hz)/(m2-hz));}
    }else{float y=hz-uv.y;float z=.11/(y+.002);float x=(uv.x-.5)*asp*z*9.;float gz=z*5.+T*.9;
      float px=asp*z*9./R.x*1.4;float pz=.55/((y+.002)*(y+.002))/R.y*1.4;
      float lx=1.-smoothstep(0.,px,abs(fract(x)-.5)*-1.+.5);float lz=1.-smoothstep(0.,pz,abs(fract(gz)-.5)*-1.+.5);
      lx=clamp(lx,0.,1.);lz=clamp(lz,0.,1.);float g=max(lx,lz);float fade=exp(-z*.02)*smoothstep(0.,.02,y);
-     col=vec3(.07,.0,.13)+vec3(.25,0.,.3)*exp(-y*6.);col+=g*vec3(1.,.22,.85)*(.55+P*.9)*fade;col+=vec3(.5,.9,1.)*g*P*.35*fade;}
-   col+=vec3(1.,.35,.75)*exp(-abs(uv.y-hz)*110.)*.75;
+     col=top*1.6+mid*exp(-y*6.);col+=g*CG*(.55+P*.9)*fade;col+=vec3(.5,.9,1.)*g*P*.35*fade;}
+   col+=CG*exp(-abs(uv.y-hz)*110.)*.75;
    gl_FragColor=vec4(col,1.);}`;
   function init(){
     try { gl = cvs.getContext('webgl', { antialias:false, alpha:false, powerPreference:'low-power' }); } catch(e){}
@@ -252,7 +285,7 @@ const SKY = (() => {
     prog = gl.createProgram(); gl.attachShader(prog,v); gl.attachShader(prog,f); gl.linkProgram(prog); gl.useProgram(prog);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-    uR = gl.getUniformLocation(prog,'R'); uT = gl.getUniformLocation(prog,'T'); uP = gl.getUniformLocation(prog,'P'); uH = gl.getUniformLocation(prog,'H'); uS = gl.getUniformLocation(prog,'SR');
+    uR = gl.getUniformLocation(prog,'R'); uT = gl.getUniformLocation(prog,'T'); uP = gl.getUniformLocation(prog,'P'); uH = gl.getUniformLocation(prog,'H'); uS = gl.getUniformLocation(prog,'SR'); U = {}; ['CT','CM','CL','CG','S1','S2'].forEach(k => U[k] = gl.getUniformLocation(prog,k));
     ok = true; size();
   }
   function size(){ if (!ok) return; const s = Math.min(window.devicePixelRatio||1, 1.5); cvs.width = Math.round(innerWidth*s); cvs.height = Math.round(innerHeight*s); gl.viewport(0,0,cvs.width,cvs.height); }
@@ -261,10 +294,46 @@ const SKY = (() => {
     pulse = Math.max(0, pulse - dt*1.6);
     const inGame = $('game').classList.contains('on');
     gl.uniform2f(uR, cvs.width, cvs.height); gl.uniform1f(uT, (performance.now()-t0)/1000); gl.uniform1f(uP, Math.min(pulse,1.6)); gl.uniform1f(uH, inGame ? .2 : .14); gl.uniform1f(uS, inGame ? .15 : .07);
+    const c = (DC().c || DECORS[0].c); gl.uniform3fv(U.CT, c.top); gl.uniform3fv(U.CM, c.mid); gl.uniform3fv(U.CL, c.low); gl.uniform3fv(U.CG, c.grid); gl.uniform3fv(U.S1, c.s1); gl.uniform3fv(U.S2, c.s2);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   return { init, size, draw, kick(v=1){ pulse = Math.min(2, pulse+v); }, get ok(){ return ok; } };
 })();
+
+// ---------- Atelier (boutique) ----------
+let shopTab = 'skin';
+function drawSkinPreview(cvs, sk){
+  const c = cvs.getContext('2d'), W = cvs.width = 168, H = cvs.height = 84; c.clearRect(0,0,W,H);
+  const keep = cell; cell = 26; c.save();
+  const sy = SYN(); 
+  [[[18,22],[70,22],[70,62]],[[96,62],[96,22],[148,22]],[[30,62],[60,62]]].forEach((pts,i)=>{ const h = [40,130,250][i];
+    if (sy) strokeLaser(c, pts, h, i===1, 1, 0, sk); else { const ks = S.skin; S.skin = sk.id; strokeGlass(c, pts, h, i===1); S.skin = ks; } });
+  c.restore(); cell = keep;
+}
+function renderShop(){
+  updWallet();
+  document.querySelectorAll('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === shopTab));
+  const list = shopTab === 'skin' ? SKINS : DECORS, owned = S.owned[shopTab], cur = shopTab === 'skin' ? S.skin : S.decor;
+  $('shopGrid').innerHTML = list.map(it => {
+    const has = owned.includes(it.id), on = cur === it.id;
+    const pv = shopTab === 'skin' ? `<canvas class="pv" data-k="${it.id}"></canvas>` : (it.c ? `<div class="pv swt" style="background:linear-gradient(180deg,rgb(${it.c.top.map(v=>v*255|0)}) 0%,rgb(${it.c.mid.map(v=>v*255|0)}) 45%,rgb(${it.c.low.map(v=>v*255|0)}) 62%,rgb(${it.c.top.map(v=>v*255|0)}) 64%);"><i style="background:linear-gradient(rgb(${it.c.s1.map(v=>v*255|0)}),rgb(${it.c.s2.map(v=>v*255|0)}))"></i><u style="background:repeating-linear-gradient(90deg,rgb(${it.c.grid.map(v=>v*255|0)}) 0 1px,transparent 1px 14px)"></u></div>` : `<div class="pv swt prs"></div>`);
+    const act = on ? '<button class="buy on" disabled>Équipé</button>' : has ? `<button class="buy" data-k="${it.id}">Équiper</button>` : `<button class="buy price${S.lumens < it.p ? ' poor' : ''}" data-k="${it.id}">${LUMEN_SVG}${it.p}</button>`;
+    return `<div class="item${on?' on':''}" data-k="${it.id}">${pv}<div class="nm">${it.n}</div>${act}</div>`; }).join('');
+  if (shopTab === 'skin') document.querySelectorAll('#shopGrid canvas.pv').forEach(cv2 => drawSkinPreview(cv2, SKINS.find(k => k.id === cv2.dataset.k)));
+  document.querySelectorAll('#shopGrid .buy:not([disabled])').forEach(b => b.addEventListener('click', () => buy(b.dataset.k, b)));
+}
+function buy(id, btn){
+  initAudio();
+  const list = shopTab === 'skin' ? SKINS : DECORS, it = list.find(k => k.id === id), owned = S.owned[shopTab];
+  if (!owned.includes(id)){
+    if (S.lumens < it.p){ play('arrow_error', .45); const card = btn.closest('.item'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); $('shopMsg').textContent = `Il te manque ${it.p - S.lumens} lumens. Réussis des niveaux pour en gagner.`; return; }
+    S.lumens -= it.p; owned.push(id); [0,2,4,5,7].forEach((st,i)=>pluck(st, .25, i*.06, 0, 1.2)); play('menu_ignite', .3); $('shopMsg').textContent = `${it.n} débloqué !`;
+  } else { tok(0); $('shopMsg').textContent = ''; }
+  if (shopTab === 'skin') S.skin = id; else S.decor = id;
+  save(); applyTheme(); renderShop();
+  const card = document.querySelector(`#shopGrid .item[data-k="${id}"]`); if (card){ card.classList.add('flash'); }
+}
+
 function applyTheme(){ document.body.classList.toggle('synth', SYN()); drawStatic(); }
 
 // ---------- Layout & drawing ----------
@@ -290,12 +359,40 @@ function linePts(l){
   return pts;
 }
 
+
+// ---------- Atelier : apparences des flèches et décors ----------
+const SKINS = [
+  { id:'neon', n:'Néon', p:0, pal:[322,278,188], s:100 },
+  { id:'verre', n:'Verre clair', p:60, pal:[205,220,190], s:25, glass:true },
+  { id:'emeraude', n:'Émeraude', p:80, pal:[150,125,170], s:95 },
+  { id:'glace', n:'Glace', p:90, pal:[195,212,178], s:85 },
+  { id:'sunset', n:'Coucher de soleil', p:110, pal:[16,338,44], s:100 },
+  { id:'blanc', n:'Blanc pur', p:120, pal:[260,200,320], s:8 },
+  { id:'or', n:'Or', p:150, pal:[44,32,54], s:95 },
+  { id:'arc', n:'Arc-en-ciel', p:200, rainbow:true, s:100 }
+];
+const DECORS = [
+  { id:'synth', n:'Synthwave', p:0, c:{ top:[.035,.01,.10], mid:[.24,.04,.36], low:[.85,.18,.52], grid:[1,.22,.85], s1:[1,.9,.42], s2:[1,.22,.6] } },
+  { id:'prisme', n:'Prisme', p:0 },
+  { id:'emeraude', n:'Nuit émeraude', p:180, c:{ top:[.01,.04,.045], mid:[.02,.2,.17], low:[.18,.72,.48], grid:[.3,1,.62], s1:[.85,1,.62], s2:[.1,.78,.55] } },
+  { id:'ocean', n:'Océan', p:180, c:{ top:[.01,.02,.08], mid:[.03,.12,.32], low:[.2,.55,.92], grid:[.35,.82,1], s1:[.82,.96,1], s2:[.3,.5,1] } },
+  { id:'aube', n:'Aube dorée', p:250, c:{ top:[.08,.03,.12], mid:[.45,.15,.25], low:[1,.55,.25], grid:[1,.62,.25], s1:[1,.96,.62], s2:[1,.45,.2] } }
+];
+const SK = () => SKINS.find(k => k.id === S.skin) || SKINS[0];
+const DC = () => DECORS.find(k => k.id === S.decor) || DECORS[0];
+function skinHS(h0, sk = SK()){
+  const idx = h0 < 95 ? 0 : h0 < 170 ? 1 : 2;
+  if (sk.rainbow){ const h = ((h0 % 360) + 360) % 360; return [h, 100, (h+150)%360, idx]; }
+  if (sk.id === 'neon' && !SYN()) { const h = ((h0 % 360) + 360) % 360; return [h, 100, (h+150)%360, idx]; } // Prisme : arc-en-ciel d'origine
+  return [sk.pal[idx], sk.s, sk.pal[(idx+1)%3], idx];
+}
+
 // ---------- Synthwave : tube laser à aberration chromatique ----------
-const SYN = () => S.theme === 'synth';
+const SYN = () => S.decor !== 'prisme';
 const synthHue = h => h < 95 ? 322 : h < 170 ? 278 : 188;
 const twin = h => h === 188 ? 322 : 188;
-function strokeLaser(c, pts, hue0, lit, alpha=1, red=0){
-  const hue = red ? 352 : synthHue(hue0), w = cell*.5;
+function strokeLaser(c, pts, hue0, lit, alpha=1, red=0, sk=SK()){
+  const [hue, sat, tw, idx] = red ? [352,100,188,0] : skinHS(hue0, sk), w = cell*.5; const gl = !red && sk.glass;
   const tip = pts[pts.length-1], prev = pts[pts.length-2];
   const ang = Math.atan2(tip[1]-prev[1], tip[0]-prev[0]);
   const path = (dx=0,dy=0) => { c.beginPath(); c.moveTo(pts[0][0]+dx,pts[0][1]+dy); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0]+dx,pts[i][1]+dy);
@@ -304,26 +401,27 @@ function strokeLaser(c, pts, hue0, lit, alpha=1, red=0){
   c.lineCap='round'; c.lineJoin='round';
   const k = lit ? 1 : .78;
   // halo
-  c.save(); c.shadowColor = `hsla(${hue},100%,60%,${.9*alpha})`; c.shadowBlur = cell*(lit?1.1:.55);
-  c.strokeStyle = `hsla(${hue},100%,55%,${(lit?.55:.32)*alpha})`; c.lineWidth = w*(lit?.62:.46); path(); c.stroke(); c.restore();
+  c.save(); c.shadowColor = `hsla(${hue},${sat}%,${gl?80:60}%,${.9*alpha})`; c.shadowBlur = cell*(lit?1.1:.55);
+  c.strokeStyle = `hsla(${hue},${sat}%,${gl?75:55}%,${(lit?.55:gl?.22:.32)*alpha})`; c.lineWidth = w*(lit?.62:.46); path(); c.stroke(); c.restore();
   // aberration chromatique : fantômes décalés de la couleur jumelle
   if (!red){ const o = Math.max(1, cell*.045)*(lit?1.6:1);
     c.globalCompositeOperation = 'lighter';
-    c.strokeStyle = `hsla(${twin(hue)},100%,60%,${.22*alpha*k})`; c.lineWidth = w*.16; path(o,0); c.stroke();
-    c.strokeStyle = `hsla(${(hue+40)%360},100%,60%,${.16*alpha*k})`; path(-o,o*.5); c.stroke();
+    c.strokeStyle = `hsla(${tw},${sat}%,60%,${.22*alpha*k})`; c.lineWidth = w*.16; path(o,0); c.stroke();
+    c.strokeStyle = `hsla(${(hue+40)%360},${sat}%,60%,${.16*alpha*k})`; path(-o,o*.5); c.stroke();
     c.globalCompositeOperation = 'source-over'; }
   // tube
-  c.strokeStyle = `hsla(${hue},100%,${lit?70:62}%,${alpha})`; c.lineWidth = w*.26; path(); c.stroke();
+  c.strokeStyle = `hsla(${hue},${sat}%,${gl?(lit?88:80):(lit?70:62)}%,${alpha*(gl?.55:1)})`; c.lineWidth = w*(gl?.34:.26); path(); c.stroke();
   // filament
-  c.strokeStyle = `hsla(${hue},100%,${lit?97:88}%,${alpha*(lit?1:.85)})`; c.lineWidth = w*(lit?.12:.08); path(); c.stroke();
-  if (S.cb && !red) { const dash = CB_DASH[[322,278,188].indexOf(hue)*2+1] || []; if (dash.length){ c.save(); c.setLineDash(dash.map(v=>v*cell)); c.strokeStyle='rgba(18,4,40,.9)'; c.lineWidth=w*.14; c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); c.stroke(); c.restore(); } }
+  c.strokeStyle = `hsla(${hue},${sat}%,${lit?97:88}%,${alpha*(lit?1:.85)})`; c.lineWidth = w*(lit?.12:.08); path(); c.stroke();
+  if (S.cb && !red) { const dash = CB_DASH[idx*2+1] || []; if (dash.length){ c.save(); c.setLineDash(dash.map(v=>v*cell)); c.strokeStyle='rgba(18,4,40,.9)'; c.lineWidth=w*.14; c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); c.stroke(); c.restore(); } }
 }
 
 const CB_DASH = [[],[.05,.16],[.32,.12],[.02,.1,.18,.1],[.5,.08,.06,.08],[.12,.12]];
 function strokeGlass(c, pts, hue, lit, alpha=1, red=0){
   if (SYN()) return strokeLaser(c, pts, hue, lit, alpha, red);
+  let sm = 1; if (!red){ const q = skinHS(hue); hue = q[0]; sm = q[1]/100; }
   const w = cell*.5;
-  const col = (s,l,a) => red ? `hsla(352,${s}%,${l}%,${a*alpha})` : `hsla(${hue},${s}%,${l}%,${a*alpha})`;
+  const col = (s0,l,a) => { const s = Math.round(s0*sm); return red ? `hsla(352,${s}%,${l}%,${a*alpha})` : `hsla(${hue},${s}%,${l}%,${a*alpha})`; };
   const tip = pts[pts.length-1], prev = pts[pts.length-2];
   const ang = Math.atan2(tip[1]-prev[1], tip[0]-prev[0]);
   const path = () => { c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); };
@@ -425,7 +523,8 @@ function tapAt(px, py){
     const pts = linePts(l); const [dx,dy] = DIRS[l.dir]; const t = pts[pts.length-1];
     const far = cell*(Math.max(G.W,G.H)+l.path.length+3);
     const ext = pts.concat([[t[0]+dx*far, t[1]+dy*far]]);
-    anims.push({ type:'out', line:l, pts:ext, len:pathLen(pts), s:0, v:0, t0:performance.now() });
+    const edge0 = (r.dist + .5 - .22)*cell;
+    anims.push({ type:'out', line:l, pts:ext, len:pathLen(pts), s:0, v:0, t0:performance.now(), edge0, ncell:l.path.length, ticks:0, popped:false, step:G.combo-1, pan, ex:t[0]+dx*edge0, ey:t[1]+dy*edge0, dx, dy });
     drawStatic(); updLeft();
   } else {
     G.errors++; G.combo = 0; G.hearts--; renderHearts(); AIDE.miss(2);
@@ -456,6 +555,16 @@ function hint(){
   G.hints--; $('hintN').textContent = G.hints; G.hintLine = l.id; G.hintT = performance.now();
   play('ui_toggle_on', .5); glass(4, .2);
 }
+
+// ---------- Lumens ----------
+const floats = [];
+function gainLumen(x, y, l){
+  if (!G) return; G.earned = (G.earned||0) + 1; S.lumens += 1; updWallet(); save();
+  floats.push({ x, y, t:performance.now(), hue: skinHS(l.hue)[0] });
+  for (let i=0;i<10;i++){ const a = Math.random()*6.283, v = cell*(1.5+Math.random()*3); parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:.45, hue: Math.random()<.5 ? skinHS(l.hue)[0] : 48 }); }
+}
+const LUMEN_SVG = '<svg viewBox="0 0 20 20" class="lm"><path d="M10 1l4.2 6.3L10 19 5.8 7.3z" fill="url(#lmg)"/><path d="M10 1l4.2 6.3H5.8z" fill="#fff" opacity=".55"/><defs><linearGradient id="lmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset=".5" stop-color="#ff7ad9"/><stop offset="1" stop-color="#6be8ff"/></linearGradient></defs></svg>';
+function updWallet(){ document.querySelectorAll('.wallet b').forEach(e => e.textContent = S.lumens); }
 
 // ---------- Loop ----------
 let last = performance.now();
@@ -488,12 +597,14 @@ function render(now, dt){
       if (p.length >= 2){
         // light trail
         const tr = subPath(a.pts, Math.max(0,a.s-cell*2.5), a.s+cell*.2);
-        if (tr.length>=2){ ctx.save(); ctx.lineCap='round'; ctx.strokeStyle = `hsla(${SYN()?synthHue(a.line.hue):a.line.hue},100%,70%,.25)`; ctx.lineWidth = cell*.25; ctx.beginPath(); ctx.moveTo(tr[0][0],tr[0][1]); tr.forEach(q=>ctx.lineTo(q[0],q[1])); ctx.stroke(); ctx.restore(); }
+        if (tr.length>=2){ ctx.save(); ctx.lineCap='round'; ctx.strokeStyle = `hsla(${skinHS(a.line.hue)[0]},${skinHS(a.line.hue)[1]}%,70%,.25)`; ctx.lineWidth = cell*.25; ctx.beginPath(); ctx.moveTo(tr[0][0],tr[0][1]); tr.forEach(q=>ctx.lineTo(q[0],q[1])); ctx.stroke(); ctx.restore(); }
         strokeGlass(ctx, p, a.line.hue, lit>0);
-        if (Math.random() < .6){ const h = p[p.length-1]; parts.push({ x:h[0], y:h[1], vx:(Math.random()-.5)*cell*2, vy:(Math.random()-.5)*cell*2, life:.5, hue:SYN() ? (Math.random()<.5 ? synthHue(a.line.hue) : twin(synthHue(a.line.hue))) : (a.line.hue + (Math.random()*120-60)+360)%360 }); }
+        if (Math.random() < .6){ const h = p[p.length-1]; parts.push({ x:h[0], y:h[1], vx:(Math.random()-.5)*cell*2, vy:(Math.random()-.5)*cell*2, life:.5, hue: Math.random()<.5 ? skinHS(a.line.hue)[0] : skinHS(a.line.hue)[2] }); }
       }
+      if (S.pack === 'satis') while (a.ticks < a.ncell && a.s > a.edge0 + a.ticks*cell){ zipTick(a.ticks + (a.step%5)*2, a.pan); a.ticks++; }
+      if (!a.popped && a.s > a.edge0 + a.len*.92){ a.popped = true; if (S.pack === 'satis') popOut(a.step, a.pan); gainLumen(a.ex, a.ey, a.line); vib(8); }
       const tail = a.pts.length ? subPath(a.pts, a.s, a.s+1) : [];
-      if (a.s > pathLen(a.pts) - a.len || (tail.length && offBoard(tail[0]))){ anims.splice(i,1); checkWin(); }
+      if (a.s > pathLen(a.pts) - a.len || (tail.length && offBoard(tail[0]))){ anims.splice(i,1); if (!a.popped){ a.popped = true; gainLumen(a.ex, a.ey, a.line); } checkWin(); }
     } else if (a.type==='bump'){
       const T = .38; const u = Math.min(1,k/T);
       const off = (u < .4 ? (u/.4) : (1-(u-.4)/.6)) * a.bump; const e = off*(u<.4 ? 1 : 1);
@@ -502,6 +613,10 @@ function render(now, dt){
       if (u >= 1){ anims.splice(i,1); drawStatic(); }
     }
   }
+  // +1 lumen qui monte
+  for (let i=floats.length-1;i>=0;i--){ const f = floats[i]; const k = (now-f.t)/900; if (k>=1){ floats.splice(i,1); continue; }
+    const y = f.y - k*cell*1.6, a = 1-k*k; ctx.save(); ctx.globalAlpha = a; ctx.font = `700 ${Math.round(cell*.52)}px Orbitron, Outfit, sans-serif`; ctx.textAlign = 'center';
+    ctx.shadowColor = `hsl(${f.hue},100%,60%)`; ctx.shadowBlur = cell*.4; ctx.fillStyle = '#fff'; ctx.fillText('+1', Math.max(cell*.6, Math.min(cv.width/dpr-cell*.6, f.x)), Math.max(cell*.6, y)); ctx.restore(); }
   // particles
   for (let i=parts.length-1;i>=0;i--){ const q = parts[i]; q.life -= dt; if (q.life<=0){ parts.splice(i,1); continue; }
     q.x += q.vx*dt; q.y += q.vy*dt; ctx.fillStyle = `hsla(${q.hue},100%,75%,${q.life*1.6})`; ctx.beginPath(); ctx.arc(q.x,q.y,cell*.06*(q.life*2),0,7); ctx.fill(); }
@@ -517,6 +632,9 @@ function checkWin(){
   if (G.over || G.lines.some(l=>l.alive) || anims.length) return;
   G.over = true; const s = stars();
   const key = G.kind==='daily' ? 'd'+G.dkey : 'l'+G.n;
+  const first = !S.stars[key];
+  let bonus = [0,4,8,15][s] + (first ? 10 : 0) + (G.chrono ? 5 : 0); if (G.kind === 'daily') bonus *= 2;
+  G.bonus = bonus; G.first = first; S.lumens += bonus;
   S.stars[key] = Math.max(S.stars[key]||0, s);
   if (G.kind!=='daily' && G.n >= S.level) S.level = G.n+1;
   save();
@@ -527,7 +645,7 @@ function checkWin(){
   setTimeout(()=>endModal(true, s), 700);
 }
 function lose(why){
-  if (G.over) return; G.over = true; play('heart_lost', .6, .8);
+  if (G.over) return; G.over = true; save(); play('heart_lost', .6, .8);
   setTimeout(()=>endModal(false, 0, why), 500);
 }
 function endModal(win, s, why){
@@ -535,15 +653,21 @@ function endModal(win, s, why){
   $('endStars').innerHTML = [0,1,2].map(i=>`<svg viewBox="0 0 24 24" class=""><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z" fill="url(#sg${i})" stroke="#fff" stroke-width=".8"/><defs><linearGradient id="sg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${['#ff4d6d','#ffe66d','#4dd8ff'][i]}"/><stop offset="1" stop-color="${['#ffb347','#5dfc8d','#7b6dff'][i]}"/></linearGradient></defs></svg>`).join('');
   $('endN').textContent = win ? (G.errors ? G.errors + (G.errors>1?' erreurs':' erreur') : 'Sans faute') + (G.chrono ? ' · ' + fmt(G.time) : '') : why;
   $('endNext').style.display = win && G.kind!=='daily' ? '' : 'none';
+  const ear = G.earned||0, bon = win ? G.bonus : 0;
+  $('endGain').innerHTML = `<div class="gl"><span>Tubes libérés</span><b>+${ear}</b></div>` + (win ? `<div class="gl"><span>Bonus étoiles${G.first?' · 1re fois':''}${G.chrono?' · chrono':''}${G.kind==='daily'?' · défi ×2':''}</span><b>+${bon}</b></div>` : `<div class="gl"><span>Tes lumens ramassés sont gardés</span><b></b></div>`)
+    + `<div class="wallet big">${LUMEN_SVG}<b>${S.lumens - bon}</b></div>`;
   $('mEnd').classList.add('on');
-  if (win) [...$('endStars').children].forEach((el,i)=>{ if (i<s) setTimeout(()=>{ el.classList.add('on'); glass(i*2, .3); }, 250+i*260); });
+  if (win) [...$('endStars').children].forEach((el,i)=>{ if (i<s) setTimeout(()=>{ el.classList.add('on'); arrowOk(i*2, 0); pluck(i*2, .25, 0, 0, 1.1); }, 250+i*260); });
+  if (win && bon > 0){ const w = $('endGain').querySelector('.wallet b'); let v = S.lumens - bon, n = 0; const start = 300 + s*260;
+    setTimeout(function step(){ const inc = Math.max(1, Math.round(bon/18)); v = Math.min(S.lumens, v+inc); w.textContent = v; w.parentNode.classList.remove('bump'); void w.offsetWidth; w.parentNode.classList.add('bump'); coinTick(n++); if (v < S.lumens) setTimeout(step, 55); else updWallet(); }, start); }
+  else updWallet();
 }
 
 // ---------- Screens & UI ----------
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if (id==='game') requestAnimationFrame(layout); if (id==='menu') menuMeta(); }
 function menuMeta(){
   const total = Object.values(S.stars).reduce((a,b)=>a+b,0);
-  $('menuMeta').textContent = `Niveau ${S.level} · ${total} étoile${total>1?'s':''}`;
+  $('menuMeta').textContent = `Niveau ${S.level} · ${total} étoile${total>1?'s':''}`; updWallet();
   $('mZen').classList.toggle('on', S.mode==='zen'); $('mChrono').classList.toggle('on', S.mode==='chrono');
 }
 const tap = (id, fn, snd='ui_tap') => $(id).addEventListener('click', () => { initAudio(); if (snd) play(snd, .5); fn(); });
@@ -552,6 +676,9 @@ tap('bDaily', () => { play('menu_ignite', .45); newGame('daily', 0); }, null);
 tap('mZen', () => { S.mode='zen'; save(); menuMeta(); });
 tap('mChrono', () => { S.mode='chrono'; save(); menuMeta(); });
 tap('bSet', () => $('mSet').classList.add('on'));
+tap('bShop', () => { $('shopMsg').textContent = ''; renderShop(); $('mShop').classList.add('on'); });
+tap('shopClose', () => { $('mShop').classList.remove('on'); menuMeta(); });
+document.querySelectorAll('#shopTabs button').forEach(b => b.addEventListener('click', () => { initAudio(); tok(0); shopTab = b.dataset.t; $('shopMsg').textContent=''; renderShop(); }));
 tap('setClose', () => $('mSet').classList.remove('on'));
 tap('gBack', () => { G.paused = true; $('mPause').classList.add('on'); });
 tap('gPause', () => { G.paused = true; $('mPause').classList.add('on'); });
@@ -566,9 +693,8 @@ tap('endRetry', () => { $('mEnd').classList.remove('on'); newGame(G.kind, G.n); 
 tap('endMenu', () => { $('mEnd').classList.remove('on'); G = null; show('menu'); });
 
 $('track').innerHTML = TRACKS.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
-$('track').value = S.track; $('theme').value = S.theme; $('pack').value = S.pack; $('vMus').value = S.mus; $('vSfx').value = S.sfx;
+$('track').value = S.track; $('pack').value = S.pack; $('vMus').value = S.mus; $('vSfx').value = S.sfx;
 $('swVib').setAttribute('aria-checked', S.vib); $('swCb').setAttribute('aria-checked', S.cb);
-$('theme').addEventListener('change', e => { S.theme = e.target.value; save(); initAudio(); play('ui_toggle_on', .5); applyTheme(); });
 $('pack').addEventListener('change', e => { S.pack = e.target.value; save(); initAudio(); setTimeout(()=>{ [0,1,2].forEach((s,i)=>setTimeout(()=>arrowOk(s, 0), i*180)); }, 60); });
 $('track').addEventListener('change', e => { S.track = +e.target.value; save(); initAudio(); startMusic(); });
 $('vMus').addEventListener('input', e => { S.mus = +e.target.value; save(); initAudio(); applyVolumes(); });
