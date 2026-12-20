@@ -14,7 +14,7 @@
 @font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
 @font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
 @font-face{font-family:"Playwrite FR Moderne";font-weight:400;font-display:swap;src:url(fonts/playwrite-fr-moderne-latin-400-normal.woff2) format("woff2")}
-:root{--paper:#f7f3ea;--blue:#1f3a9a;--ink:#23304c;--line:#cfdcef;--line2:#a7bfe3;--red:#c9382a;--green:#2f8a4e;--desk:#2a1a10;--sheetT:7%;--sheetB:calc(92px + env(safe-area-inset-bottom));--sheetX:5%}
+:root{--paper:#f7f3ea;--blue:#1f3a9a;--ink:#23304c;--line:#cfdcef;--line2:#a7bfe3;--red:#c9382a;--green:#2f8a4e;--desk:#2a1a10;--sheetT:max(4%,calc(env(safe-area-inset-top) + 10px));--sheetB:calc(22px + env(safe-area-inset-bottom));--sheetX:4%}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:#140c07;color:var(--ink);font:600 17px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none}
@@ -25,7 +25,7 @@ input{font:inherit}
 </head>
 <body>
 <style>
-#app{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100vh * 0.5625),540px);background:#2a1a10 url(desk.jpg) center/cover no-repeat;overflow:hidden;box-shadow:0 0 60px #000}
+#app{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;margin:0 auto;width:min(100vw,540px);background:#2a1a10 url(desk.jpg) center/cover no-repeat;overflow:hidden;box-shadow:0 0 60px #000}
 #app::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 18% 6%,#ffcf8a40,transparent 60%),radial-gradient(140% 90% at 50% 40%,transparent 55%,#0009);pointer-events:none}
 .sheet{position:absolute;top:var(--sheetT);left:var(--sheetX);right:var(--sheetX);bottom:var(--sheetB);transform:rotate(-.6deg);background-color:var(--paper);
  background-image:linear-gradient(90deg,transparent 52px,#d9746e 52px,#d9746e 53.5px,transparent 53.5px),
@@ -37,9 +37,10 @@ input{font:inherit}
 .deco{position:absolute;pointer-events:none;z-index:3}
 .tape{position:absolute;width:96px;height:32px;right:-22px;bottom:18px;background:linear-gradient(90deg,#f6efd9b0,#efe6c8c0);transform:rotate(-38deg);box-shadow:0 1px 2px #0002;clip-path:polygon(3% 0,100% 6%,97% 100%,0 94%)}
 .crumbs{left:24%;top:30%;width:60px;height:40px}
-.scr{position:absolute;top:var(--sheetT);left:var(--sheetX);right:var(--sheetX);bottom:var(--sheetB);padding:16px 16px 16px 66px;display:flex;flex-direction:column;overflow-y:auto;z-index:2}
+.scr{position:absolute;top:var(--sheetT);left:var(--sheetX);right:var(--sheetX);bottom:var(--sheetB);padding:16px 14px 0 62px;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;overflow-y:auto;z-index:2}
 .scr[hidden]{display:none}
-.stopwrap{position:fixed;left:0;right:0;margin:auto;width:min(100vw,calc(100vh * 0.5625),540px);bottom:0;height:var(--sheetB);padding:10px var(--sheetX) calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:4}
+.stopwrap{position:sticky;bottom:0;margin-top:auto;padding:22px 0 14px;display:flex;gap:10px;align-items:center;z-index:4;background:linear-gradient(rgba(247,243,234,0),#f7f3ea 38%)}
+body:has(#awe-maj) .stopwrap{padding-bottom:64px}
 .stopwrap .btn{margin:0}
 .top{display:flex;align-items:center;gap:10px;min-height:44px}
 .top .sp{flex:1}
@@ -72,6 +73,8 @@ button:focus-visible,input:focus-visible{outline:2.5px dashed #1f3a9a;outline-of
 .recstamp{display:inline-block;margin-top:8px;font:900 30px Nunito;color:var(--red);border:3px solid currentColor;border-radius:6px;padding:2px 12px;transform:rotate(-8deg);animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both;mix-blend-mode:multiply}
 .ministop{display:none;margin-left:10px;min-height:44px;padding:0 14px;border:2.5px solid var(--red);color:var(--red);background:#fff8;border-radius:8px;font:900 20px Nunito;transform:rotate(-4deg)}
 body.kb .ministop{display:block}
+body.kb #s-round .head{position:sticky;top:-16px;z-index:5;margin:0 -14px 0 -62px;padding:8px 14px 6px 62px;background:linear-gradient(#f7f3ea 80%,rgba(247,243,234,0))}
+body.kb #s-round .top{display:none}
 body.kb .stopwrap{display:none}
 body.kb .scr,body.kb .sheet{bottom:calc(var(--kb,0px) + 8px)}
 body.kb #r-rows{padding-bottom:45vh}
@@ -79,15 +82,15 @@ body.kb #r-rows{padding-bottom:45vh}
 .helpb[aria-disabled=true]{opacity:.4}
 .helpb:active{transform:rotate(3deg) scale(.92)}
 .hint small{display:block;margin-top:4px;font:700 12px Nunito;color:#8a6408}
-body.kb .letter{font-size:72px}
+body.kb .letter{font-size:58px;flex:none;width:64px;padding-left:0;text-align:left}
+body.kb .head{gap:10px;align-items:center}
 body.kb .timer{font-size:34px}
 .timer.warn{color:#b8541e}
 
 .btn small{display:block;font-weight:600;font-size:14px;opacity:.65}
-.stopwrap .btn.red{background:none;border:0;box-shadow:none;color:#fff;text-align:center;font:900 36px Nunito;letter-spacing:.02em;text-shadow:0 2px 14px #ffb86a77,0 1px 0 #0008}
-.stopwrap .btn.red:active{transform:scale(.94)}
+.btn.red{background:var(--red);color:#fff;border:2.5px solid #7a1d14;box-shadow:3px 4px 0 #7a1d14;text-align:center;font:900 28px Nunito;letter-spacing:.04em;min-height:60px}
 .btn.blue{background:var(--blue);color:#fff;border-color:#0f2266;box-shadow:3px 4px 0 #0f2266;text-align:center}
-.stopwrap .btn,.stopwrap .btn.blue{background:#f7f3ea;color:var(--blue);border-color:#f7f3ea;box-shadow:0 6px 18px #0008;text-align:center}
+.stopwrap .btn{text-align:center;flex:1}
 .ghost{background:none;border:0;text-decoration:underline;font-size:16px;padding:10px;min-height:44px;opacity:.8}
 .clip{position:absolute;right:26px;top:-8px;width:34px;height:90px;z-index:3;pointer-events:none}
 .tape{position:absolute;width:110px;height:30px;background:#f4e9b880;border:1px solid #d8c98a66;transform:rotate(-8deg)}
@@ -175,7 +178,7 @@ body.kb .timer{font-size:34px}
 
  <!-- ACCUEIL -->
  <section class="scr" id="s-home">
-  <div class="top"><span class="ver">AWE Games · v5.2</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="top"><span class="ver">AWE Games · v5.3</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h1>Petit<br>Bac</h1>
   <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
   <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
@@ -422,7 +425,7 @@ function beginTurn(){
  });
  tLeft=S.time;lastType=Date.now();S.hinted={};paused=false;drawTimer();
  show("s-round");
- setTimeout(()=>ins[0]&&ins[0].focus(),250);
+ if(!matchMedia("(pointer:coarse)").matches)setTimeout(()=>ins[0]&&ins[0].focus(),250);
  stopTimer();tmr=setInterval(()=>{if(paused)return;tLeft--;drawTimer();if(tLeft<=10&&tLeft>0)tick(tLeft<=3);if(tLeft<=0){endTurn(true)}},1000);
  updateHelp();
 }
@@ -568,7 +571,8 @@ document.addEventListener("click",e=>{
  }
 });
 
-if(window.visualViewport){const vv=visualViewport;const touch=matchMedia("(pointer:coarse)").matches;const kb=()=>{const h=Math.max(0,innerHeight-vv.height-vv.offsetTop);const ae=document.activeElement;const open=!!(ae&&ae.tagName==="INPUT"&&ae.closest("#s-round")&&(touch||h>120));document.body.classList.toggle("kb",open);document.body.style.setProperty("--kb",(open&&h>120?h:0)+"px")};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",()=>setTimeout(kb,300));document.addEventListener("focusout",()=>setTimeout(kb,100))}
+let userTap=false;document.addEventListener("pointerdown",e=>{userTap=!!e.target.closest("#s-round input")},true);
+if(window.visualViewport){const vv=visualViewport;const touch=matchMedia("(pointer:coarse)").matches;const kb=()=>{const h=Math.max(0,innerHeight-vv.height-vv.offsetTop);const ae=document.activeElement;const open=!!(ae&&ae.tagName==="INPUT"&&ae.closest("#s-round")&&(h>120||(touch&&userTap)));document.body.classList.toggle("kb",open);document.body.style.setProperty("--kb",(open&&h>120?h:0)+"px")};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",()=>setTimeout(kb,300));document.addEventListener("focusout",()=>setTimeout(kb,100))}
 document.addEventListener("pointerdown",e=>{if(e.target.closest(".chip,.vbtn,.ico"))SND.tapIn()});
 let HUB=false;try{HUB=location.hash==="#awe"||/\/petitbac\/(index\.html)?$/.test(location.pathname)}catch(e){}
 AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
