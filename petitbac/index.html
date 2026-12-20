@@ -175,7 +175,7 @@ body.kb .timer{font-size:34px}
 
  <!-- ACCUEIL -->
  <section class="scr" id="s-home">
-  <div class="top"><span class="ver">AWE Games · v5</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="top"><span class="ver">AWE Games · v5.1</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h1>Petit<br>Bac</h1>
   <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
   <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
@@ -311,17 +311,34 @@ S.players=store.get("players",S.players);
 /* ---------- audio ---------- */
 const music=document.getElementById("a-music");
 const VS=()=>window.AWE?AWE.gain("s"):1,VM=()=>window.AWE?AWE.gain("m"):.5;
-const SFX={};["pencil","stamp","bell","page"].forEach(n=>{SFX[n]=new Audio("audio/"+n+".mp3");SFX[n].preload="auto"});
+const SFX={};["stamp","bell","page"].forEach(n=>{SFX[n]=new Audio("audio/"+n+".mp3");SFX[n].preload="auto"});
 let actx=null;
 function play(n,vol=1,rate){const v=VS()*vol;if(v<=0)return;const a=SFX[n].cloneNode();a.volume=Math.min(1,v);a.preservesPitch=false;a.playbackRate=rate||(0.92+Math.random()*0.16);a.play().catch(()=>{})}
 function tone(freqs,dur=.12,type="triangle",gap=.07,vol=.12){const v=VS();if(v<=0)return;try{actx=actx||new AudioContext();const t0=actx.currentTime;freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=t0+i*gap;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.02)})}catch(e){}}
 const SND={ok:()=>{play("stamp",.85);tone([880,1320],.1,"sine",.05,.06)},near:()=>{play("stamp",.75);tone([660],.12,"sine",0,.05)},bad:()=>{play("stamp",.7,.72);tone([180],.16,"square",0,.03)},reward:()=>{play("bell",.6);tone([523,659,784,1047],.22,"triangle",.09,.09)},tapIn:()=>tone([1400],.03,"sine",0,.03)};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 let lastPencil=0;
+/* écriture : 10 petits traits de crayon filtrés, joués un par touche, jamais deux fois le même d'affilée */
+const WG=[[0,.12],[.17,.12],[.34,.12],[.51,.12],[.68,.12],[.85,.12],[1.02,.12],[1.19,.12],[1.36,.12],[1.53,.12]];
+let writeBuf=null,lastG=-1,wFilter=null;
+function loadWrite(){if(writeBuf||!actx)return;fetch("audio/write.mp3").then(r=>r.arrayBuffer()).then(b=>actx.decodeAudioData(b)).then(d=>{writeBuf=d}).catch(()=>{})}
+function writeTick(erase){
+ const v=VS();if(v<=0)return;
+ try{actx=actx||new AudioContext();if(actx.state==="suspended")actx.resume();if(!writeBuf){loadWrite();return}
+  const now=performance.now();if(now-lastPencil<45)return;lastPencil=now;
+  let g;do{g=Math.floor(Math.random()*WG.length)}while(g===lastG&&WG.length>1);lastG=g;
+  const src=actx.createBufferSource(),gain=actx.createGain(),lp=actx.createBiquadFilter();
+  src.buffer=writeBuf;src.playbackRate.value=(erase?.78:.94)+Math.random()*.14;
+  lp.type="lowpass";lp.frequency.value=erase?1800:2600+Math.random()*1400;
+  gain.gain.value=v*(erase?.22:.34)*(.75+Math.random()*.25);
+  src.connect(lp).connect(gain).connect(actx.destination);
+  src.start(0,WG[g][0],WG[g][1]+.02);
+ }catch(e){}
+}
 function tick(hi){const v=VS();if(v<=0)return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=hi?1600:1100;g.gain.setValueAtTime(.08*v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.05);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.06)}catch(e){}}
 function setMusic(){const m=VM();music.volume=Math.min(1,m*0.55);if(m>0&&music.paused&&musicStarted)music.play().catch(()=>{});if(m===0)music.pause()}
 let musicStarted=false;
-addEventListener("pointerdown",()=>{if(!musicStarted){musicStarted=true;setMusic()}});
+addEventListener("pointerdown",()=>{if(!musicStarted){musicStarted=true;setMusic()}try{actx=actx||new AudioContext();loadWrite()}catch(e){}});
 
 /* ---------- navigation ---------- */
 const $=id=>document.getElementById(id);
@@ -386,7 +403,7 @@ function beginTurn(){
  $("r-rows").innerHTML=S.cats.map((c,i)=>`<div class="row"><label for="in${i}">${esc(c)}</label><input id="in${i}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next" maxlength="22" placeholder="${S.letter}…"></div>`).join("");
  const ins=[...$("r-rows").querySelectorAll("input")];
  ins.forEach((inp,i)=>{
-  inp.oninput=()=>{lastType=Date.now();if(window.AWE)AWE.act();if(Date.now()-lastPencil>380){lastPencil=Date.now();play("pencil",.3)}removeHint()};
+  inp.oninput=e=>{lastType=Date.now();if(window.AWE)AWE.act();writeTick(e.inputType&&e.inputType.startsWith("delete"));removeHint()};
   inp.onfocus=()=>setTimeout(()=>inp.closest(".row").scrollIntoView({block:"center",behavior:reduceMotion?"auto":"smooth"}),280);
   inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();(ins[i+1]||inp).focus();if(!ins[i+1])inp.blur()}};
  });
@@ -547,8 +564,8 @@ AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
  onTitle:()=>home(),
  onPause:()=>{paused=true},onResume:()=>{paused=false},
  onVolume:()=>setMusic(),testSound:()=>SND.ok(),
- audioInit:()=>{if(!musicStarted){musicStarted=true;setMusic()}},
- preload:["audio/stamp.mp3","audio/bell.mp3","audio/page.mp3","audio/pencil.mp3"],warm:["audio/music.mp3","dict.json"],
+ audioInit:()=>{if(!musicStarted){musicStarted=true;setMusic()}try{actx=actx||new AudioContext();loadWrite()}catch(e){}},
+ preload:["audio/stamp.mp3","audio/bell.mp3","audio/page.mp3","audio/write.mp3"],warm:["audio/music.mp3","dict.json"],
  rules:["Une lettre est tirée au sort. Trouve un mot qui commence par cette lettre pour <b>chaque catégorie</b>, avant la fin du chrono.",
   "Tout rempli ? Appuie sur <b>STOP</b> : en solo, les secondes gagnées rapportent un bonus de rapidité.",
   "<b>Solo</b> : mot reconnu 10 pts · presque bien écrit 5 pts · mot inconnu que tu valides toi-même 10 pts. Bats ton record en 5 manches.",
