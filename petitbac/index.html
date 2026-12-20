@@ -178,7 +178,7 @@ body.kb .timer{font-size:34px}
 
  <!-- ACCUEIL -->
  <section class="scr" id="s-home">
-  <div class="top"><span class="ver">AWE Games · v5.3</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="top"><span class="ver">AWE Games · v5.4</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h1>Petit<br>Bac</h1>
   <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
   <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
@@ -332,8 +332,8 @@ function tone(freqs,dur=.12,type="triangle",gap=.07,vol=.12){const v=VS();if(v<=
 const SND={ok:()=>{play("stamp",.85);tone([880,1320],.1,"sine",.05,.06)},near:()=>{play("stamp",.75);tone([660],.12,"sine",0,.05)},bad:()=>{play("stamp",.7,.72);tone([180],.16,"square",0,.03)},reward:()=>{play("bell",.6);tone([523,659,784,1047],.22,"triangle",.09,.09)},tapIn:()=>tone([1400],.03,"sine",0,.03)};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 let lastPencil=0;
-/* écriture : 10 petits traits de crayon filtrés, joués un par touche, jamais deux fois le même d'affilée */
-const WG=[[0,.12],[.17,.12],[.34,.12],[.51,.12],[.68,.12],[.85,.12],[1.02,.12],[1.19,.12],[1.36,.12],[1.53,.12]];
+/* écriture : mixage 4 « Léger et aérien » du crayon choisi par Clément, 10 petits traits filtrés, joués un par touche, jamais deux fois le même d'affilée */
+const WG=[[0.0, 0.08], [0.14, 0.08], [0.28, 0.08], [0.42, 0.08], [0.56, 0.08], [0.7, 0.08], [0.84, 0.08], [0.98, 0.08], [1.12, 0.08], [1.26, 0.08]];
 let writeBuf=null,lastG=-1,wFilter=null;
 function loadWrite(){if(writeBuf||!actx)return;fetch("audio/write.mp3").then(r=>r.arrayBuffer()).then(b=>actx.decodeAudioData(b)).then(d=>{writeBuf=d}).catch(()=>{})}
 function writeTick(erase){
@@ -342,9 +342,9 @@ function writeTick(erase){
   const now=performance.now();if(now-lastPencil<45)return;lastPencil=now;
   let g;do{g=Math.floor(Math.random()*WG.length)}while(g===lastG&&WG.length>1);lastG=g;
   const src=actx.createBufferSource(),gain=actx.createGain(),lp=actx.createBiquadFilter();
-  src.buffer=writeBuf;src.playbackRate.value=(erase?.78:.94)+Math.random()*.14;
-  lp.type="lowpass";lp.frequency.value=erase?1800:2600+Math.random()*1400;
-  gain.gain.value=v*(erase?.22:.34)*(.75+Math.random()*.25);
+  src.buffer=writeBuf;src.playbackRate.value=(erase?.84:.97)+Math.random()*.07;
+  lp.type="lowpass";lp.frequency.value=erase?2400:20000;
+  gain.gain.value=v*(erase?.32:.45)*(.8+Math.random()*.2);
   src.connect(lp).connect(gain).connect(actx.destination);
   src.start(0,WG[g][0],WG[g][1]+.02);
  }catch(e){}
