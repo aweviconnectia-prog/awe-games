@@ -54,7 +54,7 @@ h2{font:700 38px/1 Caveat,cursive;color:var(--blue);margin:10px 0 8px}
 .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
 .btn .ic{width:30px;height:30px;vertical-align:-8px;margin-right:6px;flex:none}
 button:focus-visible,input:focus-visible{outline:2.5px dashed #1f3a9a;outline-offset:3px}
-.scr.enter{animation:pageIn .34s cubic-bezier(.2,.8,.2,1) both}
+.scr.enter{animation:pageIn .34s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes pageIn{from{opacity:0;transform:translateX(26px) rotate(.6deg)}}
 .sheet.flip{animation:sheetFlip .34s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheetFlip{40%{transform:rotate(-.6deg) translateY(-3px) scale(1.006);box-shadow:0 4px 6px #0005,0 28px 50px #000b}}
@@ -74,6 +74,11 @@ button:focus-visible,input:focus-visible{outline:2.5px dashed #1f3a9a;outline-of
 body.kb .ministop{display:block}
 body.kb .stopwrap{display:none}
 body.kb .scr,body.kb .sheet{bottom:calc(var(--kb,0px) + 8px)}
+body.kb #r-rows{padding-bottom:45vh}
+.helpb{display:inline-flex;align-items:center;gap:3px;min-height:44px;min-width:52px;padding:0 10px;margin-left:8px;border:2px solid #b8860b;border-radius:10px;background:#fff6c7;color:#8a6408;font:900 18px Nunito;transform:rotate(3deg);box-shadow:2px 3px 0 #b8860b55}
+.helpb[aria-disabled=true]{opacity:.4}
+.helpb:active{transform:rotate(3deg) scale(.92)}
+.hint small{display:block;margin-top:4px;font:700 12px Nunito;color:#8a6408}
 body.kb .letter{font-size:72px}
 body.kb .timer{font-size:34px}
 .timer.warn{color:#b8541e}
@@ -89,7 +94,7 @@ body.kb .timer{font-size:34px}
 .doodle{font:700 26px Caveat;color:var(--blue);opacity:.8}
 /* round */
 .head{display:flex;align-items:flex-end;gap:12px;margin-top:4px}
-.letter{font:700 112px/0.8 Caveat,cursive;color:var(--blue);flex:1;text-align:center;padding-left:40px;transform:rotate(-2deg)}
+.letter{font:700 104px/1 Caveat,cursive;padding-top:4px;color:var(--blue);flex:1;text-align:center;padding-left:40px;transform:rotate(-2deg)}
 .timer{font:700 44px/1 Caveat,cursive;color:#2b3550;padding:2px 4px;letter-spacing:.04em}
 .timer.hot{color:var(--red);animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
@@ -98,7 +103,7 @@ body.kb .timer{font-size:34px}
 .rows::before{content:"";position:absolute;left:104px;top:0;bottom:0;width:2px;background:#2846a8;opacity:.75;transform:rotate(.4deg)}
 .row{display:flex;align-items:center;gap:8px;min-height:64px;border-bottom:1.5px solid #2846a855;position:relative}
 .row label{width:100px;flex:none;font:800 16px/1.1 Nunito;color:var(--blue);text-transform:uppercase}
-.row input{flex:1;height:52px;border:0;background:transparent;font:400 21px 'Playwrite FR Moderne',Caveat,cursive;color:#203c9c;outline:none;padding:0 8px}
+.row input{flex:1;height:56px;line-height:1.5;border:0;background:transparent;font:400 21px 'Playwrite FR Moderne',Caveat,cursive;color:#203c9c;outline:none;padding:0 8px}
 .row input::placeholder{color:#203c9c40}
 .row input:focus{background:#fff6;border-radius:6px}
 .stampbox{position:absolute;right:0;top:50%;transform:translateY(-50%)}
@@ -118,7 +123,7 @@ body.kb .timer{font-size:34px}
 @keyframes jit{50%{transform:rotate(2deg) scale(.96)}}
 /* correction */
 .corr .row{min-height:54px}
-.corr .ans{flex:1;font:400 16px/1.25 'Playwrite FR Moderne',Caveat;color:#203c9c;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corr .ans{flex:1;font:400 16px/1.45 'Playwrite FR Moderne',Caveat;color:#203c9c;padding:4px 0 4px 8px;overflow-wrap:anywhere}
 .corr .row>span:last-child{flex:none;display:flex;gap:6px;align-items:center}
 .corr .row label{width:88px;font-size:12.5px}
 .corr .rows::before{left:92px}
@@ -133,8 +138,11 @@ body.kb .timer{font-size:34px}
 .prow{display:flex;gap:8px;align-items:center}
 .prow button{flex:none}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
-.chip{min-height:44px;padding:6px 12px;border:2px solid var(--ink);border-radius:20px;background:#fff9;font-size:16px}
-.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px 6px 10px;border:2px dashed #23304c55;border-radius:10px;background:transparent;color:#23304cb0;font:700 15px Nunito;transition:transform .12s}
+.chip::before{content:"";width:18px;height:18px;flex:none;border:2px solid currentColor;border-radius:4px;opacity:.6}
+.chip.on{border:2px solid var(--ink);background:#fffdf8;color:var(--blue);box-shadow:2px 3px 0 #23304c33}
+.chip.on::before{opacity:1;border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.chip:active{transform:scale(.95)}
 .cover{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .cover .nm{font:700 64px/1 Caveat;color:var(--blue)}
 .cat{margin:14px 0 4px;font-weight:700;text-transform:uppercase;font-size:15px;border-bottom:2px solid var(--ink)}
@@ -167,7 +175,7 @@ body.kb .timer{font-size:34px}
 
  <!-- ACCUEIL -->
  <section class="scr" id="s-home">
-  <div class="top"><span class="ver">AWE Games · v4</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="top"><span class="ver">AWE Games · v5</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h1>Petit<br>Bac</h1>
   <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
   <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
@@ -217,7 +225,7 @@ body.kb .timer{font-size:34px}
  <!-- MANCHE -->
  <section class="scr" id="s-round" hidden>
   <div class="top"><span class="who" id="round-who"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Pause">II</button></div>
-  <div class="head"><div class="letter" id="r-letter">M</div><div class="timer" id="r-timer">1:30</div><button class="ministop" data-act="stop">STOP</button></div>
+  <div class="head"><div class="letter" id="r-letter">M</div><div class="timer" id="r-timer">1:30</div><button class="helpb" id="help-btn" data-act="help" aria-label="Aide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>3</span></button><button class="ministop" data-act="stop">STOP</button></div>
   <div class="rows" id="r-rows"></div>
   <div class="stopwrap"><button class="btn red" data-act="stop">STOP !</button></div>
  </section>
@@ -226,7 +234,7 @@ body.kb .timer{font-size:34px}
  <section class="scr corr" id="s-corr" hidden>
   <div class="top"><span class="who" id="corr-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h2>Correction · <span id="corr-letter"></span></h2>
-  <p class="sub" id="corr-note">Vert : dans le dico (10). Bleu : presque bien écrit (5). Orange : mot inconnu, à toi de jurer qu'il existe (5).</p>
+  <p class="sub" id="corr-note">Vert : mot reconnu (10). Bleu : presque bien écrit (5). Orange : mot inconnu, à toi de jurer qu'il existe (10). ✗ pour refuser.</p>
   <div class="total"><span id="c-bonus"></span><span id="c-total"></span></div>
   <div class="rows" id="c-rows"></div>
   <div class="stopwrap"><button class="btn blue" data-act="nextsolo" id="next-solo">Manche suivante</button></div>
@@ -279,6 +287,8 @@ const DICT_RAW={
 "Marque":"","Célébrité":"","Film / série":""
 };
 const DICT={};for(const k in DICT_RAW)DICT[k]=new Set(DICT_RAW[k].split(" ").filter(Boolean));
+const LEX=new Set();let lexReady=false;
+fetch("lex.txt").then(r=>r.ok?r.text():"").then(t=>{t.split("\n").forEach(w=>w&&LEX.add(w));lexReady=LEX.size>0}).catch(()=>{});
 fetch("dict.json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;for(const k in j){DICT[k]=DICT[k]||new Set();j[k].split(" ").forEach(w=>w&&DICT[k].add(w))}}).catch(()=>{});
 const ALLCATS=Object.keys(DICT_RAW);
 const DEFCATS=["Prénom","Pays","Animal","Métier","Fruit / légume","Objet"];
@@ -287,12 +297,14 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").re
 const inDict=(cat,w)=>{const n=norm(w);if(!n||!DICT[cat]||!DICT[cat].size)return false;const S=DICT[cat];return S.has(n)||(n.endsWith("s")&&S.has(n.slice(0,-1)))||(n.endsWith("e")&&S.has(n.slice(0,-1)));};
 function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 const NONEAR=new Set(["Prénom"]);
-const near=(cat,w)=>{const n=norm(w);const S=DICT[cat];if(NONEAR.has(cat)||!n||!S||!S.size||n.length<4)return null;const tol=n.length<=6?1:2;let best=null,bd=9;for(const d of S){if(d[0]!==n[0]||Math.abs(d.length-n.length)>tol)continue;const x=lev(n,d);if(x<=tol&&x<bd){bd=x;best=d}}return best};
+const NOUNCATS=new Set(["Animal","Métier","Fruit / légume","Objet","Sport","Couleur"]);
+const isWord=w=>{const n=norm(w);return LEX.has(n)||(n.length>3&&/[sx]$/.test(n)&&LEX.has(n.slice(0,-1)))};
+const near=(cat,w)=>{const n=norm(w);const S=DICT[cat];if(NONEAR.has(cat)||!n||!S||!S.size||n.length<4)return null;if(isWord(w))return null;const tol=n.length<=6?1:2;let best=null,bd=1e9;for(const d of S){if(d[0]!==n[0]||Math.abs(d.length-n.length)>tol)continue;const x=lev(n,d);if(x>tol)continue;let pre=0;while(pre<d.length&&d[pre]===n[pre])pre++;const sc=x*100-pre*3-(d.slice(-2)===n.slice(-2)?0:-5)+Math.abs(d.length-n.length);if(sc<bd){bd=sc;best=d}}return best};
 const pretty=d=>d.charAt(0).toUpperCase()+d.slice(1);
 const startsOK=(w,L)=>norm(w).startsWith(L.toLowerCase());
 
 /* ---------- état ---------- */
-let S={mode:"solo",cats:[...DEFCATS],time:90,rounds:5,players:["Joueur 1","Joueur 2"],round:0,letter:"",used:[],turn:0,answers:[],refused:{},scores:[],soloRes:[],validated:{}};
+let S={hinted:{},helpLeft:[3],mode:"solo",cats:[...DEFCATS],time:90,rounds:5,players:["Joueur 1","Joueur 2"],round:0,letter:"",used:[],turn:0,answers:[],refused:{},scores:[],soloRes:[],validated:{}};
 const store={get(k,d){try{const v=localStorage.getItem("pbac_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pbac_"+k,JSON.stringify(v))}catch(e){}}};
 S.players=store.get("players",S.players);
 
@@ -346,7 +358,7 @@ function startGame(){
  if(window.AWE)AWE.first();
  if(S.cats.length<3){toast("Choisis au moins 3 catégories");return}
  if(S.mode==="potes"){S.players=S.players.map((p,i)=>p.trim()||"Joueur "+(i+1));store.set("players",S.players);S.scores=S.players.map(()=>0)}
- S.round=0;S.used=[];S.soloRes=[];
+ S.round=0;S.used=[];S.soloRes=[];S.helpLeft=(S.mode==='potes'?S.players:[0]).map(()=>3);
  nextRound();
 }
 function nextRound(){
@@ -378,34 +390,38 @@ function beginTurn(){
   inp.onfocus=()=>setTimeout(()=>inp.closest(".row").scrollIntoView({block:"center",behavior:reduceMotion?"auto":"smooth"}),280);
   inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();(ins[i+1]||inp).focus();if(!ins[i+1])inp.blur()}};
  });
- tLeft=S.time;lastType=Date.now();hintShown={};paused=false;drawTimer();
+ tLeft=S.time;lastType=Date.now();S.hinted={};paused=false;drawTimer();
  show("s-round");
  setTimeout(()=>ins[0]&&ins[0].focus(),250);
- stopTimer();tmr=setInterval(()=>{if(paused)return;tLeft--;drawTimer();if(tLeft<=10&&tLeft>0)tick(tLeft<=3);if(tLeft<=0){endTurn(true)}else maybeHint()},1000);
+ stopTimer();tmr=setInterval(()=>{if(paused)return;tLeft--;drawTimer();if(tLeft<=10&&tLeft>0)tick(tLeft<=3);if(tLeft<=0){endTurn(true)}},1000);
+ updateHelp();
 }
 function stopTimer(){clearInterval(tmr);tmr=null}
 function drawTimer(){const t=Math.max(0,tLeft);$("r-timer").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");$("r-timer").classList.toggle("hot",t<=10);$("r-timer").classList.toggle("warn",t>10&&t<=20)}
 function removeHint(){document.querySelectorAll(".hint").forEach(h=>h.remove())}
-function maybeHint(){
- if(S.mode!=="solo"&&S.mode!=="potes")return;
- if(Date.now()-lastType<20000||document.querySelector(".hint"))return;
+function useHelp(){
+ if(cur!=="s-round"||paused)return;
+ const who=S.mode==="potes"?S.turn:0;
+ if((S.helpLeft[who]||0)<=0){toast("Plus d'aide pour cette partie");SND.bad();return}
+ removeHint();
  const ins=[...$("r-rows").querySelectorAll("input")];
- const idx=ins.findIndex((inp,i)=>!inp.value.trim()&&!hintShown[i]&&DICT[S.cats[i]].size);
- if(idx<0)return;
- const cands=[...DICT[S.cats[idx]]].filter(w=>w.startsWith(S.letter.toLowerCase()));
- if(!cands.length){hintShown[idx]=1;return}
- hintShown[idx]=1;
- const w=cands[Math.floor(Math.random()*cands.length)];
+ const fi=ins.indexOf(document.activeElement);
+ const order=fi>=0&&!ins[fi].value.trim()?[fi]:ins.map((_,i)=>i).filter(i=>!ins[i].value.trim());
+ let idx=-1,w=null;
+ for(const i of order){const cands=[...(DICT[S.cats[i]]||[])].filter(x=>x.startsWith(S.letter.toLowerCase())&&x.length>3);if(cands.length){idx=i;w=cands[Math.floor(Math.random()*cands.length)];break}}
+ if(idx<0){toast(order.length?"Pas d'idée pour ces lignes, désolé !":"Tout est rempli !");return}
+ S.helpLeft[who]--;S.hinted[idx]=true;updateHelp();
  const h=document.createElement("div");h.className="hint";
- h.innerHTML=`Coincé en <b>${esc(S.cats[idx])}</b> ?<br>Pense à un mot qui commence par « <b>${esc(w.slice(0,Math.min(3,w.length-1)).toUpperCase())}…</b> »`;
+ h.innerHTML=`<b>${esc(S.cats[idx])}</b><br>Pense à un mot qui commence par « <b>${esc(w.slice(0,Math.min(3,w.length-1)).toUpperCase())}…</b> »<br><small>Cette ligne vaudra 5 pts max.</small>`;
  const row=ins[idx].closest(".row"),sr=$("s-round");h.style.top=(row.getBoundingClientRect().bottom-sr.getBoundingClientRect().top+sr.scrollTop+6)+"px";
- $("s-round").appendChild(h);play("page",.5);
+ h.onclick=()=>h.remove();sr.appendChild(h);play("page",.5);buzz(10);
  setTimeout(()=>h.remove(),9000);
 }
+function updateHelp(){const who=S.mode==="potes"?S.turn:0;const n=S.helpLeft[who]||0;const b=$("help-btn");b.querySelector("span").textContent=n;b.setAttribute("aria-disabled",n<=0?"true":"false");b.setAttribute("aria-label","Aide, "+n+" restante"+(n>1?"s":""))}
 function endTurn(timeUp){
  stopTimer();removeHint();
  const vals=[...$("r-rows").querySelectorAll("input")].map(i=>i.value.trim());
- S.answers[S.turn]={vals,left:timeUp?0:tLeft};
+ S.answers[S.turn]={vals,left:timeUp?0:tLeft,hinted:{...S.hinted}};
  play("bell",.9);
  if(S.mode==="solo")soloCorrection();
  else{S.turn++;if(S.turn<S.players.length)setTimeout(passScreen,600);else setTimeout(voteScreen,600)}
@@ -413,9 +429,14 @@ function endTurn(timeUp){
 
 /* ---------- correction solo ---------- */
 function soloPts(){
- const a=S.answers[0];let pts=0,filled=0;
+ const a=S.answers[0];S.hinted=a.hinted||{};let pts=0,filled=0;
  const res=S.cats.map((c,i)=>{const w=a.vals[i];if(!w)return{w,st:"vide",p:0};if(!startsOK(w,S.letter))return{w,st:"lettre",p:0};filled++;
-  if(inDict(c,w))return{w,st:"ok",p:10};const nr=near(c,w);if(nr)return{w,st:"proche",p:5,nr};const v=S.validated[i];return{w,st:v===true?"perso":v===false?"refus":"?",p:v===true?5:0}});
+  const v=S.validated[i],cap=S.hinted[i]?5:10;let r;
+  if(v===false)r={w,st:"refus",p:0};
+  else if(inDict(c,w))r={w,st:"ok",p:10};
+  else if(NOUNCATS.has(c)&&isWord(w))r={w,st:"existe",p:10};
+  else{const nr=near(c,w);if(nr&&v!==true)r={w,st:"proche",p:5,nr};else r={w,st:v===true?"perso":"?",p:v===true?10:0}}
+  if(r.p>cap){r.p=cap;r.aid=1}return r});
  res.forEach(r=>pts+=r.p);
  const bonus=res.every(r=>r.p>0)?Math.floor(a.left/5):0;
  return{res,pts,bonus};
@@ -429,13 +450,14 @@ function renderSolo(anim){
  const {res,pts,bonus}=soloPts();
  $("c-rows").innerHTML=res.map((r,i)=>{
   let st="";
-  if(r.st==="ok")st=`<span class="stamp g">+10</span>`;
-  else if(r.st==="proche")st=`<span class="stamp b">+5</span>`;
-  else if(r.st==="perso")st=`<span class="stamp o">+5</span> <button class="vbtn" data-val="${i}" data-v="0" aria-label="Refuser">✗</button>`;
+  if(r.st==="ok")st=`<span class="stamp g">+${r.p}</span>`;
+  else if(r.st==="existe")st=`<span class="stamp g">+${r.p}</span> <button class="vbtn" data-val="${i}" data-v="0" aria-label="Refuser">✗</button>`;
+  else if(r.st==="proche")st=`<span class="stamp b">+5</span> <button class="vbtn" data-val="${i}" data-v="1" aria-label="C'est bien écrit">✓</button>`;
+  else if(r.st==="perso")st=`<span class="stamp o">+${r.p}</span> <button class="vbtn" data-val="${i}" data-v="0" aria-label="Refuser">✗</button>`;
   else if(r.st==="?")st=`<button class="vbtn" data-val="${i}" data-v="1" aria-label="Valider">✓</button> <button class="vbtn" data-val="${i}" data-v="0" aria-label="Refuser">✗</button>`;
   else if(r.st==="refus")st=`<span class="stamp r">0</span> <button class="vbtn" data-val="${i}" data-v="1" aria-label="Valider">✓</button>`;
   else st=`<span class="stamp r">${r.st==="lettre"?"≠ "+S.letter:"0"}</span>`;
-  return `<div class="row"><label>${esc(S.cats[i])}</label><span class="ans ${r.p||r.st==="?"?"":"no"}" ${r.st==="?"?'style="color:#c97a12"':""}>${esc(r.w||"—")}${r.nr?`<span class="near">≈ ${esc(pretty(r.nr))} · presque !</span>`:""}</span><span>${st}</span></div>`}).join("");
+  return `<div class="row"><label>${esc(S.cats[i])}</label><span class="ans ${r.p||r.st==="?"?"":"no"}" ${r.st==="?"?'style="color:#c97a12"':""}>${esc(r.w||"—")}${r.nr?`<span class="near">≈ ${esc(pretty(r.nr))} · presque !</span>`:""}${r.st==="existe"?'<span class="near" style="color:#2f8a4e">mot français ✓ · bonne catégorie ?</span>':""}${r.aid?'<span class="near" style="color:#b8860b">aide utilisée · 5 max</span>':""}</span><span>${st}</span></div>`}).join("");
  $("c-bonus").textContent=bonus?`Bonus rapidité +${bonus}`:"";
  $("c-total").textContent=(pts+bonus)+" pts";
  if(anim){const st=[...$("c-rows").querySelectorAll(".stamp")];st.forEach(s=>s.style.opacity=0);
@@ -473,7 +495,7 @@ function scorePotes(){
  const gain=S.players.map(()=>0);
  S.cats.forEach((c,ci)=>{
   const ok=S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;if(!w)return null;const st=vstate(k);if(st==="no")return null;const nr=near(c,w);return{k:nr&&!inDict(c,w)?nr:norm(w),nr:st==="near"}});
-  ok.forEach((o,pi)=>{if(!o)return;const dup=ok.filter(x=>x&&x.k===o.k).length>1;gain[pi]+=o.nr?5:dup?5:10});
+  ok.forEach((o,pi)=>{if(!o)return;const dup=ok.filter(x=>x&&x.k===o.k).length>1;let g=o.nr?5:dup?5:10;if(S.answers[pi].hinted&&S.answers[pi].hinted[ci])g=Math.min(g,5);gain[pi]+=g});
  });
  gain.forEach((g,i)=>S.scores[i]+=g);
  const order=S.players.map((p,i)=>({p,s:S.scores[i],g:gain[i]})).sort((a,b)=>b.s-a.s);
@@ -507,6 +529,7 @@ document.addEventListener("click",e=>{
   case"go":afterDraw();break;
   case"turn":beginTurn();break;
   case"stop":endTurn(false);break;
+  case"help":useHelp();break;
   case"nextsolo":nextSolo();break;
   case"score":scorePotes();break;
   case"nextpotes":if(S.round>=S.rounds)setup("potes");else nextRound();break;
@@ -515,7 +538,7 @@ document.addEventListener("click",e=>{
  }
 });
 
-if(window.visualViewport){const vv=visualViewport;const kb=()=>{const h=innerHeight-vv.height-vv.offsetTop;const open=h>120&&document.activeElement&&document.activeElement.tagName==="INPUT";document.body.classList.toggle("kb",open);document.body.style.setProperty("--kb",(open?h:0)+"px")};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",()=>setTimeout(kb,300));document.addEventListener("focusout",()=>setTimeout(kb,100))}
+if(window.visualViewport){const vv=visualViewport;const touch=matchMedia("(pointer:coarse)").matches;const kb=()=>{const h=Math.max(0,innerHeight-vv.height-vv.offsetTop);const ae=document.activeElement;const open=!!(ae&&ae.tagName==="INPUT"&&ae.closest("#s-round")&&(touch||h>120));document.body.classList.toggle("kb",open);document.body.style.setProperty("--kb",(open&&h>120?h:0)+"px")};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",()=>setTimeout(kb,300));document.addEventListener("focusout",()=>setTimeout(kb,100))}
 document.addEventListener("pointerdown",e=>{if(e.target.closest(".chip,.vbtn,.ico"))SND.tapIn()});
 let HUB=false;try{HUB=location.hash==="#awe"||/\/petitbac\/(index\.html)?$/.test(location.pathname)}catch(e){}
 AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
@@ -528,9 +551,10 @@ AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
  preload:["audio/stamp.mp3","audio/bell.mp3","audio/page.mp3","audio/pencil.mp3"],warm:["audio/music.mp3","dict.json"],
  rules:["Une lettre est tirée au sort. Trouve un mot qui commence par cette lettre pour <b>chaque catégorie</b>, avant la fin du chrono.",
   "Tout rempli ? Appuie sur <b>STOP</b> : en solo, les secondes gagnées rapportent un bonus de rapidité.",
-  "<b>Solo</b> : mot du dico 10 pts · presque bien écrit 5 pts · mot inconnu que tu valides toi-même 5 pts. Bats ton record en 5 manches.",
+  "<b>Solo</b> : mot reconnu 10 pts · presque bien écrit 5 pts · mot inconnu que tu valides toi-même 10 pts. Bats ton record en 5 manches.",
+  "<b>Aide</b> : le bouton ampoule souffle un début de mot (3 par partie), mais la ligne aidée vaut 5 pts max.",
   "<b>Entre potes</b> : chacun joue la même lettre à son tour, puis on corrige ensemble. Mot unique 10 pts, en double 5, mal écrit 5, refusé 0."],
- tips:["Bloqué sur une ligne ? Passe à la suivante et reviens-y : un post-it jaune viendra te souffler un début de mot.","Les mots courants suffisent : le plus important est de remplir toutes les lignes.","En solo, le bonus de rapidité ne compte que si toutes tes réponses sont bonnes."],
+ tips:["Bloqué sur une ligne ? Passe à la suivante et reviens-y, ou touche l'ampoule pour un indice (la ligne vaudra 5 pts max).","Les mots courants suffisent : le plus important est de remplir toutes les lignes.","En solo, le bonus de rapidité ne compte que si toutes tes réponses sont bonnes."],
  theme:{bg:"#f7f3ea",fg:"#23304c",ac:"#1f3a9a",on:"#fff",line:"rgba(31,58,154,.35)",r:"6px",top:90},
  panel:{loadBg:"#2a1a10",veil:"rgba(30,18,10,.72)",fg:"#23304c",ac:"#1f3a9a",track:"rgba(31,58,154,.18)",tr:"6px",thr:"50%",thumb:"#fffdf8",thb:"2.5px solid #1f3a9a",
   card:"padding:24px 22px 20px;background-color:#f7f3ea;background-image:linear-gradient(rgba(127,162,214,.45) 1px,transparent 1px);background-size:100% 32px;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(-1deg)",
