@@ -50,7 +50,7 @@ h1 i{color:var(--red);font-style:normal}
 .tile .art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .vit{background:#0E1526;color:#F4F6FB}
 .vit .sub{color:#AAB3C7}
-.vit .art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(14,21,38,.94) 0%,rgba(14,21,38,.62) 30%,rgba(14,21,38,0) 54%)}
+.vit .art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(14,21,38,.96) 0%,rgba(14,21,38,.8) 32%,rgba(14,21,38,.35) 50%,rgba(14,21,38,0) 64%)}
 .tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1.32)) translateY(var(--ty,7%))}
 .txt{position:relative;z-index:2}
 .name{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
@@ -59,7 +59,6 @@ h1 i{color:var(--red);font-style:normal}
 .chip:before{content:"";width:5px;height:5px;border-radius:50%;margin-right:5px;background:var(--c,var(--red))}
 #grid .tile.s3 .chip{font-size:9px;letter-spacing:.05em;margin-top:4px}
 .chip{white-space:nowrap}
-#defi .g{text-shadow:0 1px 6px rgba(8,12,24,1),0 0 2px rgba(8,12,24,1)}
 .vit .txt .name,.vit .txt .sub,.vit .txt .k,.vit .txt .cd,.vit .chip{text-shadow:0 1px 8px rgba(8,12,24,.95),0 0 3px rgba(8,12,24,.9)}
 
 /* ligne du haut */
@@ -76,10 +75,10 @@ h1 i{color:var(--red);font-style:normal}
 #hero .go svg{width:22px;height:22px;margin-left:3px;color:#fff}
 #col{display:grid;grid-template-rows:1fr auto;gap:var(--gap)}
 #defi{padding:13px 12px 12px;min-height:132px}
-#defi .art{--z:1.25;--ty:12%}
+#defi .art{--z:1.2;--ty:20%}
 #defi .name{font-size:15px}
 #defi .cd{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
-#defi .g{font-size:12px;font-weight:700;color:var(--red);margin-top:2px;letter-spacing:.02em}
+#defi .g{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--red);border-radius:99px;padding:3px 9px;margin-top:5px;letter-spacing:.06em;text-transform:uppercase;text-shadow:none!important;box-shadow:0 4px 10px -4px rgba(232,68,42,.9)}
 #info{padding:11px 12px 13px;cursor:default}
 #info:after{background:linear-gradient(90deg,var(--red) var(--p,0%),var(--line) var(--p,0%))}
 #info .name{font-size:14px}#info .sub{font-size:12px}
@@ -90,7 +89,7 @@ h1 i{color:var(--red);font-style:normal}
 #grid .tile{grid-column:span 3;aspect-ratio:.98;padding:14px}
 #grid .tile.s3{grid-column:span 2;aspect-ratio:.74;padding:12px}
 #grid .tile .art{--z:1.3;--ty:9%}
-#grid .tile.s3 .art{--z:1.45;--ty:11%}
+#grid .tile.s3 .art{--z:1.4;--ty:16%}
 #grid .tile.s3 .name{font-size:15px}#grid .tile.s3 .sub{font-size:11.5px}
 
 footer{margin-top:22px;text-align:center;font-size:12px;font-weight:500;color:var(--sub)}
@@ -116,7 +115,8 @@ body.go #warp{opacity:1}
 header .rt{display:flex;align-items:center;gap:10px}
 #me{position:relative;width:44px;height:44px;border:none;border-radius:50%;background:var(--tile);box-shadow:var(--sh);display:grid;place-items:center;cursor:pointer;padding:0}
 #me .ava{width:38px;height:38px}
-#me i{position:absolute;right:-3px;bottom:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:800 11px/20px var(--font);font-style:normal;box-shadow:0 0 0 2px var(--bg)}
+#me i{position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2.5px var(--bg);display:none}
+#me.new i{display:block}
 #theme{width:62px;height:34px}#theme .k{width:26px;height:26px}#theme svg{top:9px;width:16px;height:16px}#theme .sun{left:9px}#theme .moon{right:9px}
 [data-theme=dark] #theme .k{transform:translateX(28px)}
 
@@ -158,6 +158,9 @@ header .rt{display:flex;align-items:center;gap:10px}
 #tabs .dot.on{display:block}
 
 /* titres de section */
+.ptitle{margin:2px 4px 14px}
+.ptitle b{display:block;font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.ptitle span{display:block;font-size:14px;font-weight:600;color:var(--sub);margin-top:3px}
 .h2{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:22px 4px 10px}
 .card{position:relative;border-radius:var(--r);background:var(--tile);box-shadow:var(--sh);padding:16px;transition:background .35s}
 
@@ -225,11 +228,11 @@ header .rt{display:flex;align-items:center;gap:10px}
 .rowb small{color:var(--sub);font-weight:600;font-size:13px}
 
 /* classement */
-#rkIntro{text-align:center;padding:26px 20px 22px}
+#rkIntro{text-align:center;padding:22px 20px 20px}
 #rkIntro .big{width:76px;height:76px;margin:0 auto 12px;border-radius:24px;background:rgba(232,68,42,.12);display:grid;place-items:center}
 #rkIntro .big svg{width:40px;height:40px;color:var(--red)}
 #rkIntro h3{font-size:21px;font-weight:900;letter-spacing:-.02em}
-#rkIntro p{font-size:14px;color:var(--sub);line-height:1.4;margin-top:6px}
+#rkIntro p{text-wrap:balance;font-size:14px;color:var(--sub);line-height:1.4;margin-top:6px}
 .btn{display:block;width:100%;margin-top:12px;border:none;border-radius:99px;padding:14px;font:800 15px var(--font);color:#fff;background:var(--red);cursor:pointer;box-shadow:0 10px 20px -10px rgba(232,68,42,.9)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset}
 .btn:active{transform:scale(.98)}
@@ -239,7 +242,21 @@ header .rt{display:flex;align-items:center;gap:10px}
 #join input{flex:1;min-width:0;border:none;border-radius:99px;background:var(--bg);color:var(--ink);font:800 17px var(--font);letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:12px;outline:none;box-shadow:0 0 0 1.5px var(--line) inset;-webkit-user-select:text;user-select:text}
 #join input:focus{box-shadow:0 0 0 2px var(--red) inset}
 #join .btn{width:auto;margin:0;padding:12px 20px}
-.err{font-size:13px;font-weight:600;color:var(--red);margin-top:10px;min-height:1em}
+.err{font-size:13px;font-weight:600;color:var(--red);margin-top:10px}
+.err:empty{display:none}
+#rkHow{margin-top:var(--gap);padding:6px 16px}
+#rkHow li{list-style:none;display:flex;align-items:center;gap:12px;padding:11px 0;font-size:14px;font-weight:600;line-height:1.3}
+#rkHow li+li{border-top:1px solid var(--line)}
+#rkHow li i{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(232,68,42,.12);color:var(--red);font:900 13px/28px var(--font);font-style:normal;text-align:center}
+#rkHow li small{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:1px}
+#rkPod{display:none}
+#rkIntro.pod #rkPod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:-4px auto 16px;max-width:260px;border-bottom:1.5px solid var(--line)}
+#rkIntro.pod .big{display:none}
+#rkPod div{flex:1;max-width:92px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#rkPod .ava{width:40px;height:40px;opacity:.9}
+#rkPod span{width:100%;border-radius:12px 12px 0 0;background:var(--line);display:grid;place-items:start center;padding-top:8px;font:900 16px var(--font);color:var(--sub)}
+#rkPod .p1 span{height:64px;background:rgba(232,68,42,.16);color:var(--red)}#rkPod .p2 span{height:46px}#rkPod .p3 span{height:34px}
+#rkPod .p1 .ava{width:48px;height:48px;opacity:1}
 #rkGroup{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
 #rkGroup b{font-size:18px;font-weight:900;letter-spacing:.16em}
 #rkGroup small{display:block;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.06em;text-transform:uppercase}
@@ -311,17 +328,24 @@ header .rt{display:flex;align-items:center;gap:10px}
 
   <!-- ===== CLASSEMENT ===== -->
   <main class="view" id="vRank">
-    <div class="h2" style="margin-top:4px">Classement entre potes</div>
+    <div class="ptitle"><b>Classement</b><span>Entre potes, jeu par jeu</span></div>
     <div class="card" id="rkIntro">
-      <div class="big"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div>
+      <div class="big"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><div id="rkPod" aria-hidden="true"></div>
       <h3 id="rkH">Défie tes potes</h3>
-      <p id="rkP">Crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.</p>
+      <p id="rkP">Comparez vos étoiles AWE, au total et jeu par jeu.</p>
       <div id="rkActions">
         <button class="btn" id="rkCreate" type="button">Créer un groupe</button>
         <button class="btn ghost" id="rkJoinB" type="button">J'ai un code</button>
         <div id="join"><input id="rkCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code du groupe"><button class="btn" id="rkJoin" type="button">OK</button></div>
       </div>
       <div class="err" id="rkErr" role="alert"></div>
+    </div>
+    <div id="rkHelp">
+      <ol class="card" id="rkHow">
+        <li><i>1</i><div>Choisis ton pseudo<small>Dans l'onglet Profil</small></div></li>
+        <li><i>2</i><div>Crée un groupe ou entre un code<small>5 caractères, à partager à tes potes</small></div></li>
+        <li><i>3</i><div>Joue et gagne des étoiles AWE<small>Le classement se met à jour tout seul</small></div></li>
+      </ol>
     </div>
     <div id="rkBoard" hidden>
       <div class="card" id="rkGroup"><div><small>Code du groupe</small><b id="rkCodeV">-----</b></div><div style="display:flex;gap:6px"><button id="rkShare" type="button">Inviter</button><button id="rkLeave" type="button" aria-label="Quitter le groupe">Quitter</button></div></div>
@@ -332,7 +356,8 @@ header .rt{display:flex;align-items:center;gap:10px}
 
   <!-- ===== PROFIL ===== -->
   <main class="view" id="vProfil">
-    <div class="card" id="pHead" style="margin-top:4px">
+    <div class="ptitle"><b>Profil</b><span>Ta progression sur tous les jeux</span></div>
+    <div class="card" id="pHead">
       <button id="pAva" type="button" aria-label="Changer d'avatar" aria-expanded="false"><span id="pAvaS"></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></i></button>
       <div style="flex:1;min-width:0">
         <input id="pName" maxlength="18" placeholder="Ton pseudo" aria-label="Pseudo" autocomplete="off" spellcheck="false">
@@ -361,7 +386,7 @@ header .rt{display:flex;align-items:center;gap:10px}
 
     <div class="h2">Appli</div>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE Games · v8.0</footer>
+    <footer id="ver">AWE Games · v8.1</footer>
   </main>
 </div>
 
@@ -442,7 +467,7 @@ function head(){ const L=X.level;
   $('lvN').textContent='Niv. '+L.n; $('lvT').textContent=L.title; $('lvB').style.setProperty('--p',(L.into/L.need*100)+'%');
   $('stN').textContent=X.stars; $('flN').textContent=X.streak.cur; $('flW').classList.toggle('off',!X.streak.today);
   $('info').setAttribute('aria-label','Niveau '+L.n+', '+plural(X.stars,'étoile')+', série de '+plural(X.streak.cur,'jour'));
-  $('me').innerHTML=C.avatarSVG(P.avatar,38)+'<i>'+L.n+'</i>'; }
+  $('me').innerHTML=C.avatarSVG(P.avatar,38)+'<i></i>'; $('me').classList.toggle('new',!!(X.fresh&&X.fresh.length)); $('me').setAttribute('aria-label','Mon profil, niveau '+L.n+(X.fresh&&X.fresh.length?', nouveau succès':'')); }
 head();
 $('info').onclick=()=>show('vProfil'); $('me').onclick=()=>show('vProfil');
 
@@ -450,7 +475,7 @@ $('info').onclick=()=>show('vProfil'); $('me').onclick=()=>show('vProfil');
 const TABS=[...document.querySelectorAll('#tabs button')];
 function show(v,noScroll){ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v)); TABS.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'));
   if(!noScroll) scrollTo({top:0}); try{ sessionStorage.setItem('awe.tab',v); }catch(e){}
-  if(v==='vProfil'){ renderProfil(); X.markSeen(); $('pDot').classList.remove('on'); }
+  if(v==='vProfil'){ renderProfil(); X.markSeen(); $('pDot').classList.remove('on'); $('me').classList.remove('new'); }
   if(v==='vRank') renderRank(); }
 TABS.forEach(b=>b.onclick=()=>show(b.dataset.v));
 if(X.fresh.length) $('pDot').classList.add('on');
@@ -482,10 +507,11 @@ $('pName').addEventListener('keydown',e=>{ if(e.key==='Enter')$('pName').blur();
 let rkGame='total';
 function sync(){ if(!C.cloud.on()||!P.group||!P.name) return Promise.resolve(); return C.cloud.push(C.snapshot()).catch(()=>{}); }
 function renderRank(){ const on=C.cloud.on(); $('rkErr').textContent='';
-  if(!on){ $('rkIntro').hidden=false; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return; }
-  $('rkActions').hidden=false;
-  if(!P.group){ $('rkIntro').hidden=false; $('rkBoard').hidden=true; return; }
-  $('rkIntro').hidden=true; $('rkBoard').hidden=false; $('rkCodeV').textContent=P.group;
+  $('rkPod').innerHTML=[[2,(P.avatar+1)%C.AVATARS.length],[1,P.avatar],[3,(P.avatar+2)%C.AVATARS.length]].map(a=>'<div class="p'+a[0]+'">'+C.avatarSVG(a[1],a[0]===1?48:40)+'<span>'+a[0]+'</span></div>').join('');
+  if(!on){ $('rkIntro').classList.remove('pod'); $('rkIntro').hidden=false; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return; }
+  $('rkActions').hidden=false; $('rkIntro').classList.add('pod');
+  if(!P.group){ $('rkIntro').hidden=false; $('rkHelp').hidden=false; $('rkBoard').hidden=true; return; }
+  $('rkIntro').hidden=true; $('rkHelp').hidden=true; $('rkBoard').hidden=false; $('rkCodeV').textContent=P.group;
   $('rkTabs').innerHTML=[['total','Total']].concat(ALL.map(k=>[k,G[k].title])).map(t=>'<button type="button" data-g="'+t[0]+'" aria-pressed="'+(t[0]===rkGame)+'">'+esc(t[1])+'</button>').join('');
   [...$('rkTabs').children].forEach(b=>b.onclick=()=>{ rkGame=b.dataset.g; renderRank(); });
   $('rkList').innerHTML='<div class="empty">Chargement…</div>';
