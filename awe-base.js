@@ -32,7 +32,7 @@ function updateWatch(){ var sw=navigator.serviceWorker; if(!sw||location.protoco
   D.addEventListener('visibilitychange',function(){ if(!D.hidden)chk(); }); chk(); }
 
 function css(t){ var r=t.rules||{};
-  return '#set{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;background:'+t.veil+';-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);transition:opacity .3s;pointer-events:auto}'
+  return 'html{touch-action:manipulation}#set{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;background:'+t.veil+';-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);transition:opacity .3s;pointer-events:auto}'
   +'#set.hide{opacity:0;pointer-events:none}#set.hide *{pointer-events:none!important}#set .gone{display:none!important}'
   +'.setc{display:flex;flex-direction:column;align-items:stretch;width:min(320px,100%);max-height:92vh;overflow:auto;text-align:center;'+(t.card||'')+'}'
   +'.setk{'+(t.title||'')+';margin:0 0 14px}'
