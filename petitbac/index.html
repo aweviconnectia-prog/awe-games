@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Petit Bac · AWE Games</title>
+<meta name="claude:search" content="Petit Bac, jeu de mots où l'on tire une lettre et remplit des catégories (prénom, pays, animal, métier, fruit, objet) avant la fin du chrono. Mode solo contre la montre et mode entre amis sur un seul téléphone. Look de cahier d'école à petits carreaux, écriture au stylo bille bleu et tampons de notes. Aussi appelé jeu du baccalauréat ou Scattergories.">
+<style>
+@font-face{font-family:Caveat;font-weight:500;font-display:swap;src:url(fonts/caveat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Kalam;font-weight:400;font-display:swap;src:url(fonts/kalam-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Playwrite FR Moderne";font-weight:400;font-display:swap;src:url(fonts/playwrite-fr-moderne-latin-400-normal.woff2) format("woff2")}
+:root{--paper:#f7f3ea;--blue:#1f3a9a;--ink:#23304c;--line:#cfdcef;--line2:#a7bfe3;--red:#c9382a;--green:#2f8a4e;--desk:#2a1a10;--sheetT:7%;--sheetB:calc(92px + env(safe-area-inset-bottom));--sheetX:5%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#140c07;color:var(--ink);font:600 17px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100vh * 0.5625),540px);background:#2a1a10 url(desk.jpg) center/cover no-repeat;overflow:hidden;box-shadow:0 0 60px #000}
+#app::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 18% 6%,#ffcf8a40,transparent 60%),radial-gradient(140% 90% at 50% 40%,transparent 55%,#0009);pointer-events:none}
+.sheet{position:absolute;top:var(--sheetT);left:var(--sheetX);right:var(--sheetX);bottom:var(--sheetB);transform:rotate(-.6deg);background-color:var(--paper);
+ background-image:linear-gradient(90deg,transparent 52px,#d9746e 52px,#d9746e 53.5px,transparent 53.5px),
+ linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,#dfe6f3 1px,transparent 1px);
+ background-size:100% 100%,32px 32px,8px 8px,32px 32px;background-position:0 0,0 14px,0 14px,53px 0;
+ box-shadow:0 2px 3px #0005,0 18px 40px #000a;border-radius:2px}
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 70% at 15% 0%,#fff4d8aa,transparent 60%),linear-gradient(160deg,transparent 60%,#7a5a3a22);mix-blend-mode:multiply}
+.holes{position:absolute;left:14px;top:0;bottom:0;width:18px;background:radial-gradient(circle at 9px 50%,#24160d 6px,#0000 7px) 0 22%/18px 28% repeat-y}
+.deco{position:absolute;pointer-events:none;z-index:3}
+.tape{position:absolute;width:96px;height:32px;right:-22px;bottom:18px;background:linear-gradient(90deg,#f6efd9b0,#efe6c8c0);transform:rotate(-38deg);box-shadow:0 1px 2px #0002;clip-path:polygon(3% 0,100% 6%,97% 100%,0 94%)}
+.crumbs{left:24%;top:30%;width:60px;height:40px}
+.scr{position:absolute;top:var(--sheetT);left:var(--sheetX);right:var(--sheetX);bottom:var(--sheetB);padding:16px 16px 16px 66px;display:flex;flex-direction:column;overflow-y:auto;z-index:2}
+.scr[hidden]{display:none}
+.stopwrap{position:fixed;left:0;right:0;margin:auto;width:min(100vw,calc(100vh * 0.5625),540px);bottom:0;height:var(--sheetB);padding:10px var(--sheetX) calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:4}
+.stopwrap .btn{margin:0}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+.top .sp{flex:1}
+.ico{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff8;display:grid;place-items:center;font-weight:700;font-size:20px}
+.ver{font-size:13px;opacity:.55}
+h1{font:700 66px/0.9 Caveat,cursive;color:var(--blue);margin:14px 0 6px;transform:rotate(-3deg)}
+h2{font:700 38px/1 Caveat,cursive;color:var(--blue);margin:10px 0 8px}
+.sub{font:400 17px/1.35 Kalam,cursive;opacity:.8;margin:0 0 14px}
+.btn{flex:none;display:block;width:100%;margin:10px 0;padding:12px 16px;min-height:54px;border:2.5px solid var(--ink);border-radius:14px 10px 16px 9px;background:#fffdf8;font-weight:800;font-size:19px;color:var(--blue);text-align:left;box-shadow:3px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translate(3px,4px);box-shadow:0 0 0 var(--ink)}
+.btn:hover{filter:brightness(1.03)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.btn .ic{width:30px;height:30px;vertical-align:-8px;margin-right:6px;flex:none}
+button:focus-visible,input:focus-visible{outline:2.5px dashed #1f3a9a;outline-offset:3px}
+.scr.enter{animation:pageIn .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateX(26px) rotate(.6deg)}}
+.sheet.flip{animation:sheetFlip .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheetFlip{40%{transform:rotate(-.6deg) translateY(-3px) scale(1.006);box-shadow:0 4px 6px #0005,0 28px 50px #000b}}
+.shake{animation:shake .18s linear}
+@keyframes shake{25%{transform:translate(2px,-1px) rotate(-.6deg)}50%{transform:translate(-2px,1px) rotate(-.4deg)}75%{transform:translate(1px,1px) rotate(-.7deg)}}
+.ink{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:6;animation:ink .5s ease-out forwards}
+@keyframes ink{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.slot{height:210px;overflow:hidden;position:relative;-webkit-mask:linear-gradient(transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+.slot .col{will-change:transform}
+.slot .col div{height:210px;font:700 200px/210px Caveat,cursive;color:var(--blue);text-align:center}
+.big.land{animation:land .42s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes land{0%{transform:scale(1.5,.6) rotate(-4deg);opacity:.2}55%{transform:scale(.9,1.12) rotate(-4deg)}100%{transform:scale(1) rotate(-4deg)}}
+.confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));}}
+.recstamp{display:inline-block;margin-top:8px;font:900 30px Nunito;color:var(--red);border:3px solid currentColor;border-radius:6px;padding:2px 12px;transform:rotate(-8deg);animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both;mix-blend-mode:multiply}
+.ministop{display:none;margin-left:10px;min-height:44px;padding:0 14px;border:2.5px solid var(--red);color:var(--red);background:#fff8;border-radius:8px;font:900 20px Nunito;transform:rotate(-4deg)}
+body.kb .ministop{display:block}
+body.kb .stopwrap{display:none}
+body.kb .scr,body.kb .sheet{bottom:calc(var(--kb,0px) + 8px)}
+body.kb .letter{font-size:72px}
+body.kb .timer{font-size:34px}
+.timer.warn{color:#b8541e}
+
+.btn small{display:block;font-weight:600;font-size:14px;opacity:.65}
+.stopwrap .btn.red{background:none;border:0;box-shadow:none;color:#fff;text-align:center;font:900 36px Nunito;letter-spacing:.02em;text-shadow:0 2px 14px #ffb86a77,0 1px 0 #0008}
+.stopwrap .btn.red:active{transform:scale(.94)}
+.btn.blue{background:var(--blue);color:#fff;border-color:#0f2266;box-shadow:3px 4px 0 #0f2266;text-align:center}
+.stopwrap .btn,.stopwrap .btn.blue{background:#f7f3ea;color:var(--blue);border-color:#f7f3ea;box-shadow:0 6px 18px #0008;text-align:center}
+.ghost{background:none;border:0;text-decoration:underline;font-size:16px;padding:10px;min-height:44px;opacity:.8}
+.clip{position:absolute;right:26px;top:-8px;width:34px;height:90px;z-index:3;pointer-events:none}
+.tape{position:absolute;width:110px;height:30px;background:#f4e9b880;border:1px solid #d8c98a66;transform:rotate(-8deg)}
+.doodle{font:700 26px Caveat;color:var(--blue);opacity:.8}
+/* round */
+.head{display:flex;align-items:flex-end;gap:12px;margin-top:4px}
+.letter{font:700 112px/0.8 Caveat,cursive;color:var(--blue);flex:1;text-align:center;padding-left:40px;transform:rotate(-2deg)}
+.timer{font:700 44px/1 Caveat,cursive;color:#2b3550;padding:2px 4px;letter-spacing:.04em}
+.timer.hot{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.who{font:400 17px Kalam,cursive;opacity:.75;margin:2px 0 6px}
+.rows{margin-top:10px;position:relative}
+.rows::before{content:"";position:absolute;left:104px;top:0;bottom:0;width:2px;background:#2846a8;opacity:.75;transform:rotate(.4deg)}
+.row{display:flex;align-items:center;gap:8px;min-height:64px;border-bottom:1.5px solid #2846a855;position:relative}
+.row label{width:100px;flex:none;font:800 16px/1.1 Nunito;color:var(--blue);text-transform:uppercase}
+.row input{flex:1;height:52px;border:0;background:transparent;font:400 21px 'Playwrite FR Moderne',Caveat,cursive;color:#203c9c;outline:none;padding:0 8px}
+.row input::placeholder{color:#203c9c40}
+.row input:focus{background:#fff6;border-radius:6px}
+.stampbox{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.stamp{display:inline-block;font:800 21px/1.3 Nunito;padding:1px 9px;border:2px solid currentColor;border-radius:4px;transform:rotate(-6deg);opacity:.88;mix-blend-mode:multiply}
+.stamp.b{color:#2c5aa8}
+.stamp.g{color:var(--green)}.stamp.r{color:var(--red)}.stamp.o{color:#c97a12}
+.stamp.pop{animation:stamp .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{0%{transform:rotate(-20deg) scale(2.4);opacity:0}100%{transform:rotate(-8deg) scale(1);opacity:.9}}
+.hint{position:absolute;right:6px;top:170px;width:170px;padding:12px;background:#fff27a;font-family:Kalam;box-shadow:2px 4px 10px #0003;transform:rotate(3deg);font-size:16px;z-index:5;animation:drop .4s ease-out}
+.hint b{font-family:Caveat;font-size:24px;color:var(--blue)}
+@keyframes drop{from{transform:translateY(-30px) rotate(10deg);opacity:0}}
+
+/* draw */
+.wheel{flex:1;display:grid;place-items:center}
+.big{font:700 220px/1 Caveat,cursive;color:var(--blue);transform:rotate(-4deg)}
+.big.spin{animation:jit .08s infinite}
+@keyframes jit{50%{transform:rotate(2deg) scale(.96)}}
+/* correction */
+.corr .row{min-height:54px}
+.corr .ans{flex:1;font:400 19px 'Playwrite FR Moderne',Caveat;color:#203c9c;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corr .row>span:last-child{flex:none;display:flex;gap:6px;align-items:center}
+.corr .row label{width:100px;font-size:14px}
+.near{display:block;font:800 13px Nunito;color:#2c5aa8;padding-top:2px}
+.corr .ans.no{color:#9aa3b8;text-decoration:line-through var(--red) 3px}
+.vbtn{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:#fff;font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 4px;min-height:40px;white-space:nowrap;font:700 22px Caveat;color:var(--blue)}
+.total span:last-child{color:var(--red);font-size:40px}
+/* potes */
+.plist input{width:100%;height:52px;border:0;border-bottom:2px solid var(--line2);background:transparent;font:400 20px 'Playwrite FR Moderne',Caveat;color:#203c9c;outline:none}
+.prow{display:flex;gap:8px;align-items:center}
+.prow button{flex:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{min-height:44px;padding:6px 12px;border:2px solid var(--ink);border-radius:20px;background:#fff9;font-size:16px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cover{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.cover .nm{font:700 64px/1 Caveat;color:var(--blue)}
+.cat{margin:14px 0 4px;font-weight:700;text-transform:uppercase;font-size:15px;border-bottom:2px solid var(--ink)}
+.pa{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
+.pa .n{width:84px;flex:none;font-size:15px;opacity:.75}
+.pa .w{flex:1;font:400 19px 'Playwrite FR Moderne',Caveat;color:#203c9c;background:none;border:0;text-align:left;min-height:44px;padding:0}
+.pa .w.no{color:#9aa3b8;text-decoration:line-through var(--red) 3px}
+.pa .w.empty{color:#9aa3b8;font-family:Kalam;font-size:15px;display:flex;align-items:center}
+.dico{font-size:13px;color:var(--green)}
+.board .l{display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1.5px solid var(--line2);font:700 32px Caveat;color:var(--blue)}
+.board .l b{color:var(--red)}
+.rank{font-size:16px;font-family:Kalam;color:var(--ink);opacity:.7;margin-right:10px}
+/* modal */
+.modal{position:fixed;inset:0;background:#1a120ccc;display:grid;place-items:center;z-index:50;padding:18px}
+.modal[hidden]{display:none}
+.card{width:min(100%,440px);max-height:90%;overflow:auto;background:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 32px;border-radius:6px;padding:20px 22px;box-shadow:0 20px 50px #000a;transform:rotate(-1deg)}
+.card p,.card li{font-size:16px}
+.card ul{padding-left:20px;margin:6px 0}
+.vol{display:flex;align-items:center;gap:10px;min-height:48px}
+.vol span{width:80px}
+.vol input{flex:1;accent-color:var(--blue);height:44px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:16px}
+</style>
+
+<div id="app"><div class="sheet" id="sheet"><div class="holes"></div><div class="tape"></div>
+  <svg class="deco" style="left:44px;top:-14px;width:30px;height:84px" viewBox="0 0 30 84"><path d="M9 6v58a6.5 6.5 0 0 0 13 0V13a4 4 0 0 0-8 0v47" fill="none" stroke="#b9bec7" stroke-width="3" stroke-linecap="round"/></svg>
+  <svg class="deco" style="left:-10px;top:52%;width:70px;height:26px" viewBox="0 0 70 26"><path d="M6 8h52a6 6 0 0 1 0 12H14a4 4 0 0 1 0-8h40" fill="none" stroke="#b9bec7" stroke-width="3" stroke-linecap="round"/></svg>
+  <svg class="crumbs deco" viewBox="0 0 60 40"><g fill="#c9c3bb"><ellipse cx="8" cy="10" rx="3" ry="1.6"/><ellipse cx="22" cy="4" rx="2" ry="1.2"/><ellipse cx="30" cy="18" rx="2.6" ry="1.4" transform="rotate(30 30 18)"/><circle cx="14" cy="26" r="1.4"/><circle cx="44" cy="12" r="1.1"/><ellipse cx="50" cy="30" rx="2.2" ry="1.1"/></g></svg>
+ </div>
+
+ <!-- ACCUEIL -->
+ <section class="scr" id="s-home">
+  <div class="top"><span class="ver">AWE Games · v4</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <h1>Petit<br>Bac</h1>
+  <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
+  <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
+  <button class="btn" data-act="solo"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="#1f3a9a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26l3-9 13-13 6 6-13 13z"/><path d="M19 7l6 6M6 26l5-2"/></svg>Solo contre la montre<small>5 manches · dictionnaire intégré · record à battre</small></button>
+  <button class="btn" data-act="potes"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="#1f3a9a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="10" r="4"/><circle cx="22" cy="11" r="3.4"/><path d="M3 27c1-6 4-9 8-9s7 3 8 9M18 20c1.2-1.4 2.6-2 4-2 3.4 0 5.6 2.6 6.4 8"/></svg>Entre potes<small>2 à 6 joueurs · on se passe le téléphone</small></button>
+  <button class="btn" data-act="rules"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="#1f3a9a" stroke-width="2.2" stroke-linejoin="round"><path d="M16 8c-3-2-7-2.5-11-2v19c4-.5 8 0 11 2 3-2 7-2.5 11-2V6c-4-.5-8 0-11 2z"/><path d="M16 8v19"/></svg>Les règles<small>30 secondes pour tout comprendre</small></button>
+  <p class="sub" id="record" style="margin-top:auto"></p>
+ </section>
+
+ <!-- RÉGLAGES DE PARTIE -->
+ <section class="scr" id="s-setup" hidden>
+  <div class="top"><button class="ico" data-act="home" aria-label="Retour">←</button><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <h2 id="setup-title">Entre potes</h2>
+  <div id="players-box">
+   <div class="cat">Joueurs</div>
+   <div class="plist" id="plist"></div>
+   <button class="ghost" data-act="addp">+ ajouter un joueur</button>
+  </div>
+  <div class="cat">Catégories</div>
+  <div class="opts" id="cats"></div>
+  <div class="cat">Chrono par manche</div>
+  <div class="opts" id="times"></div>
+  <div class="cat" id="rounds-lab">Manches</div>
+  <div class="opts" id="rounds"></div>
+  <div class="stopwrap"><button class="btn blue" data-act="start">C'est parti !</button></div>
+ </section>
+
+ <!-- TIRAGE -->
+ <section class="scr" id="s-draw" hidden>
+  <div class="top"><span class="who" id="draw-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Pause">II</button></div>
+  <div class="wheel"><div class="slot" id="slot"><div class="col" id="slotcol"></div></div><div class="big" id="big" hidden>A</div></div>
+  <p class="sub" style="text-align:center" id="draw-msg">Tirage de la lettre…</p>
+  <div class="stopwrap"><button class="btn blue" data-act="go" id="go-btn" hidden>J'ai ma lettre !</button></div>
+ </section>
+
+ <!-- PASSE LE TÉLÉPHONE -->
+ <section class="scr" id="s-pass" hidden>
+  <div class="top"><span class="who" id="pass-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Pause">II</button></div>
+  <div class="cover">
+   <p class="sub">Passe le téléphone à</p>
+   <div class="nm" id="pass-name"></div>
+   <p class="sub">Lettre <b id="pass-letter" style="font:700 40px Caveat;color:var(--blue)"></b> · les autres, on ne regarde pas 👀</p>
+  </div>
+  <div class="stopwrap"><button class="btn blue" data-act="turn">Je suis prêt·e</button></div>
+ </section>
+
+ <!-- MANCHE -->
+ <section class="scr" id="s-round" hidden>
+  <div class="top"><span class="who" id="round-who"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Pause">II</button></div>
+  <div class="head"><div class="letter" id="r-letter">M</div><div class="timer" id="r-timer">1:30</div><button class="ministop" data-act="stop">STOP</button></div>
+  <div class="rows" id="r-rows"></div>
+  <div class="stopwrap"><button class="btn red" data-act="stop">STOP !</button></div>
+ </section>
+
+ <!-- CORRECTION SOLO -->
+ <section class="scr corr" id="s-corr" hidden>
+  <div class="top"><span class="who" id="corr-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <h2>Correction · <span id="corr-letter"></span></h2>
+  <p class="sub" id="corr-note">Vert : dans le dico (10). Bleu : presque bien écrit (5). Orange : mot inconnu, à toi de jurer qu'il existe (5).</p>
+  <div class="total"><span id="c-bonus"></span><span id="c-total"></span></div>
+  <div class="rows" id="c-rows"></div>
+  <div class="stopwrap"><button class="btn blue" data-act="nextsolo" id="next-solo">Manche suivante</button></div>
+ </section>
+
+ <!-- CORRECTION POTES -->
+ <section class="scr" id="s-vote" hidden>
+  <div class="top"><span class="who" id="vote-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <h2>Correction · <span id="vote-letter"></span></h2>
+  <p class="sub">Touchez un mot pour changer sa note : bon → mal écrit (5) → refusé. Mot unique : 10 pts · en double : 5 pts.</p>
+  <div id="v-list"></div>
+  <div class="stopwrap"><button class="btn blue" data-act="score">Compter les points</button></div>
+ </section>
+
+ <!-- SCORES -->
+ <section class="scr board" id="s-board" hidden>
+  <div class="top"><span class="who" id="board-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <h2 id="board-title">Scores</h2>
+  <div id="b-list"></div>
+  <div class="stopwrap"><button class="btn blue" data-act="nextpotes" id="next-potes">Manche suivante</button></div>
+ </section>
+
+ <!-- FIN SOLO -->
+ <section class="scr board" id="s-end" hidden>
+  <div class="top"><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <h2>Partie terminée</h2>
+  <div id="e-list"></div>
+  <div class="total"><span>Total</span><span id="e-total"></span></div>
+  <p class="sub" id="e-rec"></p>
+  <div class="stopwrap"><button class="btn blue" data-act="solo">Rejouer</button><button class="btn" data-act="home" style="text-align:center">Menu du jeu</button></div>
+ </section>
+</div>
+
+<audio id="a-music" src="audio/music.mp3" loop preload="auto"></audio>
+<script src="awe-base.js"></script>
+
+<script>
+{
+/* ---------- données ---------- */
+const DICT_RAW={
+"Prénom":"adam adele adrien agathe alain albert alex alexandre alexis alice aline amandine amelie anais andre ange angelique anna anne antoine arnaud arthur audrey aurelie axel baptiste barbara basile bastien beatrice benjamin benoit bernard bertrand blanche bruno camille capucine carla carole caroline cecile celine charles charlotte chloe christian christine claire clara claude clement clemence colette corentin cyril damien daniel david denis diane dimitri dominique dorian eden edouard elena eliott elisa elise ella elodie eloise emma emile emilie enzo eric ethan etienne eva evan fabien fabrice fanny felix fernand flora florence florian franck francois frederic gabriel gaelle gaspard gerard gilles gisele gregoire guillaume gustave hector helene henri hugo ines irene isabelle ivan jacques jade jean jeanne jerome joel jonathan jordan joseph jules julia julie julien juliette justine karim kevin lea leila leo leon leonie lilou lina lisa louis louise luc luca lucas lucie lucien lyna madeleine manon marc marie marine marion martin mathieu mathis mathilde maxime mehdi melanie mia michel mila morgane nadia nathan nicolas nina noah noe noemie nolan oceane octave olivier oscar pascal patrick paul pauline pierre quentin rachel raphael remi richard robin romain rose sacha salome samir samuel sandra sarah sebastien simon sofia sophie stephane sylvie theo thomas timothee tom ugo ulysse valentin valerie victor victoire vincent virginie william xavier yanis yann yasmine yves zoe zelie",
+"Pays":"afghanistan afriquedusud albanie algerie allemagne andorre angola arabiesaoudite argentine armenie australie autriche azerbaidjan bahamas belgique benin bolivie bosnie bresil bulgarie burkinafaso cambodge cameroun canada chili chine chypre colombie congo coree costarica cotedivoire croatie cuba danemark egypte equateur espagne estonie etatsunis ethiopie finlande france gabon georgie ghana grece guatemala guinee haiti honduras hongrie inde indonesie irak iran irlande islande israel italie jamaique japon jordanie kenya laos lettonie liban libye lituanie luxembourg madagascar malaisie mali malte maroc maurice mauritanie mexique monaco mongolie mozambique namibie nepal nicaragua niger nigeria norvege nouvellezelande oman ouganda pakistan panama paraguay paysbas perou philippines pologne portugal qatar roumanie royaumeuni russie rwanda senegal serbie singapour slovaquie slovenie somalie soudan suede suisse syrie tanzanie tchad thailande togo tunisie turquie ukraine uruguay venezuela vietnam yemen zambie zimbabwe",
+"Animal":"abeille agneau aigle alligator alouette anaconda ane anguille antilope araignee autruche baleine belette biche bison blaireau boa bouc bouquetin brebis buffle canard caribou castor cerf chameau chat chauvesouris cheval chevre chevreuil chien chimpanze chouette cigale cigogne coccinelle cochon colibri coq corbeau crabe crapaud crevette crocodile cygne dauphin dinde dindon dromadaire ecureuil elan elephant escargot etoiledemer faisan faucon fourmi furet gazelle gecko girafe gorille grenouille grillon guepard guepe hamster herisson heron hibou hippopotame hirondelle homard hyene ibis iguane impala jaguar kangourou koala lama lapin lezard libellule lievre lion loup loutre lynx macaque manchot mante marmotte meduse merle mesange moineau morse mouche mouette mouflon mouton mule mulot narval orque oie ours panda panthere paon papillon perroquet phoque pigeon pingouin piranha poisson porc poule poulpe puma puce python raie rat renard requin rhinoceros rossignol sanglier sardine saumon sauterelle scarabee scorpion serpent singe souris suricate taureau taupe tigre tortue toucan truite vache vautour ver vipere wapiti yak zebre zebu",
+"Métier":"acteur actrice agriculteur aidesoignant architecte artisan astronaute avocat banquier berger bibliothecaire bijoutier biologiste boucher boulanger cameraman caissier carreleur charcutier charpentier chauffeur chef chimiste chirurgien coiffeur comedien comptable cordonnier couturier cuisinier danseur dentiste designer developpeur dj docteur douanier ebeniste ecrivain electricien eleveur enseignant epicier estheticienne facteur fermier fleuriste footballeur forgeron fromager garagiste gendarme geologue graphiste guide horloger hotesse infirmier infirmiere informaticien ingenieur instituteur jardinier joaillier journaliste juge kinesitherapeute libraire livreur macon magicien maire manager marin mecanicien medecin menuisier militaire moniteur monteur musicien notaire opticien orthophoniste ouvrier patissier paysagiste peintre pecheur pharmacien photographe pilote plombier policier pompier potier professeur psychologue realisateur receptionniste reporter restaurateur sagefemme secretaire serveur serveuse serrurier soldat styliste tailleur taxi technicien traducteur urbaniste vendeur vendeuse veterinaire vigneron vitrier youtubeur zoologiste",
+"Fruit / légume":"abricot ail amande ananas artichaut asperge aubergine avocat banane betterave brocoli cacahuete cassis celeri cerise champignon chataigne chou choufleur citron citrouille clementine coing concombre courge courgette datte echalote endive epinard figue fenouil fraise framboise goyave grenade griotte groseille haricot kaki kiwi kumquat laitue lentille litchi mais mandarine mangue melon mirabelle mure myrtille navet nectarine noisette noix oignon olive orange pamplemousse panais papaye pasteque patate peche petitpois piment poire poireau pois poivron pomme pommedeterre potiron prune pruneau radis raisin rhubarbe roquette salade tomate topinambour yuzu",
+"Objet":"aiguille aimant agrafeuse allumette ampoule ardoise armoire arrosoir aspirateur assiette balai ballon bague baignoire banc bateau bougie bouteille bol bonnet bureau brosse cadenas cahier canape carte casque casserole ceinture chaise chapeau chaussette chaussure ciseaux clavier cle clou coffre collier coussin couteau crayon cuillere de drapeau echelle ecran eponge etagere eventail fauteuil fenetre fourchette flute gant gomme guitare horloge hamac interrupteur jumelles jouet lampe lit livre loupe lunettes marteau miroir montre mouchoir micro nappe ordinateur oreiller parapluie peigne pelle piano pinceau plateau poele porte portefeuille poubelle pull radio rateau regle reveil robinet sac savon seau stylo table tabouret tapis tasse telephone television tirebouchon torchon trousse tournevis valise vase velo verre violon xylophone yoyo",
+"Ville":"amiens angers annecy arles avignon bayonne besancon biarritz bordeaux brest caen cannes chamonix dijon grenoble lehavre lille limoges lyon marseille metz montpellier nancy nantes nice nimes orleans paris pau perpignan poitiers reims rennes rouen strasbourg toulon toulouse tours valence vichy amsterdam athenes barcelone berlin bruxelles budapest casablanca dakar dubai dublin geneve istanbul lausanne lisbonne londres madrid milan montreal moscou naples newyork oslo pekin prague quebec rio rome seoul sydney tokyo venise vienne varsovie zurich",
+"Sport":"athletisme aviron badminton baseball basket biathlon boxe canoe catch cyclisme danse equitation escalade escrime football foot golf gymnastique handball hockey judo karate kayak kitesurf lutte marathon mma natation padel parapente patinage petanque pingpong plongee polo rallye randonnee rugby ski skate snowboard squash surf taekwondo tennis tir trail triathlon ultimate voile volley waterpolo yoga zumba",
+"Couleur":"abricot amande ambre argent azur beige blanc bleu bordeaux brique bronze brun caramel carmin cerise chocolat citron corail creme cuivre cyan ebene emeraude framboise fuchsia grenat gris indigo ivoire jaune kaki lavande lilas magenta marron mauve menthe noir ocre olive or orange parme pervenche pistache pourpre prune rose rouge rubis safran saumon sepia taupe turquoise vermillon vert violet",
+"Marque":"","Célébrité":"","Film / série":""
+};
+const DICT={};for(const k in DICT_RAW)DICT[k]=new Set(DICT_RAW[k].split(" ").filter(Boolean));
+fetch("dict.json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;for(const k in j){DICT[k]=DICT[k]||new Set();j[k].split(" ").forEach(w=>w&&DICT[k].add(w))}}).catch(()=>{});
+const ALLCATS=Object.keys(DICT_RAW);
+const DEFCATS=["Prénom","Pays","Animal","Métier","Fruit / légume","Objet"];
+const LETTERS="ABCDEFGHIJLMNOPRSTV".split("");
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/g,"");
+const inDict=(cat,w)=>{const n=norm(w);if(!n||!DICT[cat]||!DICT[cat].size)return false;const S=DICT[cat];return S.has(n)||(n.endsWith("s")&&S.has(n.slice(0,-1)))||(n.endsWith("e")&&S.has(n.slice(0,-1)));};
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const NONEAR=new Set(["Prénom"]);
+const near=(cat,w)=>{const n=norm(w);const S=DICT[cat];if(NONEAR.has(cat)||!n||!S||!S.size||n.length<4)return null;const tol=n.length<=6?1:2;let best=null,bd=9;for(const d of S){if(d[0]!==n[0]||Math.abs(d.length-n.length)>tol)continue;const x=lev(n,d);if(x<=tol&&x<bd){bd=x;best=d}}return best};
+const pretty=d=>d.charAt(0).toUpperCase()+d.slice(1);
+const startsOK=(w,L)=>norm(w).startsWith(L.toLowerCase());
+
+/* ---------- état ---------- */
+let S={mode:"solo",cats:[...DEFCATS],time:90,rounds:5,players:["Joueur 1","Joueur 2"],round:0,letter:"",used:[],turn:0,answers:[],refused:{},scores:[],soloRes:[],validated:{}};
+const store={get(k,d){try{const v=localStorage.getItem("pbac_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pbac_"+k,JSON.stringify(v))}catch(e){}}};
+S.players=store.get("players",S.players);
+
+/* ---------- audio ---------- */
+const music=document.getElementById("a-music");
+const VS=()=>window.AWE?AWE.gain("s"):1,VM=()=>window.AWE?AWE.gain("m"):.5;
+const SFX={};["pencil","stamp","bell","page"].forEach(n=>{SFX[n]=new Audio("audio/"+n+".mp3");SFX[n].preload="auto"});
+let actx=null;
+function play(n,vol=1,rate){const v=VS()*vol;if(v<=0)return;const a=SFX[n].cloneNode();a.volume=Math.min(1,v);a.preservesPitch=false;a.playbackRate=rate||(0.92+Math.random()*0.16);a.play().catch(()=>{})}
+function tone(freqs,dur=.12,type="triangle",gap=.07,vol=.12){const v=VS();if(v<=0)return;try{actx=actx||new AudioContext();const t0=actx.currentTime;freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=t0+i*gap;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.02)})}catch(e){}}
+const SND={ok:()=>{play("stamp",.85);tone([880,1320],.1,"sine",.05,.06)},near:()=>{play("stamp",.75);tone([660],.12,"sine",0,.05)},bad:()=>{play("stamp",.7,.72);tone([180],.16,"square",0,.03)},reward:()=>{play("bell",.6);tone([523,659,784,1047],.22,"triangle",.09,.09)},tapIn:()=>tone([1400],.03,"sine",0,.03)};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+let lastPencil=0;
+function tick(hi){const v=VS();if(v<=0)return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=hi?1600:1100;g.gain.setValueAtTime(.08*v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.05);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.06)}catch(e){}}
+function setMusic(){const m=VM();music.volume=Math.min(1,m*0.55);if(m>0&&music.paused&&musicStarted)music.play().catch(()=>{});if(m===0)music.pause()}
+let musicStarted=false;
+addEventListener("pointerdown",()=>{if(!musicStarted){musicStarted=true;setMusic()}});
+
+/* ---------- navigation ---------- */
+const $=id=>document.getElementById(id);
+let cur="s-home";
+function show(id,quiet){const el=$(id);document.querySelectorAll(".scr").forEach(s=>s.hidden=s.id!==id);if(cur!==id){el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter");const sh=$("sheet");sh.classList.remove("flip");void sh.offsetWidth;sh.classList.add("flip");if(!quiet)play("page",.45)}cur=id;el.scrollTop=0}
+function inkBurst(el,color){const r=el.getBoundingClientRect(),ar=$("app").getBoundingClientRect();for(let i=0;i<7;i++){const d=document.createElement("div");d.className="ink";d.style.background=color;d.style.left=(r.left-ar.left+r.width/2)+"px";d.style.top=(r.top-ar.top+r.height/2)+"px";const a=Math.random()*6.28,dist=18+Math.random()*22;d.style.setProperty("--dx",Math.cos(a)*dist+"px");d.style.setProperty("--dy",Math.sin(a)*dist+"px");$("app").appendChild(d);setTimeout(()=>d.remove(),520)}}
+function shakeSheet(){const sh=$("sheet");sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake")}
+function confetti(){const cols=["#1f3a9a","#c9382a","#2f8a4e","#f2c230","#fff"];for(let i=0;i<46;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];c.style.animationDuration=(1.6+Math.random()*1.4)+"s";c.style.animationDelay=(Math.random()*.4)+"s";c.style.setProperty("--dx",(Math.random()*120-60)+"px");c.style.setProperty("--r",(Math.random()*900-450)+"deg");document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function home(){stopTimer();$("record").textContent=store.get("record",0)?"Ton record solo : "+store.get("record",0)+" pts":"";show("s-home")}
+
+/* ---------- réglages ---------- */
+function setup(mode){
+ S.mode=mode;S.rounds=mode==="solo"?5:3;
+ $("setup-title").textContent=mode==="solo"?"Solo contre la montre":"Entre potes";
+ $("players-box").hidden=mode==="solo";
+ S.cats=store.get("cats",[...DEFCATS]).filter(c=>ALLCATS.includes(c));
+ S.time=store.get("time",90);
+ drawSetup();show("s-setup");
+}
+function drawSetup(){
+ setTimeout(()=>{const b=document.querySelector("[data-act=start]");if(b)b.setAttribute("aria-disabled",S.cats.length<3?"true":"false")});
+ $("plist").innerHTML=S.players.map((p,i)=>`<div class="prow"><input id="pl${i}" value="${esc(p)}" maxlength="14" aria-label="Joueur ${i+1}">${S.players.length>2?`<button class="ico" data-rm="${i}" aria-label="Retirer">×</button>`:""}</div>`).join("");
+ $("plist").querySelectorAll("input").forEach((inp,i)=>inp.oninput=()=>{S.players[i]=inp.value;store.set("players",S.players)});
+ $("cats").innerHTML=ALLCATS.map(c=>`<button class="chip ${S.cats.includes(c)?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+ $("times").innerHTML=[60,90,120].map(t=>`<button class="chip ${S.time===t?"on":""}" data-time="${t}">${t===60?"1 min":t===90?"1 min 30":"2 min"}</button>`).join("");
+ $("rounds").innerHTML=[3,5,7].map(r=>`<button class="chip ${S.rounds===r?"on":""}" data-rounds="${r}">${r} manches</button>`).join("");
+}
+
+/* ---------- partie ---------- */
+function startGame(){
+ if(window.AWE)AWE.first();
+ if(S.cats.length<3){toast("Choisis au moins 3 catégories");return}
+ if(S.mode==="potes"){S.players=S.players.map((p,i)=>p.trim()||"Joueur "+(i+1));store.set("players",S.players);S.scores=S.players.map(()=>0)}
+ S.round=0;S.used=[];S.soloRes=[];
+ nextRound();
+}
+function nextRound(){
+ S.round++;
+ let pool=LETTERS.filter(l=>!S.used.includes(l));S.letter=pool[Math.floor(Math.random()*pool.length)];S.used.push(S.letter);
+ S.answers=[];S.turn=0;S.refused={};S.validated={};
+ $("draw-round").textContent=`Manche ${S.round} / ${S.rounds}`;
+ $("go-btn").hidden=true;$("draw-msg").textContent="Tirage de la lettre…";
+ const big=$("big"),slot=$("slot"),col=$("slotcol");big.hidden=true;slot.hidden=false;show("s-draw");
+ const seq=[];for(let i=0;i<26;i++)seq.push(LETTERS[Math.floor(Math.random()*LETTERS.length)]);seq.push(S.letter);
+ col.innerHTML=seq.map(l=>`<div>${l}</div>`).join("");
+ const H=210,total=(seq.length-1)*H,dur=reduceMotion?10:1700,t0=performance.now();let lastIdx=-1;
+ const ease=t=>1-Math.pow(1-t,3.2);
+ (function step(now){const t=Math.min(1,(now-t0)/dur),y=ease(t)*total;col.style.transform=`translateY(${-y}px)`;const idx=Math.floor(y/H+.5);if(idx!==lastIdx){lastIdx=idx;tick(idx>=seq.length-3);}
+  if(t<1)requestAnimationFrame(step);else{slot.hidden=true;big.textContent=S.letter;big.hidden=false;big.classList.remove("land");void big.offsetWidth;big.classList.add("land");SND.ok();buzz(25);shakeSheet();setTimeout(()=>inkBurst(big,"#1f3a9a"),60);$("draw-msg").textContent="Ta lettre est le "+S.letter;$("go-btn").hidden=false}})(t0);
+}
+function afterDraw(){if(S.mode==="potes")passScreen();else beginTurn()}
+function passScreen(){$("pass-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("pass-name").textContent=S.players[S.turn];$("pass-letter").textContent=S.letter;show("s-pass")}
+
+let tmr=null,tLeft=0,paused=false,lastType=0,hintShown={};
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function beginTurn(){
+ $("round-who").textContent=(S.mode==="potes"?S.players[S.turn]+" · ":"")+`Manche ${S.round} / ${S.rounds}`;
+ $("r-letter").textContent=S.letter;
+ $("r-rows").innerHTML=S.cats.map((c,i)=>`<div class="row"><label for="in${i}">${esc(c)}</label><input id="in${i}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next" maxlength="22" placeholder="${S.letter}…"></div>`).join("");
+ const ins=[...$("r-rows").querySelectorAll("input")];
+ ins.forEach((inp,i)=>{
+  inp.oninput=()=>{lastType=Date.now();if(window.AWE)AWE.act();if(Date.now()-lastPencil>380){lastPencil=Date.now();play("pencil",.3)}removeHint()};
+  inp.onfocus=()=>setTimeout(()=>inp.closest(".row").scrollIntoView({block:"center",behavior:reduceMotion?"auto":"smooth"}),280);
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();(ins[i+1]||inp).focus();if(!ins[i+1])inp.blur()}};
+ });
+ tLeft=S.time;lastType=Date.now();hintShown={};paused=false;drawTimer();
+ show("s-round");
+ setTimeout(()=>ins[0]&&ins[0].focus(),250);
+ stopTimer();tmr=setInterval(()=>{if(paused)return;tLeft--;drawTimer();if(tLeft<=10&&tLeft>0)tick(tLeft<=3);if(tLeft<=0){endTurn(true)}else maybeHint()},1000);
+}
+function stopTimer(){clearInterval(tmr);tmr=null}
+function drawTimer(){const t=Math.max(0,tLeft);$("r-timer").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");$("r-timer").classList.toggle("hot",t<=10);$("r-timer").classList.toggle("warn",t>10&&t<=20)}
+function removeHint(){document.querySelectorAll(".hint").forEach(h=>h.remove())}
+function maybeHint(){
+ if(S.mode!=="solo"&&S.mode!=="potes")return;
+ if(Date.now()-lastType<20000||document.querySelector(".hint"))return;
+ const ins=[...$("r-rows").querySelectorAll("input")];
+ const idx=ins.findIndex((inp,i)=>!inp.value.trim()&&!hintShown[i]&&DICT[S.cats[i]].size);
+ if(idx<0)return;
+ const cands=[...DICT[S.cats[idx]]].filter(w=>w.startsWith(S.letter.toLowerCase()));
+ if(!cands.length){hintShown[idx]=1;return}
+ hintShown[idx]=1;
+ const w=cands[Math.floor(Math.random()*cands.length)];
+ const h=document.createElement("div");h.className="hint";
+ h.innerHTML=`Coincé en <b>${esc(S.cats[idx])}</b> ?<br>Pense à un mot qui commence par « <b>${esc(w.slice(0,Math.min(3,w.length-1)).toUpperCase())}…</b> »`;
+ const row=ins[idx].closest(".row"),sr=$("s-round");h.style.top=(row.getBoundingClientRect().bottom-sr.getBoundingClientRect().top+sr.scrollTop+6)+"px";
+ $("s-round").appendChild(h);play("page",.5);
+ setTimeout(()=>h.remove(),9000);
+}
+function endTurn(timeUp){
+ stopTimer();removeHint();
+ const vals=[...$("r-rows").querySelectorAll("input")].map(i=>i.value.trim());
+ S.answers[S.turn]={vals,left:timeUp?0:tLeft};
+ play("bell",.9);
+ if(S.mode==="solo")soloCorrection();
+ else{S.turn++;if(S.turn<S.players.length)setTimeout(passScreen,600);else setTimeout(voteScreen,600)}
+}
+
+/* ---------- correction solo ---------- */
+function soloPts(){
+ const a=S.answers[0];let pts=0,filled=0;
+ const res=S.cats.map((c,i)=>{const w=a.vals[i];if(!w)return{w,st:"vide",p:0};if(!startsOK(w,S.letter))return{w,st:"lettre",p:0};filled++;
+  if(inDict(c,w))return{w,st:"ok",p:10};const nr=near(c,w);if(nr)return{w,st:"proche",p:5,nr};const v=S.validated[i];return{w,st:v===true?"perso":v===false?"refus":"?",p:v===true?5:0}});
+ res.forEach(r=>pts+=r.p);
+ const bonus=res.every(r=>r.p>0)?Math.floor(a.left/5):0;
+ return{res,pts,bonus};
+}
+function soloCorrection(){
+ $("corr-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("corr-letter").textContent=S.letter;
+ renderSolo(true);show("s-corr");
+ $("next-solo").textContent=S.round>=S.rounds?"Voir le résultat":"Manche suivante";
+}
+function renderSolo(anim){
+ const {res,pts,bonus}=soloPts();
+ $("c-rows").innerHTML=res.map((r,i)=>{
+  let st="";
+  if(r.st==="ok")st=`<span class="stamp g">+10</span>`;
+  else if(r.st==="proche")st=`<span class="stamp b">+5</span>`;
+  else if(r.st==="perso")st=`<span class="stamp o">+5</span> <button class="vbtn" data-val="${i}" data-v="0" aria-label="Refuser">✗</button>`;
+  else if(r.st==="?")st=`<button class="vbtn" data-val="${i}" data-v="1" aria-label="Valider">✓</button> <button class="vbtn" data-val="${i}" data-v="0" aria-label="Refuser">✗</button>`;
+  else if(r.st==="refus")st=`<span class="stamp r">0</span> <button class="vbtn" data-val="${i}" data-v="1" aria-label="Valider">✓</button>`;
+  else st=`<span class="stamp r">${r.st==="lettre"?"≠ "+S.letter:"0"}</span>`;
+  return `<div class="row"><label>${esc(S.cats[i])}</label><span class="ans ${r.p||r.st==="?"?"":"no"}" ${r.st==="?"?'style="color:#c97a12"':""}>${esc(r.w||"—")}${r.nr?`<span class="near">≈ ${esc(pretty(r.nr))} · presque !</span>`:""}</span><span>${st}</span></div>`}).join("");
+ $("c-bonus").textContent=bonus?`Bonus rapidité +${bonus}`:"";
+ $("c-total").textContent=(pts+bonus)+" pts";
+ if(anim){const st=[...$("c-rows").querySelectorAll(".stamp")];st.forEach(s=>s.style.opacity=0);
+  st.forEach((s,k)=>setTimeout(()=>{s.style.opacity="";s.classList.add("pop");setTimeout(()=>{const g=s.classList.contains("g"),b=s.classList.contains("b")||s.classList.contains("o");(g?SND.ok:b?SND.near:SND.bad)();buzz(g?18:10);if(g)shakeSheet();inkBurst(s,getComputedStyle(s).color)},150)},300+k*300));
+  const tot=$("c-total");tot.style.opacity=0;setTimeout(()=>{tot.style.opacity="";tot.classList.remove("pop");void tot.offsetWidth;tot.style.animation="stamp .45s cubic-bezier(.2,1.6,.4,1) both";},350+st.length*300)}
+}
+function nextSolo(){
+ const {pts,bonus}=soloPts();S.soloRes.push({l:S.letter,p:pts+bonus});
+ if(S.round>=S.rounds)soloEnd();else nextRound();
+}
+function soloEnd(){
+ const tot=S.soloRes.reduce((a,b)=>a+b.p,0);const rec=store.get("record",0);
+ $("e-list").innerHTML=S.soloRes.map((r,i)=>`<div class="l"><span><span class="rank">Manche ${i+1}</span>${r.l}</span><b>${r.p}</b></div>`).join("");
+ $("e-total").textContent=tot+" pts";
+ show("s-end");
+ try{localStorage.setItem("petitbac.save",JSON.stringify({best:Math.max(tot,rec)}))}catch(e){}
+ if(tot>rec){store.set("record",tot);$("e-rec").innerHTML=`<span class="recstamp">Nouveau record !</span><br>ancien : ${rec} pts`;setTimeout(()=>{SND.reward();confetti();buzz([30,60,30]);shakeSheet()},250)}else{$("e-rec").textContent="Record à battre : "+rec+" pts";play("bell",.5)}
+}
+
+/* ---------- correction potes ---------- */
+function voteScreen(){
+ $("vote-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("vote-letter").textContent=S.letter;
+ // refus auto : mauvaise lettre
+ S.players.forEach((p,pi)=>S.cats.forEach((c,ci)=>{const w=S.answers[pi].vals[ci];if(w&&!startsOK(w,S.letter))S.refused[pi+"_"+ci]="no"}));
+ renderVote();show("s-vote");
+}
+function vstate(k){const [pi,ci]=k.split("_").map(Number);const w=S.answers[pi].vals[ci];if(S.refused[k]===true)return "no";if(typeof S.refused[k]==="string")return S.refused[k];if(!inDict(S.cats[ci],w)&&near(S.cats[ci],w))return "near";return "ok"}
+function renderVote(){
+ $("v-list").innerHTML=S.cats.map((c,ci)=>`<div class="cat">${esc(c)}</div>`+S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;
+  if(!w)return `<div class="pa"><span class="n">${esc(p)}</span><span class="w empty">rien écrit</span></div>`;
+  const st=vstate(k),nr=near(c,w);
+  return `<div class="pa"><span class="n">${esc(p)}</span><button class="w ${st==="no"?"no":""}" data-ref="${k}" aria-label="${esc(w)} : changer la note">${esc(w)}</button>${st==="no"?'<span class="dico" style="color:var(--red)">refusé · 0</span>':st==="near"?`<span class="dico" style="color:#2c5aa8">${nr?"≈ "+esc(pretty(nr))+" · ":"mal écrit · "}5 pts</span>`:inDict(c,w)?'<span class="dico">✓ dico</span>':""}</div>`}).join("")).join("");
+}
+function scorePotes(){
+ const gain=S.players.map(()=>0);
+ S.cats.forEach((c,ci)=>{
+  const ok=S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;if(!w)return null;const st=vstate(k);if(st==="no")return null;const nr=near(c,w);return{k:nr&&!inDict(c,w)?nr:norm(w),nr:st==="near"}});
+  ok.forEach((o,pi)=>{if(!o)return;const dup=ok.filter(x=>x&&x.k===o.k).length>1;gain[pi]+=o.nr?5:dup?5:10});
+ });
+ gain.forEach((g,i)=>S.scores[i]+=g);
+ const order=S.players.map((p,i)=>({p,s:S.scores[i],g:gain[i]})).sort((a,b)=>b.s-a.s);
+ const last=S.round>=S.rounds;
+ $("board-round").textContent=`Manche ${S.round} / ${S.rounds}`;
+ $("board-title").textContent=last?"Classement final":"Scores";
+ $("b-list").innerHTML=order.map((o,i)=>`<div class="l"><span><span class="rank">${i===0?"🏆":i+1+"."}</span>${esc(o.p)}</span><span><span class="rank">+${o.g}</span><b>${o.s}</b></span></div>`).join("");
+ $("next-potes").textContent=last?"Nouvelle partie":"Manche suivante";
+ show("s-board");if(last){setTimeout(()=>{SND.reward();confetti();buzz([30,60,30])},250)}else SND.ok();
+}
+
+/* ---------- menu ---------- */
+function openMenu(){if(window.AWE)AWE.open()}
+function closeMenu(){if(window.AWE&&AWE.isOpen)AWE.close()}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act],[data-cat],[data-time],[data-rounds],[data-rm],[data-val],[data-ref]");if(!b)return;
+ if(b.dataset.cat){const c=b.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c];S.cats=ALLCATS.filter(x=>S.cats.includes(x));store.set("cats",S.cats);drawSetup();return}
+ if(b.dataset.time){S.time=+b.dataset.time;store.set("time",S.time);drawSetup();return}
+ if(b.dataset.rounds){S.rounds=+b.dataset.rounds;drawSetup();return}
+ if(b.dataset.rm){S.players.splice(+b.dataset.rm,1);store.set("players",S.players);drawSetup();return}
+ if(b.dataset.val){const ok=b.dataset.v==="1";S.validated[+b.dataset.val]=ok;(ok?SND.near:SND.bad)();buzz(12);renderSolo(false);return}
+ if(b.dataset.ref){const k=b.dataset.ref;const cyc={ok:"near",near:"no",no:"ok"};S.refused[k]=cyc[vstate(k)];({ok:SND.ok,near:SND.near,no:SND.bad})[S.refused[k]]();buzz(12);renderVote();return}
+ switch(b.dataset.act){
+  case"solo":closeMenu();setup("solo");break;
+  case"potes":setup("potes");break;
+  case"rules":if(window.AWE)AWE.rules();break;
+  case"home":home();break;
+  case"addp":if(S.players.length<6){S.players.push("Joueur "+(S.players.length+1));store.set("players",S.players);drawSetup()}break;
+  case"start":startGame();break;
+  case"go":afterDraw();break;
+  case"turn":beginTurn();break;
+  case"stop":endTurn(false);break;
+  case"nextsolo":nextSolo();break;
+  case"score":scorePotes();break;
+  case"nextpotes":if(S.round>=S.rounds)setup("potes");else nextRound();break;
+  case"menu":openMenu();break;
+
+ }
+});
+
+if(window.visualViewport){const vv=visualViewport;const kb=()=>{const h=innerHeight-vv.height-vv.offsetTop;const open=h>120&&document.activeElement&&document.activeElement.tagName==="INPUT";document.body.classList.toggle("kb",open);document.body.style.setProperty("--kb",(open?h:0)+"px")};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",()=>setTimeout(kb,300));document.addEventListener("focusout",()=>setTimeout(kb,100))}
+document.addEventListener("pointerdown",e=>{if(e.target.closest(".chip,.vbtn,.ico"))SND.tapIn()});
+let HUB=false;try{HUB=location.hash==="#awe"||/\/petitbac\/(index\.html)?$/.test(location.pathname)}catch(e){}
+AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
+ playing:()=>cur==="s-round"&&!AWE.paused,
+ isTitle:()=>cur==="s-home"||cur==="s-setup",
+ onTitle:()=>home(),
+ onPause:()=>{paused=true},onResume:()=>{paused=false},
+ onVolume:()=>setMusic(),testSound:()=>SND.ok(),
+ audioInit:()=>{if(!musicStarted){musicStarted=true;setMusic()}},
+ preload:["audio/stamp.mp3","audio/bell.mp3","audio/page.mp3","audio/pencil.mp3"],warm:["audio/music.mp3","dict.json"],
+ rules:["Une lettre est tirée au sort. Trouve un mot qui commence par cette lettre pour <b>chaque catégorie</b>, avant la fin du chrono.",
+  "Tout rempli ? Appuie sur <b>STOP</b> : en solo, les secondes gagnées rapportent un bonus de rapidité.",
+  "<b>Solo</b> : mot du dico 10 pts · presque bien écrit 5 pts · mot inconnu que tu valides toi-même 5 pts. Bats ton record en 5 manches.",
+  "<b>Entre potes</b> : chacun joue la même lettre à son tour, puis on corrige ensemble. Mot unique 10 pts, en double 5, mal écrit 5, refusé 0."],
+ tips:["Bloqué sur une ligne ? Passe à la suivante et reviens-y : un post-it jaune viendra te souffler un début de mot.","Les mots courants suffisent : le plus important est de remplir toutes les lignes.","En solo, le bonus de rapidité ne compte que si toutes tes réponses sont bonnes."],
+ theme:{bg:"#f7f3ea",fg:"#23304c",ac:"#1f3a9a",on:"#fff",line:"rgba(31,58,154,.35)",r:"6px",top:90},
+ panel:{loadBg:"#2a1a10",veil:"rgba(30,18,10,.72)",fg:"#23304c",ac:"#1f3a9a",track:"rgba(31,58,154,.18)",tr:"6px",thr:"50%",thumb:"#fffdf8",thb:"2.5px solid #1f3a9a",
+  card:"padding:24px 22px 20px;background-color:#f7f3ea;background-image:linear-gradient(rgba(127,162,214,.45) 1px,transparent 1px);background-size:100% 32px;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(-1deg)",
+  title:"font:700 40px/1 Caveat,cursive;color:#1f3a9a",b1:"pbig",b2:"plnk",bm:"8px",
+  extra:".pbig{display:block;width:100%;min-height:52px;margin:8px 0;border:2.5px solid #23304c;border-radius:14px 10px 16px 9px;background:#fffdf8;color:#1f3a9a;font:800 18px Nunito;box-shadow:3px 4px 0 #23304c;cursor:pointer}.pbig:active{transform:translate(3px,4px);box-shadow:none}.plnk{display:block;width:100%;min-height:44px;margin:2px 0;border:0;background:none;color:#23304c;font:700 16px Kalam,cursive;text-decoration:underline;cursor:pointer}.setr{font:700 15px Nunito!important}"}});
+home();
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AWE Games</title>
-<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Chaque jeu affiche son genre (survie, casse-tête, adresse…). Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet et Lumen.">
+<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Chaque jeu affiche son genre (survie, casse-tête, adresse…). Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet, Lumen et Petit Bac.">
 <meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
 <meta name="theme-color" content="#F4F5F7" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -135,13 +135,13 @@ body.go #warp{opacity:1}
         <div class="txt"><div class="name">Défi du jour</div><div class="cd" id="cd">--</div><div class="g" id="dg"></div></div>
       </div>
       <div class="tile" id="info" style="--i:2">
-        <div class="txt"><div class="name" id="in1">8 jeux</div><div class="sub" id="in2"></div><button id="inst" type="button" hidden>Installer l'appli</button></div>
+        <div class="txt"><div class="name" id="in1">9 jeux</div><div class="sub" id="in2"></div><button id="inst" type="button" hidden>Installer l'appli</button></div>
       </div>
     </div>
   </section>
 
   <section id="grid"></section>
-  <footer id="ver">AWE Games · v7.2</footer>
+  <footer id="ver">AWE Games · v7.3</footer>
 </div>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
@@ -165,7 +165,8 @@ const G={
   maquette:{genre:'Arcade',name:'MAQUETTE',sub:'Trou noir urbain',short:'Trou noir',c:'#7C8798',url:'maquette/index.html#awe'},
   argile:{genre:'Créatif',name:'ARGILE',sub:'Atelier de poterie',short:'Poterie',c:'#C9703D',url:'argile/index.html#awe'},
   ricochet:{genre:'Casse-tête',name:'RICOCHET',sub:'Parcours nocturne',short:'Parcours néon',c:'#FF4FA3',url:'ricochet/index.html#awe'},
-  lumen:{genre:'Casse-tête',name:'LUMEN',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'}};
+  lumen:{genre:'Casse-tête',name:'LUMEN',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'},
+  petitbac:{genre:'Jeu de mots',name:'PETIT BAC',sub:'Une lettre, un chrono',short:'Jeu de mots',c:'#1F3A9A',url:'petitbac/index.html#awe'}};
 const ALL=Object.keys(G);
 // progression lue dans la sauvegarde de chaque jeu (« p » = en cours)
 const J=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
@@ -177,6 +178,7 @@ if((s=J('elixir.save'))&&s.lvl>1) G.elixir.prog='Fiole n° '+s.lvl;
 if((s=J('maquette.save'))&&s.best&&s.best[s.q]) G.maquette.prog='Quartier '+s.q+' · '+s.best[s.q]+' %';
 if((s=J('argile.save'))&&s.order>1) G.argile.prog='Commande n° '+s.order;
 if((s=J('ricochet2.save'))&&s.lvl>1) G.ricochet.prog='Niveau '+s.lvl+' sur 12';
+if((s=J('petitbac.save'))&&s.best>0) G.petitbac.prog='Record · '+s.best+' pts';
 if((s=J('lumen_settings'))&&s.level>1) G.lumen.prog='Niveau '+s.level+(s.lumens?' · '+s.lumens+' lumens':'');
 const art=(el,k)=>{ el.querySelector('.art img').src='img/home/'+k+'.jpg'; };
 // jeu à reprendre : le dernier lancé (sinon l'ancien jeu « à la une », sinon Astromine)
@@ -185,9 +187,10 @@ if(!G[last]) last=ALL.find(k=>G[k].prog)||'astromine';
 $('hn').textContent=G[last].name; $('hg').textContent=G[last].genre; $('hs').textContent=G[last].prog||G[last].sub; art($('hero'),last); $('hero').style.setProperty('--c',G[last].c);
 $('hero').setAttribute('aria-label','Continuer '+G[last].name);
 $('hero').onclick=()=>go(last,$('hero'));
-// grille : les sept autres jeux (2 + 2 + 3)
+// grille : les autres jeux — d'abord des paires, puis des rangées de trois (8 jeux → 2 + 3 + 3)
 const rest=ALL.filter(k=>k!==last);
-rest.forEach((k,n)=>{ const t=document.createElement('div'); t.className='tile vit'+(n>=4?' s3':''); t.setAttribute('role','button'); t.setAttribute('aria-label','Jouer à '+G[k].name);
+let big=2; while(big<rest.length&&(rest.length-big)%3) big+=2; if(big>rest.length) big=rest.length;
+rest.forEach((k,n)=>{ const t=document.createElement('div'); t.className='tile vit'+(n>=big?' s3':''); t.setAttribute('role','button'); t.setAttribute('aria-label','Jouer à '+G[k].name);
   t.style.cssText='--i:'+(n+3)+';--c:'+G[k].c;
   t.innerHTML='<div class="art"><img alt="" loading="lazy"></div><div class="txt"><div class="name"></div><div class="sub"></div><span class="chip"></span></div>';
   t.querySelector('.name').textContent=G[k].name; t.querySelector('.chip').textContent=G[k].genre; t.querySelector('.sub').textContent=G[k].prog||G[k].short; art(t,k);
@@ -200,8 +203,8 @@ const tick=()=>{ const n=new Date(),m=new Date(n); m.setHours(24,0,0,0); const r
 tick(); setInterval(tick,30000);
 // tuile d'infos : jeux commencés
 const started=ALL.filter(k=>G[k].prog).length;
-$('in1').textContent=started?started+' / 8 jeux':'8 jeux'; $('in2').textContent=started?'commencés':'à découvrir';
-$('info').style.setProperty('--p',(started/8*100)+'%');
+$('in1').textContent=started?started+' / '+ALL.length+' jeux':ALL.length+' jeux'; $('in2').textContent=started?'commencés':'à découvrir';
+$('info').style.setProperty('--p',(started/ALL.length*100)+'%');
 // thème clair / sombre
 const setTheme=t=>{ document.documentElement.dataset.theme=t; try{localStorage.setItem('awe.theme',t)}catch(e){}
   $('tc').content=t==='dark'?'#080C18':'#F4F5F7'; $('sbs').content=t==='dark'?'black':'default';
