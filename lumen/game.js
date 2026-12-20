@@ -211,35 +211,14 @@ function coinTick(i){ if (!AC) return; const t = AC.currentTime; const o = AC.cr
 
 function vib(p){ if (S.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch(e){} } }
 
-/* ---------- aide : fiche « règles du jeu » et astuces (module partagé des jeux AWE) ---------- */
-const AIDE=(()=>{ let C=null,box,toast,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false; const now=()=>performance.now()/1000;
-  function init(c){ C=c; wait=c.idle||40; const t=c.theme,s=document.createElement('style');
-    s.textContent='#regles{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}#regles.off{opacity:0;pointer-events:none}#regles.off *{pointer-events:none!important}'
-     +'#regles .rc{width:min(340px,100%);max-height:86vh;overflow:auto;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:'+t.r+';padding:22px 20px 18px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto}'
-     +'#regles .rk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:'+t.ac+';text-align:center}#regles .rt{font-size:26px;font-weight:700;text-align:center;margin:4px 0 14px;line-height:1.1}'
-     +'#regles ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:11px}#regles li{counter-increment:r;position:relative;padding-left:36px;font-size:15px;line-height:1.38;letter-spacing:0;text-transform:none}'
-     +'#regles li::before{content:counter(r);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:'+t.ac+';color:'+t.on+';font-size:13px;font-weight:700;display:grid;place-items:center}'
-     +'#regles .rok{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:30px;background:'+t.ac+';color:'+t.on+';font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;pointer-events:auto}'
-     +'#astuce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + '+t.top+'px);transform:translateX(-50%);z-index:25;width:max-content;max-width:min(340px,calc(100% - 28px));box-sizing:border-box;background:'+t.bg+';color:'+t.fg+';border:1px solid '+t.line+';border-radius:14px;padding:9px 14px 10px;font-size:14px;line-height:1.32;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:auto;cursor:pointer}'
-     +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+t.ac+';margin-bottom:2px;font-weight:700}';
-    document.head.appendChild(s);
-    box=document.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');
-    box.innerHTML='<div class="rc"><div class="rk">Règles du jeu</div><div class="rt">'+c.title+'</div><ol>'+c.rules.map(r=>'<li>'+r+'</li>').join('')+'</ol><button type="button" class="rok">Compris</button></div>';
-    document.body.appendChild(box); box.querySelector('.rok').onclick=close; box.addEventListener('pointerdown',e=>{ if(e.target===box)close(); });
-    toast=document.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=()=>toast.classList.add('off'); document.body.appendChild(toast);
-    try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
-    if(!window.__KTEST)setInterval(tick,1000); }
-  function rules(){ box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
-  function close(){ box.classList.add('off'); idle=0; }
-  const open=()=>!!box&&!box.classList.contains('off');
-  function first(){ idle=0; misses=0; if(!seen&&!window.__KTEST)rules(); }
-  function say(txt){ toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(()=>toast.classList.add('off'),8000); lastTip=now(); }
-  function tip(i,force){ if(!C||open()||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
-  function act(){ idle=0; wait=C?C.idle||40:40; }
-  function miss(n){ if(++misses>=(n||3)){ misses=0; tip(); } }
-  function tick(){ if(!C||!C.playing||!C.playing()||open()||document.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
-  return {init,rules,first,tip,say,act,miss,open,tick,get state(){ return {idle,wait,misses,ti,tipOn:!toast.classList.contains('off'),txt:toast.lastChild.textContent,rulesOn:open()}; }};
-})();
+/* ---------- aide : fiche « règles du jeu », astuces, suivi du temps de jeu — socle commun AWE (../awe-base.js) ----------
+   LUMEN garde ses propres écrans Pause et Réglages (habillage synthwave) : le socle tourne sans son panneau. */
+const AIDE = {
+  init: c => AWE.init(Object.assign({ noPanel:true }, c)),
+  rules: () => AWE.rules(), first: () => AWE.first(), tip: (i,f) => AWE.tip(i,f), say: t => AWE.say(t),
+  act: () => AWE.act(), miss: n => AWE.miss(n), open: () => AWE.paused, tick: () => AWE.tick(),
+  get state(){ return AWE.state; }
+};
 
 
 // ---------- Outil de mixage (mesure hors ligne de chaque son) ----------

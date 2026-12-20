@@ -241,7 +241,8 @@ body #ctr i{height:3px;margin-top:3px}
 </div>
 <div id="tut"><div id="tutc"><small id="tutk"></small><h3 id="tutt"></h3><div id="tuti"></div><ul id="tutl"></ul><button id="tutok" type="button">Compris</button></div></div>
 <div id="err">Ce jeu a besoin de la 3D (WebGL), qui n'a pas pu démarrer sur cet appareil. Essaie de le rouvrir dans un navigateur récent.</div>
-<script src="awe-base.js"></script>
+<script src="../awe-base.js"></script>
+<script>addEventListener('pointerdown',function(){ if(window.AWE)AWE.act(); },{capture:true,passive:true});</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -1086,7 +1087,19 @@ $('vvib').onclick=()=>{ OPT.vib=!OPT.vib; saveOpt(); renderMenu(); buzz(30); };
 // v40 : socle commun AWE (awe-base.js). Le bouton Menu ouvre le panneau partagé : volumes communs à tous les jeux, réglages maison d'Astromine, puis « Parties et sauvegardes » qui ouvre la feuille d'origine
 { let hub=false; try{ hub=/[?&]awe\b/.test(location.search)||location.hash==='#awe'||sessionStorage.getItem('awe')==='1'; }catch(e){}
   const volIn=()=>{ OPT.sfx=AWE.vol.s; OPT.mus=AWE.vol.m; if(sfxG)sfxG.gain.value=OPT.sfx*2.2; $('mus').classList.toggle('off',OPT.mus<=0); saveOpt(); mpKick(); };
-  AWE.init({id:'astromine',title:'Astromine',hub,audioInit:wake,beforeLeave:()=>{ try{ save(); }catch(e){} },isTitle:()=>true,onVolume:volIn,testSound:()=>{ tone(660,.09,'sine',.07); tone(880,.12,'sine',.07,.08); },
+  AWE.init({id:'astromine',title:'Astromine',hub,idle:70,playing:()=>!document.hidden,
+   rules:['Déplace ton astronaute avec le joystick à gauche ; glisse à droite pour regarder autour.',
+    'Approche-toi d\'un gisement : tu mines tout seul. Rapporte le minerai au vaisseau (anneau doré) pour le vendre.',
+    'Avec tes gains, achète des améliorations et construis : bras mineurs, tapis, générateurs, panneaux solaires.',
+    'Les gisements s\'usent : automatise ta production et étends ta base vers de nouvelles zones.',
+    'Plus tard, des insectes viennent voler ta marchandise : protège ta base avec des tourelles.',
+    'Suis les missions en haut de l\'écran : elles t\'apprennent tout, jusqu\'à la fusée.'],
+   tips:['Regarde la mission en cours en haut de l\'écran : elle t\'indique la prochaine étape.',
+    'Les panneaux solaires ne marchent que le jour : un générateur à minerai prend le relais la nuit.',
+    'Un gisement épuisé laisse un filon : pose une foreuse dessus pour une production sans fin.',
+    'Tu peux déplacer ou démolir un bâtiment en le touchant sur la carte.',
+    'Vends souvent : ton argent te sert à agrandir ta base plus vite.'],
+audioInit:wake,beforeLeave:()=>{ try{ save(); }catch(e){} },isTitle:()=>true,onVolume:volIn,testSound:()=>{ tone(660,.09,'sine',.07); tone(880,.12,'sine',.07,.08); },
    info:()=>{ const rk=defRank(); return '<div class="adef">Défense · '+(S.q>=ATKQ?'Rang '+RANKS[rk]+' · risque hors ligne '+Math.round(RISK[rk]*100)+' %':'pas encore d\'attaques')+'</div>'; },
    settings:[{type:'choice',label:'Ambiance musique',get:()=>MMODE[OPT.mm|0][0],next:()=>$('vmm').onclick()},
     {type:'choice',label:'Vue 1re personne',get:()=>OPT.fpm?'Manuel':'Automatique',next:()=>$('vfpm').onclick()},

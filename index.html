@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AWE Games</title>
-<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Chaque jeu affiche son genre (survie, casse-tête, adresse…). Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet, Lumen et Petit Bac.">
+<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil, avec un profil joueur (pseudo, avatar, niveau, étoiles, série de jours, succès) et un classement entre amis. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Chaque jeu affiche son genre (survie, casse-tête, adresse…). Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet, Lumen et Petit Bac.">
 <meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
 <meta name="theme-color" content="#F4F5F7" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,39 +110,268 @@ footer{margin-top:22px;text-align:center;font-size:12px;font-weight:500;color:va
 body.go #warp{opacity:1}
 .tile.launch{transform:scale(1.04);transition:transform .4s}
 @media (prefers-reduced-motion:reduce){.tile{animation:none}}
+
+/* ===== v8 : profil, progression, classement ===== */
+#app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+header .rt{display:flex;align-items:center;gap:10px}
+#me{position:relative;width:44px;height:44px;border:none;border-radius:50%;background:var(--tile);box-shadow:var(--sh);display:grid;place-items:center;cursor:pointer;padding:0}
+#me .ava{width:38px;height:38px}
+#me i{position:absolute;right:-3px;bottom:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:800 11px/20px var(--font);font-style:normal;box-shadow:0 0 0 2px var(--bg)}
+#theme{width:62px;height:34px}#theme .k{width:26px;height:26px}#theme svg{top:9px;width:16px;height:16px}#theme .sun{left:9px}#theme .moon{right:9px}
+[data-theme=dark] #theme .k{transform:translateX(28px)}
+
+/* carte joueur (remplace « x jeux commencés ») */
+#info{padding:11px 12px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+#info:after{background:var(--red)}
+#info .lv{display:flex;flex-direction:column;gap:1px}
+#info .lv b{font-size:21px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;line-height:1.05}
+#info .lv span{font-size:10.5px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+#info .bar{height:6px;border-radius:6px;background:var(--line);margin:7px 0 8px;overflow:hidden}
+#info .bar i{display:block;height:100%;width:var(--p,0%);border-radius:6px;background:var(--red);transition:width .8s cubic-bezier(.2,.8,.3,1)}
+#info .row{display:flex;justify-content:space-between;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+#info .row span{display:inline-flex;align-items:center;gap:4px}
+.ic{width:15px;height:15px;flex:none}
+.ic.st{color:#F5B301}.ic.fl{color:var(--red)}
+#info .row .off{opacity:.45}
+
+/* étoiles sur les tuiles */
+.stc{position:absolute;z-index:3;right:10px;top:10px;display:inline-flex;align-items:center;gap:3px;padding:3px 7px 3px 5px;border-radius:99px;background:rgba(8,12,24,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.stc .ic{width:12px;height:12px;color:#FFC83D}
+#grid .stc{top:auto;bottom:12px;right:10px}
+#hero .stc{top:14px;right:14px;font-size:12px}
+
+/* installation */
+#instl{display:none;margin-top:16px;width:100%;border:1.5px dashed var(--line);border-radius:16px;background:transparent;color:var(--sub);font:700 14px var(--font);padding:13px;cursor:pointer}
+#instl.on{display:block}
+
+/* vues et barre d'onglets */
+.view{display:none}.view.on{display:block;animation:vin .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}}
+#tabs{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(calc(100% - 28px),420px);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border-radius:24px;
+  background:color-mix(in srgb,var(--tile) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 30px -10px rgba(0,0,0,.35),0 0 0 1px var(--line)}
+#tabs button{position:relative;border:none;background:transparent;color:var(--sub);font:700 11px var(--font);letter-spacing:.02em;padding:7px 0 6px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:color .2s,background .2s}
+#tabs button svg{width:23px;height:23px}
+#tabs button[aria-selected=true]{color:var(--ink);background:var(--bg)}
+#tabs button[aria-selected=true] svg{color:var(--red)}
+#tabs button:active{transform:scale(.94)}
+#tabs .dot{position:absolute;top:5px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--tile);display:none}
+#tabs .dot.on{display:block}
+
+/* titres de section */
+.h2{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:22px 4px 10px}
+.card{position:relative;border-radius:var(--r);background:var(--tile);box-shadow:var(--sh);padding:16px;transition:background .35s}
+
+/* profil */
+#pHead{display:flex;align-items:center;gap:14px;padding:18px 16px}
+#pAva{position:relative;border:none;background:none;padding:0;cursor:pointer;flex:none}
+#pAva .ava{width:76px;height:76px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
+#pAva i{position:absolute;right:-2px;bottom:4px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 3px var(--tile)}
+#pAva i svg{width:13px;height:13px}
+#pName{display:block;width:100%;border:none;background:transparent;color:var(--ink);font:900 24px var(--font);letter-spacing:-.02em;padding:2px 0;border-bottom:2px solid transparent;outline:none;-webkit-user-select:text;user-select:text}
+#pName:focus{border-bottom-color:var(--red)}
+#pName::placeholder{color:var(--sub);opacity:.7}
+#pTitle{font-size:13px;font-weight:700;color:var(--sub);margin-top:2px}
+#pXp{height:8px;border-radius:8px;background:var(--line);margin-top:10px;overflow:hidden}
+#pXp i{display:block;height:100%;width:var(--p,0%);background:var(--red);border-radius:8px;transition:width .8s cubic-bezier(.2,.8,.3,1)}
+#pXpT{font-size:11.5px;font-weight:600;color:var(--sub);margin-top:5px}
+#avs{display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+#avs.on{display:grid;animation:vin .3s}
+#avs button{border:2px solid transparent;border-radius:18px;background:var(--bg);padding:8px 0 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub);font:700 10.5px var(--font)}
+#avs button[aria-pressed=true]{border-color:var(--red);color:var(--ink)}
+#avs .ava{width:46px;height:46px}
+
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.kpi{padding:13px 12px 12px}
+.kpi b{display:block;font-size:22px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.kpi span{display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin-top:3px}
+
+#streak{display:flex;align-items:center;gap:14px}
+#streak .fl{position:relative;width:54px;height:54px;flex:none;border-radius:16px;background:rgba(232,68,42,.12);display:grid;place-items:center}
+#streak .fl svg{width:30px;height:30px;color:var(--red)}
+#streak.cold .fl{background:var(--line)}#streak.cold .fl svg{color:var(--sub)}
+#streak .t b{font-size:20px;font-weight:900;letter-spacing:-.02em}
+#streak .t span{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-top:2px}
+#week{display:flex;gap:6px;margin-top:14px;justify-content:space-between}
+#week div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--sub)}
+#week div i{width:100%;max-width:34px;aspect-ratio:1;border-radius:10px;background:var(--line);display:grid;place-items:center}
+#week div.on i{background:var(--red)}
+#week div.on i:after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+#week div.td{color:var(--ink)}
+#week div.td i{box-shadow:0 0 0 2px var(--ink) inset}
+#week div.on.td i{box-shadow:none}
+
+#badges{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.bd{padding:14px 8px 12px;text-align:center;cursor:pointer}
+.bd .ico{width:46px;height:46px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--sub)}
+.bd .ico svg{width:24px;height:24px}
+.bd.on .ico{background:var(--red);color:#fff;box-shadow:0 8px 16px -8px rgba(232,68,42,.9)}
+.bd .n{font-size:12px;font-weight:800;line-height:1.15}
+.bd:not(.on) .n{color:var(--sub)}
+.bd .d{font-size:10.5px;font-weight:500;color:var(--sub);line-height:1.25;margin-top:3px;display:none}
+.bd.open .d{display:block}
+
+#games{display:flex;flex-direction:column;gap:8px}
+.gl{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;cursor:pointer}
+.gl img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;background:#0E1526}
+.gl .m{flex:1;min-width:0}
+.gl .m b{display:block;font-size:14px;font-weight:800}
+.gl .m span{display:block;font-size:12px;font-weight:500;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.gl .r{text-align:right;flex:none;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.gl .r span{display:inline-flex;align-items:center;gap:3px}
+.gl .r small{display:block;font-size:11px;font-weight:600;color:var(--sub);margin-top:2px}
+.gl.nw{opacity:.62}
+
+.rowb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.rowb small{color:var(--sub);font-weight:600;font-size:13px}
+
+/* classement */
+#rkIntro{text-align:center;padding:26px 20px 22px}
+#rkIntro .big{width:76px;height:76px;margin:0 auto 12px;border-radius:24px;background:rgba(232,68,42,.12);display:grid;place-items:center}
+#rkIntro .big svg{width:40px;height:40px;color:var(--red)}
+#rkIntro h3{font-size:21px;font-weight:900;letter-spacing:-.02em}
+#rkIntro p{font-size:14px;color:var(--sub);line-height:1.4;margin-top:6px}
+.btn{display:block;width:100%;margin-top:12px;border:none;border-radius:99px;padding:14px;font:800 15px var(--font);color:#fff;background:var(--red);cursor:pointer;box-shadow:0 10px 20px -10px rgba(232,68,42,.9)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5}
+#join{display:none;gap:8px;margin-top:12px}
+#join.on{display:flex}
+#join input{flex:1;min-width:0;border:none;border-radius:99px;background:var(--bg);color:var(--ink);font:800 17px var(--font);letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:12px;outline:none;box-shadow:0 0 0 1.5px var(--line) inset;-webkit-user-select:text;user-select:text}
+#join input:focus{box-shadow:0 0 0 2px var(--red) inset}
+#join .btn{width:auto;margin:0;padding:12px 20px}
+.err{font-size:13px;font-weight:600;color:var(--red);margin-top:10px;min-height:1em}
+#rkGroup{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+#rkGroup b{font-size:18px;font-weight:900;letter-spacing:.16em}
+#rkGroup small{display:block;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.06em;text-transform:uppercase}
+#rkGroup button{border:none;border-radius:99px;background:var(--bg);color:var(--ink);font:700 13px var(--font);padding:9px 14px;cursor:pointer}
+#rkTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 12px;padding:0 18px}
+#rkTabs::-webkit-scrollbar{display:none}
+#rkTabs button{flex:none;border:none;border-radius:99px;background:var(--tile);color:var(--sub);font:700 13px var(--font);padding:8px 14px;cursor:pointer;box-shadow:var(--sh)}
+#rkTabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#rkList{display:flex;flex-direction:column;gap:8px}
+.rk{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 12px}
+.rk .p{width:26px;text-align:center;font-size:16px;font-weight:900;color:var(--sub);font-variant-numeric:tabular-nums}
+.rk.g1 .p{color:#E6A400}.rk.g2 .p{color:#9AA3B2}.rk.g3 .p{color:#C27A45}
+.rk .ava{width:40px;height:40px;flex:none}
+.rk .m{flex:1;min-width:0}
+.rk .m b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .m span{display:block;font-size:12px;font-weight:600;color:var(--sub)}
+.rk .v{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:4px}
+.rk.me{box-shadow:var(--sh),0 0 0 2px var(--red) inset}
+.empty{text-align:center;color:var(--sub);font-size:14px;padding:22px 10px}
+
+/* toast succès */
+#toast{position:fixed;z-index:8;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:20px;background:var(--ink);color:var(--bg);box-shadow:0 14px 30px -10px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,1.3,.5,1);max-width:calc(100% - 28px)}
+#toast.on{transform:translate(-50%,0)}
+#toast .ico{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+#toast .ico svg{width:22px;height:22px}
+#toast small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+#toast b{display:block;font-size:15px;font-weight:800;white-space:nowrap}
+#toast em{display:block;font-style:normal;font-size:11.5px;opacity:.65;margin-top:1px}
+@media (prefers-reduced-motion:reduce){.view.on,#avs.on{animation:none}#toast{transition:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <h1>AWE GAMES<i>.</i></h1>
-    <button id="theme" type="button" aria-label="Passer en mode sombre">
-      <span class="k"></span>
-      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
-      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/></svg>
-    </button>
+    <div class="rt">
+      <button id="theme" type="button" aria-label="Passer en mode sombre">
+        <span class="k"></span>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+      </button>
+      <button id="me" type="button" aria-label="Mon profil"></button>
+    </div>
   </header>
 
-  <section id="top">
-    <div class="tile vit" id="hero" role="button" style="--i:0">
-      <div class="art"><img alt=""></div>
-      <div class="txt"><div class="k">Continuer</div><div class="name" id="hn">ASTROMINE</div><div class="sub" id="hs"></div><span class="chip" id="hg"></span></div>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg></span>
-    </div>
-    <div id="col">
-      <div class="tile vit" id="defi" role="button" style="--i:1">
-        <div class="art"><img src="img/home/defi.jpg" alt=""></div>
-        <div class="txt"><div class="name">Défi du jour</div><div class="cd" id="cd">--</div><div class="g" id="dg"></div></div>
+  <!-- ===== JEUX ===== -->
+  <main class="view on" id="vJeux">
+    <section id="top">
+      <div class="tile vit" id="hero" role="button" style="--i:0">
+        <div class="art"><img alt=""></div>
+        <div class="txt"><div class="k">Continuer</div><div class="name" id="hn">ASTROMINE</div><div class="sub" id="hs"></div><span class="chip" id="hg"></span></div>
+        <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg></span>
       </div>
-      <div class="tile" id="info" style="--i:2">
-        <div class="txt"><div class="name" id="in1">9 jeux</div><div class="sub" id="in2"></div><button id="inst" type="button" hidden>Installer l'appli</button></div>
+      <div id="col">
+        <div class="tile vit" id="defi" role="button" style="--i:1">
+          <div class="art"><img src="img/home/defi.jpg" alt=""></div>
+          <div class="txt"><div class="name">Défi du jour</div><div class="cd" id="cd">--</div><div class="g" id="dg"></div></div>
+        </div>
+        <div class="tile" id="info" role="button" style="--i:2" aria-label="Mon niveau et ma série">
+          <div class="lv"><span id="lvT">Débutant</span><b id="lvN">Niv. 1</b></div>
+          <div class="bar"><i id="lvB"></i></div>
+          <div class="row"><span><svg class="ic st" viewBox="0 0 24 24"><use href="#i-star"/></svg><em id="stN" style="font-style:normal">0</em></span><span id="flW"><svg class="ic fl" viewBox="0 0 24 24"><use href="#i-flame"/></svg><em id="flN" style="font-style:normal">0</em></span></div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+    <section id="grid"></section>
+    <button id="instl" type="button">Installer AWE Games sur ton téléphone</button>
+  </main>
 
-  <section id="grid"></section>
-  <footer id="ver">AWE Games · v7.3</footer>
+  <!-- ===== CLASSEMENT ===== -->
+  <main class="view" id="vRank">
+    <div class="h2" style="margin-top:4px">Classement entre potes</div>
+    <div class="card" id="rkIntro">
+      <div class="big"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div>
+      <h3 id="rkH">Défie tes potes</h3>
+      <p id="rkP">Crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.</p>
+      <div id="rkActions">
+        <button class="btn" id="rkCreate" type="button">Créer un groupe</button>
+        <button class="btn ghost" id="rkJoinB" type="button">J'ai un code</button>
+        <div id="join"><input id="rkCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code du groupe"><button class="btn" id="rkJoin" type="button">OK</button></div>
+      </div>
+      <div class="err" id="rkErr" role="alert"></div>
+    </div>
+    <div id="rkBoard" hidden>
+      <div class="card" id="rkGroup"><div><small>Code du groupe</small><b id="rkCodeV">-----</b></div><div style="display:flex;gap:6px"><button id="rkShare" type="button">Inviter</button><button id="rkLeave" type="button" aria-label="Quitter le groupe">Quitter</button></div></div>
+      <div id="rkTabs" role="toolbar" aria-label="Classement par jeu"></div>
+      <div id="rkList" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <!-- ===== PROFIL ===== -->
+  <main class="view" id="vProfil">
+    <div class="card" id="pHead" style="margin-top:4px">
+      <button id="pAva" type="button" aria-label="Changer d'avatar" aria-expanded="false"><span id="pAvaS"></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></i></button>
+      <div style="flex:1;min-width:0">
+        <input id="pName" maxlength="18" placeholder="Ton pseudo" aria-label="Pseudo" autocomplete="off" spellcheck="false">
+        <div id="pTitle">Niveau 1 · Débutant</div>
+        <div id="pXp"><i></i></div>
+        <div id="pXpT"></div>
+      </div>
+    </div>
+    <div id="avs" role="group" aria-label="Avatars"></div>
+
+    <div class="h2">Série</div>
+    <div class="card"><div id="streak"><div class="fl"><svg viewBox="0 0 24 24"><use href="#i-flame"/></svg></div><div class="t"><b id="skN">0 jour</b><span id="skS"></span></div></div><div id="week"></div></div>
+
+    <div class="h2">Statistiques</div>
+    <div class="kpis">
+      <div class="card kpi"><b id="kS">0</b><span>étoiles AWE</span></div>
+      <div class="card kpi"><b id="kT">0 min</b><span>temps de jeu</span></div>
+      <div class="card kpi"><b id="kG">0/9</b><span>jeux commencés</span></div>
+    </div>
+
+    <div class="h2">Succès <span id="bdN" style="float:right;letter-spacing:0"></span></div>
+    <div id="badges"></div>
+
+    <div class="h2">Par jeu</div>
+    <div id="games"></div>
+
+    <div class="h2">Appli</div>
+    <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
+    <footer id="ver">AWE Games · v8.0</footer>
+  </main>
 </div>
+
+<nav id="tabs" role="tablist" aria-label="Sections">
+  <button type="button" role="tab" data-v="vJeux" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" rx="2"/></svg>Jeux</button>
+  <button type="button" role="tab" data-v="vRank" aria-selected="false"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg>Classement</button>
+  <button type="button" role="tab" data-v="vProfil" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.2" r="4.2"/><path d="M3.8 20.2c.9-4 4.2-6.2 8.2-6.2s7.3 2.2 8.2 6.2a1 1 0 0 1-1 1.2H4.8a1 1 0 0 1-1-1.2z"/></svg>Profil<span class="dot" id="pDot"></span></button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"><div class="ico"></div><div><small>Succès débloqué</small><b></b><em></em></div></div>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
   <h2 id="sht">Installer AWE Games</h2>
@@ -152,84 +381,173 @@ body.go #warp{opacity:1}
 </div></div>
 <div id="warp"></div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12.4 2c1 3.6-.8 5.7-2.4 7.5C8.6 11.1 7 13 7 15.6a5 5 0 0 0 10 0c0-2.4-1-4.3-2.3-5.9.1 1.7-.5 2.9-1.7 3.5.5-3.7-.2-7.6-.6-11.2z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3a1 1 0 0 1 1 1v1.5A4.5 4.5 0 0 1 16.8 12 5 5 0 0 1 13 15v3h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-3a5 5 0 0 1-3.8-3A4.5 4.5 0 0 1 3 7.5V6a1 1 0 0 1 1-1h3zm10 4v3a2.5 2.5 0 0 0 2-2.5V7zM5 7v.5A2.5 2.5 0 0 0 7 10V7z"/></symbol>
+</svg>
+<script src="awe-core.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-const fmt=m=>(m>=1e9?(m/1e9).toFixed(1)+' Md':m>=1e6?(m/1e6).toFixed(1)+' M':m>=1e3?(m/1e3).toFixed(1)+' k':Math.round(m)+'').replace('.0','').replace('.',',');
-// v7.1 : une seule image par jeu (vitrine de nuit), plein cadre, la même en mode clair et sombre
-const G={
-  astromine:{genre:'Gestion · Survie',name:'ASTROMINE',sub:'Minage lunaire',short:'Minage lunaire',c:'#4F7CFF',url:'astromine/index.html#awe'},
-  karcher:{genre:'Détente',name:'KARCHER',sub:'Nettoyage sous pression',short:'Haute pression',c:'#F5B301',url:'karcher/index.html#awe'},
-  prisme:{genre:'Adresse',name:'PRISME',sub:'Jeu de lumière',short:'Lumière',c:'linear-gradient(90deg,#ff4d6d,#ffb020,#3ddc84,#3aa0ff,#a46bff)',url:'prisme/index.html#awe'},
-  elixir:{genre:'Casse-tête',name:'ÉLIXIR',sub:'Alchimie des couleurs',short:'Alchimie',c:'#9B5CFF',url:'elixir/index.html#awe'},
-  maquette:{genre:'Arcade',name:'MAQUETTE',sub:'Trou noir urbain',short:'Trou noir',c:'#7C8798',url:'maquette/index.html#awe'},
-  argile:{genre:'Créatif',name:'ARGILE',sub:'Atelier de poterie',short:'Poterie',c:'#C9703D',url:'argile/index.html#awe'},
-  ricochet:{genre:'Casse-tête',name:'RICOCHET',sub:'Parcours nocturne',short:'Parcours néon',c:'#FF4FA3',url:'ricochet/index.html#awe'},
-  lumen:{genre:'Casse-tête',name:'LUMEN',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'},
-  petitbac:{genre:'Jeu de mots',name:'PETIT BAC',sub:'Une lettre, un chrono',short:'Jeu de mots',c:'#1F3A9A',url:'petitbac/index.html#awe'}};
-const ALL=Object.keys(G);
-// progression lue dans la sauvegarde de chaque jeu (« p » = en cours)
-const J=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
-let s;
-if((s=J('astromine3d-save-v1'))&&s.up&&(s.v|0)>=33){ G.astromine.prog=(s.money>=1?'Partie en cours · '+fmt(s.money):'Partie en cours'); }
-if((s=J('karcher.save'))&&s.m){ const n=s.m.filter(x=>x&&x.stars>0).length; if(n>0) G.karcher.prog=n>=s.m.length?'Toutes les missions finies':'Mission '+(n+1)+' sur '+s.m.length; }
-if((s=J('prisme.save'))&&s.best>0) G.prisme.prog='Record · '+s.best+' étages';
-if((s=J('elixir.save'))&&s.lvl>1) G.elixir.prog='Fiole n° '+s.lvl;
-if((s=J('maquette.save'))&&s.best&&s.best[s.q]) G.maquette.prog='Quartier '+s.q+' · '+s.best[s.q]+' %';
-if((s=J('argile.save'))&&s.order>1) G.argile.prog='Commande n° '+s.order;
-if((s=J('ricochet2.save'))&&s.lvl>1) G.ricochet.prog='Niveau '+s.lvl+' sur 12';
-if((s=J('petitbac.save'))&&s.best>0) G.petitbac.prog='Record · '+s.best+' pts';
-if((s=J('lumen_settings'))&&s.level>1) G.lumen.prog='Niveau '+s.level+(s.lumens?' · '+s.lumens+' lumens':'');
+const C=window.AWEC, G=C.G, ALL=C.ALL;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICO={
+  step:'<path fill="currentColor" d="M8 3c2 0 3 2 3 4.5S10 13 8.5 13 6 11 6 8.5 6 3 8 3zm-1 11.5h3.2l-.3 2.3A1.9 1.9 0 0 1 6 16.4zM16 7c2 0 2.5 2.6 2 5s-1.5 4-3 4-2-2.5-1.6-4.6S14 7 16 7zm-2 10h3.2l-.3 2.3a1.9 1.9 0 0 1-3.8-.3z"/>',
+  grid:'<path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  crown:'<path fill="currentColor" d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5zM5 19.5h14V21H5z"/>',
+  star:'<use href="#i-star"/>',
+  stars:'<path fill="currentColor" d="M9 3l1.9 4 4.3.5-3.2 3 .8 4.3L9 12.7l-3.8 2.1.8-4.3-3.2-3 4.3-.5zM17.5 12l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.3 1.3.4-2.6-1.9-1.8 2.7-.4z"/>',
+  galaxy:'<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5 9c2-4 9-5 12-1M19 15c-2 4-9 5-12 1M7 4.5C4 7 3.5 12 6 15M17 19.5c3-2.5 3.5-7.5 1-10.5"/>',
+  flame:'<use href="#i-flame"/>',
+  flame2:'<use href="#i-flame"/>',
+  flame3:'<use href="#i-flame"/>',
+  clock:'<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 7v5l3.5 2"/>',
+  medal:'<path fill="currentColor" d="M7 2h4l1.5 4L14 2h4l-3.4 7.2A6 6 0 1 1 9.4 9.2zM12 11.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 17.4l-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>',
+  diamond:'<path fill="currentColor" d="M7 3h10l4 5.5L12 21 3 8.5zm1.2 2L6 8h4.5L9.6 5zm7.6 0L14.4 8H18zM11.6 5l1 3h-1.2zM6.4 10l4.4 6.6L9 10zm11.2 0H15l-1.8 6.6z"/>',
+  moon:'<path fill="currentColor" d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/>',
+  rocket:'<path fill="currentColor" d="M14.5 3.5c3-1 5.5-1 6-.5s.5 3-.5 6c-1 3-4 6-7 8l-1.8.8-4.5-4.5.8-1.8c2-3 5-6 8-7zM15.5 10.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6.3 12.6l5.1 5.1-2.2 2.2-2.4-.6.4-1.6-1.6.4-.6-2.4zM4 17c1.5 0 3 1.5 3 3-1.5.8-3.5 1-4.5 1 0-1 .2-3 1.5-4z"/>',
+  book:'<path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v15H7.5A2.5 2.5 0 0 1 5 18.5zm2 15.5c0 .3.2.5.5.5H17v-2H7.5a.5.5 0 0 0-.5.5zM8.5 7v2h7V7zm0 3.5v2h5v-2z"/>'};
+const ic=(n,cls)=>'<svg class="'+(cls||'')+'" viewBox="0 0 24 24">'+(ICO[n]||'')+'</svg>';
+const star=n=>'<span class="stc"><svg class="ic" viewBox="0 0 24 24"><use href="#i-star"/></svg>'+n+'</span>';
+const dur=s=>s<60?(s>0?'< 1 min':'0 min'):s<3600?Math.round(s/60)+' min':(Math.floor(s/3600)+' h'+(Math.round(s%3600/60)?' '+String(Math.round(s%3600/60)).padStart(2,'0'):''));
+const plural=(n,w)=>n+' '+w+(n>1?'s':'');
+
+let X=C.snapshot(), P=X.profile;
+
+/* ---------- JEUX ---------- */
 const art=(el,k)=>{ el.querySelector('.art img').src='img/home/'+k+'.jpg'; };
-// jeu à reprendre : le dernier lancé (sinon l'ancien jeu « à la une », sinon Astromine)
+const subOf=(k,short)=>X.R[k].prog||(short?G[k].short:G[k].sub);
 let last=null; try{ last=localStorage.getItem('awe.last')||localStorage.getItem('awe.une'); }catch(e){}
-if(!G[last]) last=ALL.find(k=>G[k].prog)||'astromine';
-$('hn').textContent=G[last].name; $('hg').textContent=G[last].genre; $('hs').textContent=G[last].prog||G[last].sub; art($('hero'),last); $('hero').style.setProperty('--c',G[last].c);
+if(!G[last]) last=ALL.find(k=>X.R[k].prog)||'astromine';
+$('hn').textContent=G[last].name; $('hg').textContent=G[last].genre; $('hs').textContent=subOf(last); art($('hero'),last); $('hero').style.setProperty('--c',G[last].c);
+if(X.R[last].stars>0) $('hero').insertAdjacentHTML('beforeend',star(X.R[last].stars));
 $('hero').setAttribute('aria-label','Continuer '+G[last].name);
 $('hero').onclick=()=>go(last,$('hero'));
-// grille : les autres jeux — d'abord des paires, puis des rangées de trois (8 jeux → 2 + 3 + 3)
 const rest=ALL.filter(k=>k!==last);
 let big=2; while(big<rest.length&&(rest.length-big)%3) big+=2; if(big>rest.length) big=rest.length;
-rest.forEach((k,n)=>{ const t=document.createElement('div'); t.className='tile vit'+(n>=big?' s3':''); t.setAttribute('role','button'); t.setAttribute('aria-label','Jouer à '+G[k].name);
+rest.forEach((k,n)=>{ const t=document.createElement('div'); t.className='tile vit'+(n>=big?' s3':''); t.setAttribute('role','button'); t.setAttribute('aria-label','Jouer à '+G[k].name+(X.R[k].stars?', '+X.R[k].stars+' étoiles':''));
   t.style.cssText='--i:'+(n+3)+';--c:'+G[k].c;
-  t.innerHTML='<div class="art"><img alt="" loading="lazy"></div><div class="txt"><div class="name"></div><div class="sub"></div><span class="chip"></span></div>';
-  t.querySelector('.name').textContent=G[k].name; t.querySelector('.chip').textContent=G[k].genre; t.querySelector('.sub').textContent=G[k].prog||G[k].short; art(t,k);
+  t.innerHTML='<div class="art"><img alt="" loading="lazy"></div><div class="txt"><div class="name"></div><div class="sub"></div><span class="chip"></span></div>'+(X.R[k].stars>0?star(X.R[k].stars):'');
+  t.querySelector('.name').textContent=G[k].name; t.querySelector('.chip').textContent=G[k].genre; t.querySelector('.sub').textContent=subOf(k,true); art(t,k);
   t.onclick=()=>go(k,t); $('grid').appendChild(t); });
-// défi du jour : un jeu différent chaque jour, compte à rebours jusqu'à minuit
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5), dk=ALL[(day*5+3)%ALL.length];
 $('dg').textContent=G[dk].name; $('defi').style.setProperty('--c',G[dk].c); $('defi').setAttribute('aria-label','Défi du jour : '+G[dk].name);
 $('defi').onclick=()=>go(dk,$('defi'));
 const tick=()=>{ const n=new Date(),m=new Date(n); m.setHours(24,0,0,0); const r=Math.max(0,m-n),h=Math.floor(r/36e5),mn=Math.floor(r%36e5/6e4); $('cd').textContent=h+'h '+String(mn).padStart(2,'0')+'m'; };
 tick(); setInterval(tick,30000);
-// tuile d'infos : jeux commencés
-const started=ALL.filter(k=>G[k].prog).length;
-$('in1').textContent=started?started+' / '+ALL.length+' jeux':ALL.length+' jeux'; $('in2').textContent=started?'commencés':'à découvrir';
-$('info').style.setProperty('--p',(started/ALL.length*100)+'%');
-// thème clair / sombre
+
+/* carte joueur + bouton profil */
+function head(){ const L=X.level;
+  $('lvN').textContent='Niv. '+L.n; $('lvT').textContent=L.title; $('lvB').style.setProperty('--p',(L.into/L.need*100)+'%');
+  $('stN').textContent=X.stars; $('flN').textContent=X.streak.cur; $('flW').classList.toggle('off',!X.streak.today);
+  $('info').setAttribute('aria-label','Niveau '+L.n+', '+plural(X.stars,'étoile')+', série de '+plural(X.streak.cur,'jour'));
+  $('me').innerHTML=C.avatarSVG(P.avatar,38)+'<i>'+L.n+'</i>'; }
+head();
+$('info').onclick=()=>show('vProfil'); $('me').onclick=()=>show('vProfil');
+
+/* ---------- onglets ---------- */
+const TABS=[...document.querySelectorAll('#tabs button')];
+function show(v,noScroll){ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v)); TABS.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'));
+  if(!noScroll) scrollTo({top:0}); try{ sessionStorage.setItem('awe.tab',v); }catch(e){}
+  if(v==='vProfil'){ renderProfil(); X.markSeen(); $('pDot').classList.remove('on'); }
+  if(v==='vRank') renderRank(); }
+TABS.forEach(b=>b.onclick=()=>show(b.dataset.v));
+if(X.fresh.length) $('pDot').classList.add('on');
+
+/* ---------- PROFIL ---------- */
+function renderProfil(){ X=C.snapshot(); P=X.profile; const L=X.level,S=X.streak;
+  $('pAvaS').innerHTML=C.avatarSVG(P.avatar,76); if(document.activeElement!==$('pName')) $('pName').value=P.name||'';
+  $('pTitle').textContent='Niveau '+L.n+' · '+L.title; $('pXp').style.setProperty('--p',(L.into/L.need*100)+'%');
+  $('pXpT').textContent=(L.need-L.into)+' étoile'+(L.need-L.into>1?'s':'')+' avant le niveau '+(L.n+1);
+  $('avs').innerHTML=C.AVATARS.map((a,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===P.avatar)+'" aria-label="'+a.n+'">'+C.avatarSVG(i,46)+a.n+'</button>').join('');
+  $('streak').classList.toggle('cold',!S.cur);
+  $('skN').textContent=S.cur?plural(S.cur,'jour')+' d\'affilée':'Pas de série en cours';
+  $('skS').textContent=S.today?'Joué aujourd\'hui · record '+plural(S.best,'jour'):(S.cur?'Joue aujourd\'hui pour garder ta flamme':'Joue au moins une minute par jour pour l\'allumer')+(S.best?' · record '+plural(S.best,'jour'):'');
+  $('week').innerHTML=S.week.map(d=>'<div class="'+(d.on?'on ':'')+(d.today?'td':'')+'"><i></i>'+d.l+'</div>').join('');
+  $('kS').textContent=X.stars; $('kT').textContent=dur(X.time); $('kG').textContent=X.started+'/'+ALL.length;
+  const on=X.badges.filter(b=>b.on).length; $('bdN').textContent=on+' / '+X.badges.length;
+  $('badges').innerHTML=X.badges.map(b=>'<div class="card bd'+(b.on?' on':'')+'" role="button" tabindex="0" aria-label="'+esc(b.name+' : '+b.d+(b.on?', débloqué':', à débloquer'))+'"><div class="ico">'+ic(b.ico)+'</div><div class="n">'+esc(b.name)+'</div><div class="d">'+esc(b.d)+'</div></div>').join('');
+  [...$('badges').children].forEach(e=>e.onclick=()=>e.classList.toggle('open'));
+  const order=ALL.slice().sort((a,b)=>(X.R[b].last||0)-(X.R[a].last||0)||(X.R[b].stars-X.R[a].stars));
+  $('games').innerHTML=order.map(k=>{ const r=X.R[k]; return '<div class="card gl'+(r.started?'':' nw')+'" role="button" data-k="'+k+'"><img src="img/home/'+k+'.jpg" alt=""><div class="m"><b>'+esc(G[k].title)+'</b><span>'+esc(r.prog||(r.started?G[k].sub:'Pas encore joué'))+'</span></div><div class="r"><span><svg class="ic st" viewBox="0 0 24 24"><use href="#i-star"/></svg>'+r.stars+(r.max?'<small style="display:inline;margin:0"> / '+r.max+'</small>':'')+'</span><small>'+(r.time?dur(r.time):'—')+'</small></div></div>'; }).join('');
+  [...$('games').children].forEach(e=>e.onclick=()=>go(e.dataset.k,e)); }
+$('pAva').onclick=()=>{ const o=$('avs').classList.toggle('on'); $('pAva').setAttribute('aria-expanded',o); };
+$('avs').onclick=e=>{ const b=e.target.closest('button'); if(!b)return; P.avatar=+b.dataset.i; C.saveProfile(P); renderProfil(); head(); $('avs').classList.add('on'); sync(); };
+$('pName').addEventListener('input',()=>{ P.name=$('pName').value.replace(/\s+/g,' ').trimStart().slice(0,18); C.saveProfile(P); });
+$('pName').addEventListener('change',()=>{ P.name=P.name.trim(); $('pName').value=P.name; C.saveProfile(P); sync(); });
+$('pName').addEventListener('keydown',e=>{ if(e.key==='Enter')$('pName').blur(); });
+
+/* ---------- CLASSEMENT ---------- */
+let rkGame='total';
+function sync(){ if(!C.cloud.on()||!P.group||!P.name) return Promise.resolve(); return C.cloud.push(C.snapshot()).catch(()=>{}); }
+function renderRank(){ const on=C.cloud.on(); $('rkErr').textContent='';
+  if(!on){ $('rkIntro').hidden=false; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return; }
+  $('rkActions').hidden=false;
+  if(!P.group){ $('rkIntro').hidden=false; $('rkBoard').hidden=true; return; }
+  $('rkIntro').hidden=true; $('rkBoard').hidden=false; $('rkCodeV').textContent=P.group;
+  $('rkTabs').innerHTML=[['total','Total']].concat(ALL.map(k=>[k,G[k].title])).map(t=>'<button type="button" data-g="'+t[0]+'" aria-pressed="'+(t[0]===rkGame)+'">'+esc(t[1])+'</button>').join('');
+  [...$('rkTabs').children].forEach(b=>b.onclick=()=>{ rkGame=b.dataset.g; renderRank(); });
+  $('rkList').innerHTML='<div class="empty">Chargement…</div>';
+  sync().then(()=>C.cloud.board(P.group)).then(rows=>{
+    const val=r=>rkGame==='total'?r.stars:((r.per_game||{})[rkGame]||{}).s||0;
+    rows=(rows||[]).slice().sort((a,b)=>val(b)-val(a));
+    if(!rows.length){ $('rkList').innerHTML='<div class="empty">Personne pour l\'instant. Invite tes potes avec le code !</div>'; return; }
+    $('rkList').innerHTML=rows.map((r,i)=>'<div class="card rk g'+(i+1)+(r.player_id===P.id?' me':'')+'"><div class="p">'+(i+1)+'</div>'+C.avatarSVG(r.avatar,40)+'<div class="m"><b>'+esc(r.name)+(r.player_id===P.id?' (toi)':'')+'</b><span>Niv. '+r.level+(r.streak?' · série '+r.streak+' j':'')+'</span></div><div class="v"><svg class="ic st" viewBox="0 0 24 24"><use href="#i-star"/></svg>'+val(r)+'</div></div>').join('');
+  }).catch(()=>{ $('rkList').innerHTML='<div class="empty">Classement injoignable. Vérifie ta connexion.</div>'; }); }
+function needName(){ if(P.name&&P.name.trim()) return false; $('rkErr').textContent='Choisis d\'abord un pseudo dans ton profil.'; setTimeout(()=>{ show('vProfil'); $('pName').focus(); },900); return true; }
+$('rkCreate').onclick=()=>{ if(needName())return; P.group=C.cloud.newCode(); C.saveProfile(P); renderRank(); };
+$('rkJoinB').onclick=()=>{ $('join').classList.add('on'); $('rkJoinB').hidden=true; $('rkCode').focus(); };
+$('rkCode').addEventListener('input',()=>{ $('rkCode').value=$('rkCode').value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
+$('rkCode').addEventListener('keydown',e=>{ if(e.key==='Enter')$('rkJoin').click(); });
+$('rkJoin').onclick=()=>{ const c=$('rkCode').value.trim(); if(c.length!==5){ $('rkErr').textContent='Le code fait 5 caractères.'; return; } if(needName())return;
+  $('rkJoin').disabled=true; C.cloud.exists(c).then(ok=>{ $('rkJoin').disabled=false; if(!ok){ $('rkErr').textContent='Aucun groupe avec ce code.'; return; } P.group=c; C.saveProfile(P); renderRank(); })
+   .catch(()=>{ $('rkJoin').disabled=false; $('rkErr').textContent='Pas de connexion, réessaie.'; }); };
+$('rkShare').onclick=async()=>{ const t='Rejoins mon groupe AWE Games ! Code : '+P.group, u=location.origin+location.pathname;
+  try{ if(navigator.share){ await navigator.share({title:'AWE Games',text:t,url:u}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(t+' · '+u); $('rkShare').textContent='Copié !'; setTimeout(()=>$('rkShare').textContent='Inviter',1600); }catch(e){} };
+$('rkLeave').onclick=()=>{ if(!confirm('Quitter le groupe '+P.group+' ? Tu pourras le rejoindre avec son code.'))return; P.group=''; C.saveProfile(P); renderRank(); };
+
+/* ---------- succès débloqués ---------- */
+function toast(list){ if(!list.length)return; const b=X.badges.find(x=>x.id===list[0]); if(!b)return;
+  const t=$('toast'); t.querySelector('.ico').innerHTML=ic(b.ico); t.querySelector('b').textContent=b.name; t.querySelector('em').textContent=list.length>1?'et '+(list.length-1)+' autre'+(list.length>2?'s':'')+' · voir mon profil':b.d;
+  setTimeout(()=>t.classList.add('on'),700); setTimeout(()=>t.classList.remove('on'),4200); t.onclick=()=>{ t.classList.remove('on'); show('vProfil'); }; }
+toast(X.fresh); if(X.fresh.length) X.markSeen();
+
+/* ---------- thème ---------- */
 const setTheme=t=>{ document.documentElement.dataset.theme=t; try{localStorage.setItem('awe.theme',t)}catch(e){}
   $('tc').content=t==='dark'?'#080C18':'#F4F5F7'; $('sbs').content=t==='dark'?'black':'default';
   $('theme').setAttribute('aria-label',t==='dark'?'Passer en mode clair':'Passer en mode sombre'); };
 setTheme(document.documentElement.dataset.theme);
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-// lancement avec un petit passage
+
+/* ---------- lancement d'un jeu ---------- */
 let going=false;
 function go(k,el){ if(going)return; going=true; try{ localStorage.setItem('awe.last',k); sessionStorage.setItem('awe','1'); }catch(e){}
   el.classList.add('launch'); document.body.classList.add('go'); setTimeout(()=>{ location.href=G[k].url; },420); }
-addEventListener('pageshow',e=>{ if(e.persisted){ going=false; document.body.classList.remove('go'); document.querySelectorAll('.launch').forEach(x=>x.classList.remove('launch')); } });
-// installation sur l'écran d'accueil
+addEventListener('pageshow',e=>{ if(e.persisted){ going=false; document.body.classList.remove('go'); document.querySelectorAll('.launch').forEach(x=>x.classList.remove('launch')); X=C.snapshot(); P=X.profile; head(); } });
+
+/* ---------- installation ---------- */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let deferred=null;
-addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; if(!standalone)$('inst').hidden=false; });
-if(!standalone&&ios)$('inst').hidden=false;
-$('inst').onclick=async e=>{ e.stopPropagation();
+const instOn=()=>{ $('instl').classList.add('on'); $('pInst').hidden=false; };
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; if(!standalone)instOn(); });
+if(!standalone&&ios)instOn();
+const install=async e=>{ e.stopPropagation();
   if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; return; }
   $('steps').innerHTML=ios?'<li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (carré avec une flèche).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li>'
     :'<li>Ouvre le menu du navigateur (⋮).</li><li>Choisis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</li>';
   $('sheet').classList.add('on'); };
+$('instl').onclick=install; $('pInst').onclick=install;
 $('shok').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{ if(e.target.id==='sheet')$('sheet').classList.remove('on'); };
-// fonctionnement hors ligne
+
+/* onglet gardé au retour d'un jeu */
+let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} if(tab&&tab!=='vJeux'&&$(tab)) show(tab,true);
+sync();
+
+/* ---------- hors ligne ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){ try{
   const had=!!navigator.serviceWorker.controller; let done=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had&&!done){ done=true; location.reload(); } });

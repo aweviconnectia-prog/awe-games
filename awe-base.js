@@ -1,4 +1,4 @@
-/* AWE Games — socle commun (v1)
+/* AWE Games — socle commun (v6 : un seul fichier à la racine, partagé par tous les jeux ; suivi du temps de jeu et des jours joués)
    Un seul fichier pour tous les jeux : panneau Pause / Réglages (musique, effets, réglages propres au jeu),
    fiche « Règles du jeu », astuces quand le joueur peine, retour au menu du jeu et à AWE Games.
    Chaque jeu appelle AWE.init({...}) avec son habillage, ses textes et ses réglages maison. */
@@ -106,13 +106,26 @@ function act(){ idle=0; wait=C?C.idle||40:40; }
 function miss(n){ if(!C)return; if(++misses>=(n||3)){ misses=0; tip(); } }
 function tick(){ if(!C||!C.playing||!C.playing()||rulesOpen()||isOpen||D.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
 
-function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; var s=D.createElement('style'); s.id='awe-base-css'; s.textContent=css(T); D.head.appendChild(s); build(); preload(); updateWatch();
+
+/* ---------- suivi : temps de jeu par jeu, nombre de parties ouvertes, jours joués (lu par l'accueil : profil, série, succès) ---------- */
+function dayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function stats(){ var s=null; try{ s=JSON.parse(localStorage.getItem('awe.stats')); }catch(e){} if(!s||typeof s!=='object')s={}; s.g=s.g||{}; s.days=s.days||{}; return s; }
+function track(id){ if(W.__KTEST||!id)return; var s=stats(),g=s.g[id]||(s.g[id]={t:0,n:0,first:Date.now()}); g.n++; g.last=Date.now(); try{ localStorage.setItem('awe.stats',JSON.stringify(s)); }catch(e){}
+  var pend=0;
+  function flush(){ if(pend<=0)return; var s=stats(),g=s.g[id]||(s.g[id]={t:0,n:1,first:Date.now()}),k=dayKey(),h=new Date().getHours();
+    g.t=(g.t||0)+pend; g.last=Date.now(); s.days[k]=(s.days[k]||0)+pend; if(h<5)s.night=1; if(h>=5&&h<8)s.early=1;
+    var ks=Object.keys(s.days).sort(); while(ks.length>400)delete s.days[ks.shift()];
+    pend=0; try{ localStorage.setItem('awe.stats',JSON.stringify(s)); }catch(e){} }
+  setInterval(function(){ if(D.hidden||isOpen||rulesOpen())return; if(C.playing&&!C.playing()&&!(C.isTitle&&C.isTitle()))return; pend+=5; if(pend>=15)flush(); },5000);
+  D.addEventListener('visibilitychange',function(){ if(D.hidden)flush(); }); addEventListener('pagehide',flush); }
+
+function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; var s=D.createElement('style'); s.id='awe-base-css'; s.textContent=css(T); D.head.appendChild(s); build(); preload(); updateWatch(); track(c.id);
   try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
   if(!W.__KTEST)setInterval(tick,1000);
   addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(rulesOpen())rulesClose(); else if(isOpen)close(); else open(); } });
   D.addEventListener('visibilitychange',function(){ if(D.hidden&&!W.__KTEST&&!isOpen&&(c.pauseWhen?c.pauseWhen():(c.playing&&c.playing())))open(); }); }
 
-W.AWE={version:5,banner:banner,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
+W.AWE={version:6,dayKey:dayKey,banner:banner,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
   get vol(){ return {m:VOL.m,s:VOL.s}; }, get isOpen(){ return isOpen; }, get paused(){ return isOpen||rulesOpen(); },
   get state(){ return {idle:idle,wait:wait,misses:misses,ti:ti,tipOn:!!toast&&!toast.classList.contains('off'),txt:toast?toast.lastChild.textContent:'',rulesOn:rulesOpen(),open:isOpen}; }};
 })();
