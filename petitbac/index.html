@@ -118,9 +118,11 @@ body.kb .timer{font-size:34px}
 @keyframes jit{50%{transform:rotate(2deg) scale(.96)}}
 /* correction */
 .corr .row{min-height:54px}
-.corr .ans{flex:1;font:400 19px 'Playwrite FR Moderne',Caveat;color:#203c9c;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corr .ans{flex:1;font:400 16px/1.25 'Playwrite FR Moderne',Caveat;color:#203c9c;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .corr .row>span:last-child{flex:none;display:flex;gap:6px;align-items:center}
-.corr .row label{width:100px;font-size:14px}
+.corr .row label{width:88px;font-size:12.5px}
+.corr .rows::before{left:92px}
+.corr .stamp{font-size:17px;padding:0 7px}
 .near{display:block;font:800 13px Nunito;color:#2c5aa8;padding-top:2px}
 .corr .ans.no{color:#9aa3b8;text-decoration:line-through var(--red) 3px}
 .vbtn{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:#fff;font-weight:700}
