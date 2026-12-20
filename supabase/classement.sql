@@ -8,6 +8,7 @@ create table if not exists public.scores (
   stars      int  not null default 0 check (stars between 0 and 100000),
   level      int  not null default 1,
   streak     int  not null default 0,
+  play_time  int  not null default 0 check (play_time >= 0), -- temps de jeu total, en secondes
   per_game   jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );

@@ -116,10 +116,10 @@ function api(path,opt){ opt=opt||{}; var h={apikey:CLOUD.key,Authorization:'Bear
   return fetch(CLOUD.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.status===204?null:r.json(); }); }
 function newCode(){ var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s=''; for(var i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)]; return s; }
 function push(x){ var p=x.profile; if(!cloudOn()||!p.group||!p.name)return Promise.resolve(false);
-  var per={}; ALL.forEach(function(k){ per[k]={s:x.R[k].stars,b:x.R[k].best}; });
+  var per={}; ALL.forEach(function(k){ per[k]={s:x.R[k].stars,b:x.R[k].best,t:x.R[k].time|0}; });
   return api('scores?on_conflict=player_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-    body:{player_id:p.id,group_code:p.group,name:p.name.slice(0,18),avatar:p.avatar|0,stars:x.stars,level:x.level.n,streak:x.streak.cur,per_game:per,updated_at:new Date().toISOString()}}).then(function(){ return true; }); }
-function board(code){ if(!cloudOn())return Promise.reject(new Error('off')); return api('scores?group_code=eq.'+encodeURIComponent(code)+'&select=player_id,name,avatar,stars,level,streak,per_game,updated_at&order=stars.desc&limit=50'); }
+    body:{player_id:p.id,group_code:p.group,name:p.name.slice(0,18),avatar:p.avatar|0,stars:x.stars,level:x.level.n,streak:x.streak.cur,play_time:x.time|0,per_game:per,updated_at:new Date().toISOString()}}).then(function(){ return true; }); }
+function board(code){ if(!cloudOn())return Promise.reject(new Error('off')); return api('scores?group_code=eq.'+encodeURIComponent(code)+'&select=player_id,name,avatar,stars,level,streak,play_time,per_game,updated_at&order=stars.desc&limit=50'); }
 function groupExists(code){ return api('scores?group_code=eq.'+encodeURIComponent(code)+'&select=player_id&limit=1').then(function(r){ return r&&r.length>0; }); }
 
 W.AWEC={G:G,ALL:ALL,read:read,snapshot:snapshot,profile:profile,saveProfile:saveProfile,AVATARS:AVATARS,avatarSVG:avatarSVG,BADGES:BADGES,fmt:fmt,dayKey:dayKey,
