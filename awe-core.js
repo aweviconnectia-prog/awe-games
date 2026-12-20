@@ -82,7 +82,9 @@ var AVATARS=[
   {n:'Alchimiste',c1:'#C9A2FF',c2:'#6B2FD6',acc:'hat'},{n:'Jet',c1:'#FFE07A',c2:'#D99A00',acc:'cap'},
   {n:'Prisme',c1:'#FFB3C7',c2:'#E0386A',acc:'crystal'},{n:'Encre',c1:'#8FA6FF',c2:'#1F3A9A',acc:'glasses'}];
 function uid(){ try{ if(crypto.randomUUID)return crypto.randomUUID(); }catch(e){} return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){ var r=Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }); }
-function profile(){ var p=J('awe.profile'); if(!p||!p.id){ p={id:uid(),name:'',avatar:Math.floor(Math.random()*AVATARS.length),group:'',created:Date.now()}; put('awe.profile',p); } return p; }
+function profile(){ var p=J('awe.profile'); if(!p||!p.id){ p={id:uid(),name:'',avatar:Math.floor(Math.random()*AVATARS.length),group:'',created:Date.now()}; put('awe.profile',p); }
+  if(!p.secret){ p.secret=uid()+uid(); put('awe.profile',p); } // clé privée du joueur : reste sur le téléphone, prouve au classement que la ligne est la sienne
+  return p; }
 function saveProfile(p){ put('awe.profile',p); }
 function avatarSVG(i,size){ var a=AVATARS[((i|0)%AVATARS.length+AVATARS.length)%AVATARS.length],id='av'+i+'_'+Math.random().toString(36).slice(2,6),s=size||48,acc='';
   if(a.acc==='helmet')acc='<path d="M10 30a22 22 0 0 1 44 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="16" r="3.4" fill="#fff" fill-opacity=".85"/>';
@@ -113,12 +115,12 @@ function snapshot(){ var R=read(),st=stats(),stars=0,perfect=0,started=0,time=0;
 var CLOUD={url:'https://flionnmzsnhqkeluhwxn.supabase.co',key:'sb_publishable_xESQuHB_cXT9RWQjDYcltA_RHCRxAw4'}; // clé publique (publishable) : faite pour être dans le navigateur
 function cloudOn(){ return !!(CLOUD.url&&CLOUD.key); }
 function api(path,opt){ opt=opt||{}; var h={apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key,'Content-Type':'application/json'}; for(var k in opt.headers||{})h[k]=opt.headers[k];
-  return fetch(CLOUD.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.status===204?null:r.json(); }); }
+  return fetch(CLOUD.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.status===204?null:r.text().then(function(t){ return t?JSON.parse(t):null; }); }); }
 function newCode(){ var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s=''; for(var i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)]; return s; }
 function push(x){ var p=x.profile; if(!cloudOn()||!p.group||!p.name)return Promise.resolve(false);
   var per={}; ALL.forEach(function(k){ per[k]={s:x.R[k].stars,b:x.R[k].best,t:x.R[k].time|0}; });
-  return api('scores?on_conflict=player_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-    body:{player_id:p.id,group_code:p.group,name:p.name.slice(0,18),avatar:p.avatar|0,stars:x.stars,level:x.level.n,streak:x.streak.cur,play_time:x.time|0,per_game:per,updated_at:new Date().toISOString()}}).then(function(){ return true; }); }
+  return api('rpc/submit_score',{method:'POST',
+    body:{p_id:p.id,p_secret:p.secret,p_group:p.group,p_name:p.name.slice(0,18),p_avatar:p.avatar|0,p_stars:x.stars,p_level:x.level.n,p_streak:x.streak.cur,p_play_time:x.time|0,p_per_game:per}}).then(function(){ return true; }); }
 function board(code){ if(!cloudOn())return Promise.reject(new Error('off')); return api('scores?group_code=eq.'+encodeURIComponent(code)+'&select=player_id,name,avatar,stars,level,streak,play_time,per_game,updated_at&order=stars.desc&limit=50'); }
 function groupExists(code){ return api('scores?group_code=eq.'+encodeURIComponent(code)+'&select=player_id&limit=1').then(function(r){ return r&&r.length>0; }); }
 
