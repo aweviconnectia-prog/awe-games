@@ -28,6 +28,9 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;transition:background .35s,color .35s}
 body{overscroll-behavior-y:none}
+/* v8.2 : la page défile dans #sc, la barre d'onglets reste vraiment fixe (fini les sauts sur iPhone en changeant d'onglet) */
+html,body{height:100%;overflow:hidden}
+#sc{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 22px)}
 
 /* en-tête */
@@ -289,7 +292,7 @@ header .rt{display:flex;align-items:center;gap:10px}
 </style>
 </head>
 <body>
-<div id="app">
+<div id="sc"><div id="app">
   <header>
     <h1>AWE GAMES<i>.</i></h1>
     <div class="rt">
@@ -386,9 +389,9 @@ header .rt{display:flex;align-items:center;gap:10px}
 
     <div class="h2">Appli</div>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE Games · v8.1</footer>
+    <footer id="ver">AWE Games · v8.2</footer>
   </main>
-</div>
+</div></div>
 
 <nav id="tabs" role="tablist" aria-label="Sections">
   <button type="button" role="tab" data-v="vJeux" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" rx="2"/></svg>Jeux</button>
@@ -474,7 +477,7 @@ $('info').onclick=()=>show('vProfil'); $('me').onclick=()=>show('vProfil');
 /* ---------- onglets ---------- */
 const TABS=[...document.querySelectorAll('#tabs button')];
 function show(v,noScroll){ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v)); TABS.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'));
-  if(!noScroll) scrollTo({top:0}); try{ sessionStorage.setItem('awe.tab',v); }catch(e){}
+  if(!noScroll) $('sc').scrollTop=0; try{ sessionStorage.setItem('awe.tab',v); }catch(e){}
   if(v==='vProfil'){ renderProfil(); X.markSeen(); $('pDot').classList.remove('on'); $('me').classList.remove('new'); }
   if(v==='vRank') renderRank(); }
 TABS.forEach(b=>b.onclick=()=>show(b.dataset.v));
