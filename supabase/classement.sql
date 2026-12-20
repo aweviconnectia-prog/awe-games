@@ -22,3 +22,4 @@ drop policy if exists "ajout" on public.scores;
 create policy "ajout" on public.scores for insert with check (true);
 drop policy if exists "mise a jour" on public.scores;
 create policy "mise a jour" on public.scores for update using (true) with check (true);
+grant select, insert, update on public.scores to anon, authenticated;

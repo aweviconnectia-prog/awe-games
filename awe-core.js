@@ -110,7 +110,7 @@ function snapshot(){ var R=read(),st=stats(),stars=0,perfect=0,started=0,time=0;
 
 /* ---------- classement entre potes (Supabase) ----------
    Renseigner l'adresse du projet et sa clé publique « anon » pour activer le classement. */
-var CLOUD={url:'',key:''};
+var CLOUD={url:'https://flionnmzsnhqkeluhwxn.supabase.co',key:'sb_publishable_xESQuHB_cXT9RWQjDYcltA_RHCRxAw4'}; // clé publique (publishable) : faite pour être dans le navigateur
 function cloudOn(){ return !!(CLOUD.url&&CLOUD.key); }
 function api(path,opt){ opt=opt||{}; var h={apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key,'Content-Type':'application/json'}; for(var k in opt.headers||{})h[k]=opt.headers[k];
   return fetch(CLOUD.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.status===204?null:r.json(); }); }
