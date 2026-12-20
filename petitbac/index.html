@@ -175,7 +175,7 @@ body.kb .timer{font-size:34px}
 
  <!-- ACCUEIL -->
  <section class="scr" id="s-home">
-  <div class="top"><span class="ver">AWE Games · v5.1</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="top"><span class="ver">AWE Games · v5.2</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h1>Petit<br>Bac</h1>
   <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
   <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
@@ -311,9 +311,20 @@ S.players=store.get("players",S.players);
 /* ---------- audio ---------- */
 const music=document.getElementById("a-music");
 const VS=()=>window.AWE?AWE.gain("s"):1,VM=()=>window.AWE?AWE.gain("m"):.5;
-const SFX={};["stamp","bell","page"].forEach(n=>{SFX[n]=new Audio("audio/"+n+".mp3");SFX[n].preload="auto"});
+/* tout le son passe par un vrai mixeur Web Audio : sur iPhone, le volume des lecteurs <audio> est ignoré */
+const SFX={},SFXBUF={};["stamp","bell","page"].forEach(n=>{SFX[n]=new Audio("audio/"+n+".mp3");SFX[n].preload="auto"});
+let musicGain=null,musicNode=null,sfxLoading=false;
+function audioReady(){
+ try{actx=actx||new AudioContext();if(actx.state==="suspended")actx.resume();
+  if(!musicNode){musicNode=actx.createMediaElementSource(music);musicGain=actx.createGain();musicGain.gain.value=0;musicNode.connect(musicGain).connect(actx.destination);music.volume=1}
+  if(!sfxLoading){sfxLoading=true;Object.keys(SFX).forEach(n=>fetch("audio/"+n+".mp3").then(r=>r.arrayBuffer()).then(b=>actx.decodeAudioData(b)).then(d=>{SFXBUF[n]=d}).catch(()=>{}))}
+  loadWrite();
+ }catch(e){}
+}
 let actx=null;
-function play(n,vol=1,rate){const v=VS()*vol;if(v<=0)return;const a=SFX[n].cloneNode();a.volume=Math.min(1,v);a.preservesPitch=false;a.playbackRate=rate||(0.92+Math.random()*0.16);a.play().catch(()=>{})}
+function play(n,vol=1,rate){const v=VS()*vol;if(v<=0)return;const r=rate||(0.92+Math.random()*0.16);
+ if(actx&&SFXBUF[n]){try{const src=actx.createBufferSource(),g=actx.createGain();src.buffer=SFXBUF[n];src.playbackRate.value=r;g.gain.value=Math.min(1.2,v);src.connect(g).connect(actx.destination);src.start();return}catch(e){}}
+ const a=SFX[n].cloneNode();a.volume=Math.min(1,v);a.preservesPitch=false;a.playbackRate=r;a.play().catch(()=>{})}
 function tone(freqs,dur=.12,type="triangle",gap=.07,vol=.12){const v=VS();if(v<=0)return;try{actx=actx||new AudioContext();const t0=actx.currentTime;freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=t0+i*gap;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.02)})}catch(e){}}
 const SND={ok:()=>{play("stamp",.85);tone([880,1320],.1,"sine",.05,.06)},near:()=>{play("stamp",.75);tone([660],.12,"sine",0,.05)},bad:()=>{play("stamp",.7,.72);tone([180],.16,"square",0,.03)},reward:()=>{play("bell",.6);tone([523,659,784,1047],.22,"triangle",.09,.09)},tapIn:()=>tone([1400],.03,"sine",0,.03)};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
@@ -336,9 +347,11 @@ function writeTick(erase){
  }catch(e){}
 }
 function tick(hi){const v=VS();if(v<=0)return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=hi?1600:1100;g.gain.setValueAtTime(.08*v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.05);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.06)}catch(e){}}
-function setMusic(){const m=VM();music.volume=Math.min(1,m*0.55);if(m>0&&music.paused&&musicStarted)music.play().catch(()=>{});if(m===0)music.pause()}
+function setMusic(){const m=VM(),target=Math.min(1,m*0.55);
+ if(musicGain){musicGain.gain.setTargetAtTime(target,actx.currentTime,.05)}else music.volume=target;
+ if(m>0&&music.paused&&musicStarted)music.play().catch(()=>{});if(m===0)music.pause()}
 let musicStarted=false;
-addEventListener("pointerdown",()=>{if(!musicStarted){musicStarted=true;setMusic()}try{actx=actx||new AudioContext();loadWrite()}catch(e){}});
+addEventListener("pointerdown",()=>{audioReady();if(!musicStarted){musicStarted=true;setMusic()}});
 
 /* ---------- navigation ---------- */
 const $=id=>document.getElementById(id);
@@ -564,7 +577,7 @@ AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
  onTitle:()=>home(),
  onPause:()=>{paused=true},onResume:()=>{paused=false},
  onVolume:()=>setMusic(),testSound:()=>SND.ok(),
- audioInit:()=>{if(!musicStarted){musicStarted=true;setMusic()}try{actx=actx||new AudioContext();loadWrite()}catch(e){}},
+ audioInit:()=>{audioReady();if(!musicStarted){musicStarted=true;setMusic()}},
  preload:["audio/stamp.mp3","audio/bell.mp3","audio/page.mp3","audio/write.mp3"],warm:["audio/music.mp3","dict.json"],
  rules:["Une lettre est tirée au sort. Trouve un mot qui commence par cette lettre pour <b>chaque catégorie</b>, avant la fin du chrono.",
   "Tout rempli ? Appuie sur <b>STOP</b> : en solo, les secondes gagnées rapportent un bonus de rapidité.",
