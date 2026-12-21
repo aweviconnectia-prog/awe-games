@@ -138,9 +138,15 @@ function push(x){ var p=x.profile; if(!cloudOn()||!p.group||!p.name)return Promi
   var per={}; ALL.forEach(function(k){ per[k]={s:x.R[k].stars,b:x.R[k].best,t:x.R[k].time|0}; });
   return api('rpc/submit_score',{method:'POST',
     body:{p_id:p.id,p_secret:p.secret,p_group:p.group,p_name:p.name.slice(0,18),p_avatar:p.avatar|0,p_stars:x.stars,p_level:x.level.n,p_streak:x.streak.cur,p_play_time:x.time|0,p_per_game:per}}).then(function(){ return true; }); }
-function board(code){ if(!cloudOn())return Promise.reject(new Error('off')); return api('scores?group_code=eq.'+encodeURIComponent(code)+'&select=player_id,name,avatar,stars,level,streak,play_time,per_game,updated_at&order=stars.desc&limit=50'); }
-function groupExists(code){ return api('scores?group_code=eq.'+encodeURIComponent(code)+'&select=player_id&limit=1').then(function(r){ return r&&r.length>0; }); }
+/* groupes (v10.2, supabase/groupes.sql) : un joueur peut en avoir 5 ; envoyer son score avec un code = y entrer */
+function rpc(fn,body){ if(!cloudOn())return Promise.reject(new Error('off')); return api('rpc/'+fn,{method:'POST',body:body}); }
+function me(o){ var p=profile(),r={p_id:p.id,p_secret:p.secret}; for(var k in o||{})r[k]=o[k]; return r; }
+function board(code){ return rpc('group_board',{p_code:code}); }
+function groupExists(code){ return rpc('group_exists',{p_code:code}); }
+function myGroups(){ return rpc('my_groups',me()); }
+function renameGroup(code,name){ return rpc('group_rename',me({p_code:code,p_name:name})); }
+function leaveGroup(code){ return rpc('group_leave',me({p_code:code})); }
 
 W.AWEC={G:G,ALL:ALL,read:read,snapshot:snapshot,profile:profile,saveProfile:saveProfile,AVATARS:AVATARS,avatarSVG:avatarSVG,BADGES:BADGES,fmt:fmt,dayKey:dayKey,
-  cloud:{on:cloudOn,push:push,board:board,exists:groupExists,newCode:newCode,config:CLOUD}};
+  cloud:{on:cloudOn,push:push,board:board,exists:groupExists,mine:myGroups,rename:renameGroup,leave:leaveGroup,newCode:newCode,config:CLOUD}};
 })();

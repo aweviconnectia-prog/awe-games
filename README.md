@@ -12,6 +12,8 @@ Jouer : https://aweviconnectia-prog.github.io/awe-games/
 - **`awe-core.js`** : étoiles AWE calculées depuis la sauvegarde de chaque jeu, niveau joueur, série de jours, 15 succès, profil (pseudo + avatar).
 - **Classement entre potes** : Supabase. Créer la table avec `supabase/classement.sql`, puis renseigner `CLOUD.url` et `CLOUD.key` (clé publique *anon*) dans `awe-core.js`.
 
+- **Plusieurs groupes (v10.2)** : exécuter `supabase/groupes.sql` après `classement.sql`. 5 groupes par joueur, une seule ligne de score.
+
 ## Retours des joueurs (v10.1)
 
 - **`awe-retours.js`** : formulaire bug / idée / message (4 fichiers, 50 Mo chacun), tutoriel et rappel tous les 3 jours. Affiché dans l'onglet Retours de l'accueil et, par-dessus un jeu en pause, via `retours/`.

@@ -747,6 +747,22 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
  #shopK #looksK button{font-size:11px}
  #shopK h2{font-size:40px}
 }
+/* v10.2 — plusieurs groupes */
+#rkGs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -18px 12px;padding:2px 18px}#rkGs::-webkit-scrollbar{display:none}
+#rkGs button{flex:none;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0 17px;border:0;border-radius:99px;background:#ffffffb3;color:var(--ink);box-shadow:inset 0 0 0 1px #201c1412;font:600 15px var(--font);letter-spacing:-.02em;cursor:pointer}
+#rkGs button[aria-pressed=true]{background:var(--ink);color:#fff}#rkGs .plus{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--sub)}#rkGs .plus[aria-expanded=true]{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.night #rkGs button{background:var(--veil);box-shadow:inset 0 0 0 1px var(--edge)}.night #rkGs button[aria-pressed=true]{background:#dfe7f7;color:#111a2b}
+#rkAdd{margin-bottom:12px}#rkAdd[hidden]{display:none}#rkAdd h3{font-size:20px;letter-spacing:-.045em;font-weight:670}#rkAdd label{display:block;font-size:14px;font-weight:600;margin:14px 2px -4px}
+#rkAdd .cd5{letter-spacing:.2em;text-transform:uppercase}#rkAdd .cd5::placeholder{letter-spacing:.2em}
+#rkGroup{flex-wrap:nowrap;padding:12px 12px 12px 16px}#rkGroup .gnm{flex:1;min-width:0}#rkGroup .gbt{display:flex;gap:6px;flex:none}#rkGroup .gbt button{min-height:42px}
+#app input#rkGName{width:100%;padding:3px 0;border:0;border-radius:0;background:none;box-shadow:none;font:680 19px var(--font);letter-spacing:-.04em;color:var(--ink);text-overflow:ellipsis;-webkit-user-select:text;user-select:text}
+#app #rkGroup #rkRen{background:none;box-shadow:none;border:0;padding:10px 4px;margin:-10px -4px;font:600 13px var(--font);color:var(--sub);text-decoration:underline;text-underline-offset:3px}#rkGroup small{white-space:nowrap}
+.night #app input#rkGName{background:none;box-shadow:none}
+@media(max-width:365px){#rkGs{margin-inline:-14px;padding-inline:14px}}
+#app input#rkGName:focus{outline:none;box-shadow:0 2px 0 var(--red)}
+#rkGroup small{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}#rkGroup small span{letter-spacing:.12em;font-weight:700;color:var(--ink)}
+@media(max-width:350px){#rkGroup{flex-wrap:wrap}#rkGroup .gnm{flex-basis:100%}}
+
 /* v10.1 — onglet Retours et rappel */
 body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 20px),470px)}
 #tabs:before{width:calc((100% - 12px)/6)}
@@ -827,7 +843,7 @@ body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 
     <div id="rkHelp">
       <ol class="card" id="rkHow">
         <li><i>1</i><div>Choisis ton pseudo<small>Dans l'onglet Profil</small></div></li>
-        <li><i>2</i><div>Crée un groupe ou entre un code<small>5 caractères, à partager à tes potes</small></div></li>
+        <li><i>2</i><div>Crée un groupe ou entre un code<small>Jusqu'à 5 groupes, avec les mêmes étoiles</small></div></li>
         <li><i>3</i><div>Joue et gagne des étoiles AWE<small>Le classement se met à jour tout seul</small></div></li>
       </ol>
     </div>
@@ -838,7 +854,17 @@ body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 
       <div class="err" id="rkNameErr" role="alert"></div>
     </div>
     <div id="rkBoard" hidden>
-      <div class="card" id="rkGroup"><div><small>Code du groupe</small><b id="rkCodeV">-----</b></div><div style="display:flex;gap:6px"><button id="rkShare" type="button">Inviter</button><button id="rkLeave" type="button" aria-label="Quitter le groupe">Quitter</button></div></div>
+      <div id="rkGs" role="toolbar" aria-label="Mes groupes"></div>
+      <div class="card" id="rkAdd" hidden>
+        <h3>Ajouter un groupe</h3>
+        <label for="rkNewN">Créer un groupe</label>
+        <div class="join"><input id="rkNewN" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Son nom" enterkeyhint="done"><button class="btn" id="rkNewB" type="button">Créer</button></div>
+        <label for="rkAddC">Ou rejoindre avec un code</label>
+        <div class="join"><input id="rkAddC" class="cd5" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" enterkeyhint="go"><button class="btn" id="rkAddB" type="button">Rejoindre</button></div>
+        <div class="err" id="rkAddE" role="alert"></div>
+      </div>
+      <div class="card" id="rkGroup"><div class="gnm"><input id="rkGName" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Nom du groupe" enterkeyhint="done"><small>Code <span id="rkCodeV">-----</span> · <button type="button" id="rkRen">Renommer</button></small></div><div class="gbt"><button id="rkShare" type="button">Inviter</button><button id="rkLeave" type="button" aria-label="Quitter le groupe">Quitter</button></div></div>
+      <div class="err" id="rkGE" role="alert"></div>
       <div id="rkTabs" role="toolbar" aria-label="Classement par jeu"></div>
       <div id="rkList" aria-live="polite"></div>
     </div>
@@ -882,7 +908,7 @@ body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · v10.1</footer>
+    <footer id="ver">AWE.GAMES · v10.2</footer>
   </main>
 </div></div>
 
@@ -917,7 +943,7 @@ body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 
   <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12.4 2c1 3.6-.8 5.7-2.4 7.5C8.6 11.1 7 13 7 15.6a5 5 0 0 0 10 0c0-2.4-1-4.3-2.3-5.9.1 1.7-.5 2.9-1.7 3.5.5-3.7-.2-7.6-.6-11.2z"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3a1 1 0 0 1 1 1v1.5A4.5 4.5 0 0 1 16.8 12 5 5 0 0 1 13 15v3h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-3a5 5 0 0 1-3.8-3A4.5 4.5 0 0 1 3 7.5V6a1 1 0 0 1 1-1h3zm10 4v3a2.5 2.5 0 0 0 2-2.5V7zM5 7v.5A2.5 2.5 0 0 0 7 10V7z"/></symbol>
 </svg>
-<script src="awe-core.js?v=8.5"></script>
+<script src="awe-core.js?v=10.2"></script>
 <script src="awe-retours.js?v=10.1"></script>
 <script>
 (function(){
@@ -1167,37 +1193,64 @@ $('pName').addEventListener('change',()=>{ P.name=P.name.trim(); $('pName').valu
 $('pName').addEventListener('keydown',e=>{ if(e.key==='Enter')$('pName').blur(); });
 
 /* ---------- CLASSEMENT ---------- */
-let rkGame='total';
-function sync(){ if(!C.cloud.on()||!P.group||!P.name) return Promise.resolve(); return C.cloud.push(C.snapshot()).catch(()=>{}); }
-function renderRank(){ const on=C.cloud.on(); $('rkErr').textContent='';
+let rkGame='total', rkTok=0; const RKC={}, GMAX=5;
+/* mes groupes : copie locale (P.groups) rafraîchie depuis la base ; P.group = celui qui est affiché */
+if(!Array.isArray(P.groups))P.groups=[];
+if(P.group&&!P.groups.some(g=>g.c===P.group))P.groups.push({c:P.group,n:''});
+const gOf=c=>P.groups.find(g=>g.c===c), gName=c=>{ const g=gOf(c); return g&&g.n?g.n:'Groupe '+c; };
+function addGroup(c,name){ if(!gOf(c)){ if(P.groups.length>=GMAX)return 'Tu as déjà '+GMAX+' groupes. Quittes-en un pour en ajouter un autre.'; P.groups.push({c:c,n:name||''}); if(name)P.pend={c:c,n:name}; } P.group=c; C.saveProfile(P); return ''; }
+function sync(){ if(!C.cloud.on()||!P.group||!P.name) return Promise.resolve(false); return C.cloud.push(C.snapshot()).catch(()=>false); }
+/* envoie le score, puis récupère la vraie liste des groupes */
+function syncGroups(){ return sync().then(ok=>{ if(!ok)return; const p=P.pend; return (p?C.cloud.rename(p.c,p.n).then(()=>{ delete P.pend; },()=>{}):Promise.resolve()).then(()=>C.cloud.mine()).then(L=>{ if(!Array.isArray(L)||!L.length)return; P.groups=L; if(!gOf(P.group))P.group=L[0].c; C.saveProfile(P); }); }); }
+function renderGs(){ $('rkGs').innerHTML=P.groups.map(g=>'<button type="button" data-c="'+esc(g.c)+'" aria-pressed="'+(g.c===P.group)+'">'+esc(gName(g.c))+'</button>').join('')+(P.groups.length<GMAX?'<button type="button" class="plus" aria-expanded="'+!$('rkAdd').hidden+'" aria-controls="rkAdd">+ Groupe</button>':'');
+  [...$('rkGs').children].forEach(b=>b.onclick=()=>{ tick8(); if(b.dataset.c){ $('rkAdd').hidden=true; if(P.group===b.dataset.c){ renderGs(); return; } P.group=b.dataset.c; C.saveProfile(P); renderRank(); } else { $('rkAdd').hidden=!$('rkAdd').hidden; $('rkAddE').textContent=''; renderGs(); } });
+  const on=$('rkGs').querySelector('[aria-pressed=true]'); if(on){ const w=$('rkGs'); w.scrollLeft=Math.max(0,on.offsetLeft-w.offsetLeft-40); }
+  if(document.activeElement!==$('rkGName'))$('rkGName').value=gName(P.group); $('rkCodeV').textContent=P.group; }
+function drawBoard(rows){ const val=r=>rkGame==='total'?r.stars:((r.per_game||{})[rkGame]||{}).s||0;
+  rows=(rows||[]).slice().sort((a,b)=>val(b)-val(a));
+  if(!rows.length){ $('rkList').innerHTML='<div class="empty">Personne pour l\'instant. Invite tes potes avec le code !</div>'; return; }
+  $('rkList').innerHTML=rows.map((r,i)=>'<div class="card rk g'+(i+1)+(r.player_id===P.id?' me':'')+'"><div class="p">'+(i+1)+'</div>'+C.avatarSVG(r.avatar,40)+'<div class="m"><b>'+esc(r.name)+(r.player_id===P.id?' (toi)':'')+'</b><span>Niv. '+(+r.level||1)+(r.streak?' · série '+(+r.streak)+' j':'')+'</span></div><div class="v"><svg class="ic st" viewBox="0 0 24 24"><use href="#i-star"/></svg>'+(+val(r)||0)+'</div></div>').join(''); }
+function renderRank(){ const on=C.cloud.on(); $('rkErr').textContent=''; $('rkGE').textContent='';
   $('rkName').hidden=true;
   if(!on){ $('rkIntro').classList.add('pod'); $('rkIntro').hidden=false; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return; }
   $('rkActions').hidden=false; $('rkIntro').classList.add('pod');
   if(!P.group){ $('rkIntro').hidden=false; $('rkHelp').hidden=false; $('rkBoard').hidden=true; return; }
   if(!P.name||!P.name.trim()){ $('rkIntro').hidden=true; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkName').hidden=false; $('rkNameH').textContent='Rejoindre le groupe '+P.group; return; }
-  $('rkIntro').hidden=true; $('rkHelp').hidden=true; $('rkBoard').hidden=false; $('rkCodeV').textContent=P.group;
+  $('rkIntro').hidden=true; $('rkHelp').hidden=true; $('rkBoard').hidden=false; renderGs();
   $('rkTabs').innerHTML=[['total','Total']].concat(ALL.map(k=>[k,G[k].title])).map(t=>'<button type="button" data-g="'+t[0]+'" aria-pressed="'+(t[0]===rkGame)+'">'+esc(t[1])+'</button>').join('');
-  [...$('rkTabs').children].forEach(b=>b.onclick=()=>{ rkGame=b.dataset.g; renderRank(); });
-  $('rkList').innerHTML='<div class="empty">Chargement…</div>';
-  sync().then(()=>C.cloud.board(P.group)).then(rows=>{
-    const val=r=>rkGame==='total'?r.stars:((r.per_game||{})[rkGame]||{}).s||0;
-    rows=(rows||[]).slice().sort((a,b)=>val(b)-val(a));
-    if(!rows.length){ $('rkList').innerHTML='<div class="empty">Personne pour l\'instant. Invite tes potes avec le code !</div>'; return; }
-    $('rkList').innerHTML=rows.map((r,i)=>'<div class="card rk g'+(i+1)+(r.player_id===P.id?' me':'')+'"><div class="p">'+(i+1)+'</div>'+C.avatarSVG(r.avatar,40)+'<div class="m"><b>'+esc(r.name)+(r.player_id===P.id?' (toi)':'')+'</b><span>Niv. '+r.level+(r.streak?' · série '+r.streak+' j':'')+'</span></div><div class="v"><svg class="ic st" viewBox="0 0 24 24"><use href="#i-star"/></svg>'+val(r)+'</div></div>').join('');
-  }).catch(()=>{ $('rkList').innerHTML='<div class="empty">Classement injoignable. Vérifie ta connexion.</div>'; }); }
+  [...$('rkTabs').children].forEach(b=>b.onclick=()=>{ rkGame=b.dataset.g; [...$('rkTabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b)); if(RKC[P.group])drawBoard(RKC[P.group]); });
+  if(RKC[P.group])drawBoard(RKC[P.group]); else $('rkList').innerHTML='<div class="empty">Chargement…</div>';
+  const tok=++rkTok; let c;
+  syncGroups().then(()=>{ if(tok!==rkTok)return; c=P.group; renderGs(); return C.cloud.board(c); }).then(rows=>{ if(tok!==rkTok||!rows)return; RKC[c]=rows; drawBoard(rows); })
+   .catch(()=>{ if(tok===rkTok&&!RKC[P.group])$('rkList').innerHTML='<div class="empty">Classement injoignable. Vérifie ta connexion.</div>'; }); }
+/* rejoindre avec un code, depuis l'accueil du classement ou « + Groupe » */
+function joinCode(inp,btn,err){ const c=inp.value.trim(); err.textContent=''; if(c.length!==5){ err.textContent='Le code fait 5 caractères.'; return; }
+  if(gOf(c)){ inp.value=''; $('rkAdd').hidden=true; P.group=c; C.saveProfile(P); renderRank(); return; }
+  btn.disabled=true; C.cloud.exists(c).then(ok=>{ btn.disabled=false; if(!ok){ err.textContent='Aucun groupe avec ce code.'; return; } const m=addGroup(c); if(m){ err.textContent=m; return; } inp.value=''; $('rkAdd').hidden=true; renderRank(); })
+   .catch(()=>{ btn.disabled=false; err.textContent='Pas de connexion, réessaie.'; }); }
+const upper=i=>i.addEventListener('input',()=>{ i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
+upper($('rkAddC')); $('rkAddB').onclick=()=>joinCode($('rkAddC'),$('rkAddB'),$('rkAddE')); $('rkAddC').addEventListener('keydown',e=>{ if(e.key==='Enter')$('rkAddB').click(); });
+$('rkNewB').onclick=()=>{ const n=$('rkNewN').value.replace(/\s+/g,' ').trim().slice(0,24); if(!n){ $('rkAddE').textContent='Donne un nom au groupe.'; $('rkNewN').focus(); return; } const m=addGroup(C.cloud.newCode(),n); if(m){ $('rkAddE').textContent=m; return; } $('rkNewN').value=''; $('rkAdd').hidden=true; renderRank(); };
+$('rkNewN').addEventListener('keydown',e=>{ if(e.key==='Enter')$('rkNewB').click(); });
+/* renommer : on touche le nom, il s'enregistre en quittant le champ */
+$('rkGName').addEventListener('keydown',e=>{ if(e.key==='Enter')e.target.blur(); });
+$('rkRen').onclick=()=>{ const i=$('rkGName'); i.focus(); i.select(); };
+$('rkGName').addEventListener('focus',e=>{ e.target.dataset.c=P.group; });
+$('rkGName').addEventListener('blur',e=>{ const c=e.target.dataset.c, g=gOf(c), n=e.target.value.replace(/\s+/g,' ').trim().slice(0,24); if(!g)return; if(!n||n===gName(c)){ e.target.value=gName(P.group); return; }
+  const old=g.n; g.n=n; C.saveProfile(P); renderGs(); C.cloud.rename(c,n).catch(()=>{ const x=gOf(c); if(x)x.n=old; C.saveProfile(P); renderGs(); $('rkGE').textContent='Nom non enregistré, vérifie ta connexion.'; }); });
 function setName(){ const n=$('rkNameI').value.replace(/\s+/g,' ').trim().slice(0,18); if(!n){ $('rkNameErr').textContent='Écris un pseudo.'; return; } P.name=n; C.saveProfile(P); $('rkNameErr').textContent=''; head(); renderRank(); }
 $('rkNameOk').onclick=setName; $('rkNameI').addEventListener('keydown',e=>{ if(e.key==='Enter')setName(); });
-$('rkCreate').onclick=()=>{ P.group=C.cloud.newCode(); C.saveProfile(P); renderRank(); };
+$('rkCreate').onclick=()=>{ addGroup(C.cloud.newCode()); renderRank(); };
 $('rkJoinB').onclick=()=>{ $('join').classList.add('on'); $('rkJoinB').hidden=true; $('rkCode').focus(); };
-$('rkCode').addEventListener('input',()=>{ $('rkCode').value=$('rkCode').value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
+upper($('rkCode'));
 $('rkCode').addEventListener('keydown',e=>{ if(e.key==='Enter')$('rkJoin').click(); });
-$('rkJoin').onclick=()=>{ const c=$('rkCode').value.trim(); if(c.length!==5){ $('rkErr').textContent='Le code fait 5 caractères.'; return; }
-  $('rkJoin').disabled=true; C.cloud.exists(c).then(ok=>{ $('rkJoin').disabled=false; if(!ok){ $('rkErr').textContent='Aucun groupe avec ce code.'; return; } P.group=c; C.saveProfile(P); renderRank(); })
-   .catch(()=>{ $('rkJoin').disabled=false; $('rkErr').textContent='Pas de connexion, réessaie.'; }); };
-$('rkShare').onclick=async()=>{ const u=location.origin+location.pathname.replace(/test\/(index\.html)?$/,'')+'?g='+P.group, t='Rejoins mon groupe AWE Games ! Touche le lien, ou dans l\'appli : Classement › J\'ai un code › '+P.group;
+$('rkJoin').onclick=()=>joinCode($('rkCode'),$('rkJoin'),$('rkErr'));
+$('rkShare').onclick=async()=>{ const u=location.origin+location.pathname.replace(/test\/(index\.html)?$/,'')+'?g='+P.group, t='Rejoins '+(gOf(P.group)&&gOf(P.group).n?'« '+gOf(P.group).n+' »':'mon groupe')+' sur AWE Games ! Touche le lien, ou dans l\'appli : Classement › J\'ai un code › '+P.group;
   try{ if(navigator.share){ await navigator.share({title:'AWE Games',text:t,url:u}); return; } }catch(e){ return; }
   try{ await navigator.clipboard.writeText(t+' · '+u); $('rkShare').textContent='Copié !'; setTimeout(()=>$('rkShare').textContent='Inviter',1600); }catch(e){} };
-$('rkLeave').onclick=()=>{ if(!confirm('Quitter le groupe '+P.group+' ? Tu pourras le rejoindre avec son code.'))return; P.group=''; C.saveProfile(P); renderRank(); };
+$('rkLeave').onclick=()=>{ const c=P.group; if(!confirm('Quitter « '+gName(c)+' » ? Tu pourras y revenir avec le code '+c+'.'))return; rkTok++; $('rkLeave').disabled=true; $('rkGE').textContent='';
+  C.cloud.leave(c).then(()=>{ $('rkLeave').disabled=false; delete RKC[c]; P.groups=P.groups.filter(g=>g.c!==c); if(P.pend&&P.pend.c===c)delete P.pend; P.group=P.groups.length?P.groups[0].c:''; C.saveProfile(P); $('rkAdd').hidden=true; renderRank(); },
+   ()=>{ $('rkLeave').disabled=false; $('rkGE').textContent='Pas de connexion, tu es toujours dans le groupe.'; }); };
 
 /* ---------- succès débloqués ---------- */
 function toast(list){ if(!list.length)return; const b=X.badges.find(x=>x.id===list[0]); if(!b)return;
@@ -1247,8 +1300,9 @@ $('sheet').onclick=e=>{ if(e.target.id==='sheet')$('sheet').classList.remove('on
 /* arrivée par un lien d'invitation (?g=CODE) : on rejoint le groupe et on ouvre le classement */
 let inv=null; try{ inv=(new URLSearchParams(location.search).get('g')||'').toUpperCase(); if(inv)history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
 if(inv&&/^[A-Z0-9]{5}$/.test(inv)&&C.cloud.on()){
-  if(P.group&&P.group!==inv&&!confirm('Tu es déjà dans le groupe '+P.group+'. Le quitter pour rejoindre '+inv+' ?')) inv=null;
-  if(inv){ P.group=inv; C.saveProfile(P); try{ sessionStorage.setItem('awe.tab','vRank'); }catch(e){} }
+  const m=addGroup(inv); // v10.2 : l'invitation s'ajoute aux groupes déjà là
+  if(m)setTimeout(()=>{ $('rkGE').textContent=m; },0);
+  try{ sessionStorage.setItem('awe.tab','vRank'); }catch(e){}
 }
 /* onglet gardé au retour d'un jeu */
 let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&$(tab)&&tab!=='vJeux'?tab:'vHome',true);
