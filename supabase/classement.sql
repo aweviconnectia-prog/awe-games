@@ -1,5 +1,5 @@
 -- AWE Games : classement entre potes (Supabase). À exécuter une fois dans SQL Editor.
--- Lecture ouverte (il faut connaître le code du groupe) ; écriture uniquement via submit_score,
+-- Lecture via group_board, avec le code du groupe ; écriture uniquement via submit_score,
 -- qui vérifie la clé privée du joueur : personne ne peut modifier la ligne d'un autre.
 create table if not exists public.scores (
   player_id   uuid primary key,
@@ -16,10 +16,9 @@ create table if not exists public.scores (
 );
 create index if not exists scores_group_idx on public.scores (group_code);
 alter table public.scores enable row level security;
+-- Aucune lecture directe (fermée le 21/12/2026) : on passe par group_board (supabase/groupes.sql), qui demande le code du groupe.
 drop policy if exists "lecture" on public.scores;
-create policy "lecture" on public.scores for select using (true);
 revoke all on public.scores from anon, authenticated;
-grant select (player_id, group_code, name, avatar, stars, level, streak, play_time, per_game, updated_at) on public.scores to anon, authenticated;
 
 create or replace function public.submit_score(p_id uuid, p_secret text, p_group text, p_name text, p_avatar int, p_stars int, p_level int, p_streak int, p_play_time int, p_per_game jsonb)
 returns void language plpgsql security definer set search_path = public as $$
