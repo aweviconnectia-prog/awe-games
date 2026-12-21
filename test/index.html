@@ -435,6 +435,41 @@ body.launching .cf{opacity:0!important;transition:opacity .25s}
 @media (prefers-reduced-motion:reduce){#amb .l,#gi,#tabs:before,#zoom,#dots i{transition:none!important}#gsc{animation:none}}
 #toast{top:calc(env(safe-area-inset-top) + 66px);background:rgba(30,32,40,.72);color:#fff;-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 1px 0 rgba(255,255,255,.26) inset,0 20px 40px -18px rgba(0,0,0,.9);transform:translate(-50%,-260%)}
 #toast.on{transform:translate(-50%,0)}
+
+/* Accueil : garder le titre près de l'affiche, même sur tablette. */
+#vHome.on{justify-content:center}
+#stage{flex:1 1 auto;max-height:min(96vw,740px);perspective-origin:50% 50%}
+#gi{padding-top:8px}
+#gi .gn{font-size:clamp(30px,8.8vw,46px);letter-spacing:-.04em}
+#gi .gg{color:rgba(245,247,255,.82)}
+body.home #amb .l.on{opacity:.74}
+body.home #amb .halo{opacity:.5;width:150vmin;height:125vmin}
+body.home #amb .fade{background:linear-gradient(180deg,rgba(7,8,11,.48),rgba(7,8,11,.06) 30%,rgba(7,8,11,.70) 63%,#07080b 96%)}
+#stage .cf[aria-selected=true]{box-shadow:0 16px 36px -12px #000b,0 3px 8px #0005}
+#acts .rb,body.home #tabs{background-image:linear-gradient(155deg,#ffffff14,transparent 58%);box-shadow:inset 0 1px 0 #ffffff45,inset 0 0 0 1px #ffffff20,0 8px 24px #0004}
+#play{background:linear-gradient(#fff,#e9eaf0);box-shadow:0 5px 16px #0004,inset 0 1px 0 white}
+#stage:focus-visible,#acts button:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:480px){
+  #hd{padding-inline:14px}
+  #hd .logo{font-size:16px}
+  #testbar{left:60%!important;font-size:9px!important;padding:5px 8px!important}
+  #gi{padding-inline:16px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #vHome.on{display:grid;grid-template-columns:55% 45%;grid-template-rows:minmax(0,1fr);padding:calc(54px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  #stage{overflow:clip;max-height:none}
+  #gi{align-self:center;padding:0 10px}
+  #gi .gn{font-size:26px}
+  #acts{gap:8px;margin-top:8px}
+  #play,#acts .rb{height:44px}
+  #acts .rb{width:44px}
+  body.home #tabs{bottom:calc(6px + env(safe-area-inset-bottom))}
+  body.home #tabs button{padding-block:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  #amb .l,#amb .halo,#dots i,#gi,#tabs:before{transition:none}
+  #gi.out{opacity:1;transform:none}
+}
 </style>
 </head>
 <body class="home">
@@ -622,11 +657,11 @@ function toggleFav(k){ const i=FAV.indexOf(k); if(i>=0)FAV.splice(i,1); else FAV
 const CF=(function(){
   // Réglages centralisés : tout le rendu du carrousel se pilote d'ici.
   const CFG={ ratio:3/4,            // format des affiches
-    heightVh:.44, maxWidthVw:.68,   // taille de la carte active (part de la hauteur / largeur d'écran)
+    heightVh:.56, maxWidthVw:.68,   // taille de la carte active (part de la hauteur / largeur d'écran)
     perspective:1050,               // px
     offset:[0,.66,1.08,1.34],       // décalage horizontal des cartes 0,1,2,3 (en largeurs de carte)
     tilt:[0,28,42,50],              // inclinaison rotateY (degrés)
-    scale:[1,.85,.72,.62], opacity:[1,.78,.42,0], dim:[0,.34,.58,.8],
+    scale:[1,.85,.72,.62], opacity:[1,.9,.52,0], dim:[0,.22,.46,.8],
     depth:60,                       // recul en profondeur par rang (px)
     radius:26, parallax:14,         // arrondi (px), parallaxe de l'affiche (px par rang)
     spring:{k:210,c:26},            // ressort : raideur, amortissement
@@ -645,8 +680,9 @@ const CF=(function(){
   const dots=[...$('dots').children];
   ALL.forEach(k=>{ const im=new Image(); im.src=ambImg(k); });   // préchargement des ambiances
 
-  function layout(){ const r=stage.getBoundingClientRect(); let h=Math.min(r.height*.92,innerHeight*CFG.heightVh), w=h*CFG.ratio; const mw=Math.min(innerWidth*CFG.maxWidthVw,360); if(w>mw){ w=mw; h=w/CFG.ratio; }
-    cw=w; step=w*CFG.offset[1]; stage.style.setProperty('--cw',w.toFixed(1)+'px'); stage.style.setProperty('--ch',h.toFixed(1)+'px'); stage.style.setProperty('--rad',CFG.radius+'px'); stage.style.setProperty('--persp',CFG.perspective+'px'); draw(); }
+  function layout(){ const r=stage.getBoundingClientRect(); let h=Math.min(Math.max(0,r.height-Math.min(32,r.height*.08)),innerHeight*CFG.heightVh), w=h*CFG.ratio; const mw=Math.min(r.width*CFG.maxWidthVw,530); if(w>mw){ w=mw; h=w/CFG.ratio; }
+    if(!w && sel>=0)return;
+    cw=w; step=w*CFG.offset[1]; stage.style.setProperty('--cw',w.toFixed(1)+'px'); stage.style.setProperty('--ch',h.toFixed(1)+'px'); stage.style.setProperty('--rad',Math.min(CFG.radius,w*.1)+'px'); stage.style.setProperty('--persp',CFG.perspective+'px'); draw(); }
 
   function draw(){ for(let i=0;i<N;i++){ const c=cards[i], d=wrap(i-pos), a=Math.abs(d), sg=d<0?-1:1;
       if(a>3.2){ if(c.style.visibility!=='hidden')c.style.visibility='hidden'; continue; }
@@ -703,6 +739,8 @@ const CF=(function(){
   // au départ : le dernier jeu sélectionné ou lancé
   let k0=null; try{ k0=localStorage.getItem('awe.sel')||localStorage.getItem('awe.last'); }catch(e){} if(!G[k0])k0=ALL.find(k=>X.R[k].prog)||ALL[0];
   pos=target=ALL.indexOf(k0); layout();
+  // La description, les polices et les zones sûres peuvent changer après le premier rendu.
+  if ('ResizeObserver' in window) new ResizeObserver(layout).observe(stage);
   return { CFG, get key(){ return ALL[sel]; }, card(){ return cards[sel]; }, cardOf:k=>cards[ALL.indexOf(k)], toKey, jump, by, refresh(){ fill(ALL[sel]); }, layout,
     pause(){ running=false; cancelAnimationFrame(raf); raf=0; }, resume(){ running=true; requestAnimationFrame(layout); } };
 })();
