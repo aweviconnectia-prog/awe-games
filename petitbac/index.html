@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Petit Bac · AWE Games</title>
 <meta name="claude:search" content="Petit Bac, jeu de mots où l'on tire une lettre et remplit des catégories (prénom, pays, animal, métier, fruit, objet) avant la fin du chrono. Mode solo contre la montre et mode entre amis sur un seul téléphone. Look de cahier d'école à petits carreaux, écriture au stylo bille bleu et tampons de notes. Aussi appelé jeu du baccalauréat ou Scattergories.">
 <style>
@@ -168,7 +168,8 @@ body.kb .timer{font-size:34px}
 .lp .me{font:700 13px Kalam;opacity:.6}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #2f8a4e33;flex:none}
 .wait{flex:1;display:grid;place-items:center;text-align:center}
-.wait .nm{font:700 46px/1.05 Caveat;color:var(--blue)}
+.wait .nm{font:400 30px/1.5 "Playwrite FR Moderne",Caveat,cursive;color:#203c9c;transform:rotate(-2deg)}
+.wait .sub{font-size:19px;margin-top:10px}
 .dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 #stopov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#1a120c99;pointer-events:none}
 #stopov[hidden]{display:none}
@@ -196,7 +197,7 @@ body.kb .timer{font-size:34px}
 
  <!-- ACCUEIL -->
  <section class="scr" id="s-home">
-  <div class="top"><span class="ver">AWE Games · v6.0</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="top"><span class="ver">AWE Games · v6.1</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h1>Petit<br>Bac</h1>
   <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
   <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
@@ -241,7 +242,7 @@ body.kb .timer{font-size:34px}
  <!-- EN LIGNE : ATTENTE -->
  <section class="scr" id="s-wait" hidden>
   <div class="top"><span class="who" id="wt-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
-  <div class="wait"><div><div class="nm dots" id="wt-msg">On ramasse les copies</div><p class="sub" id="wt-sub"></p></div></div>
+  <div class="wait"><div><div class="nm dots" id="wt-msg">Ramassage des copies</div><p class="sub" id="wt-sub"></p></div></div>
  </section>
 
  <!-- RÉGLAGES DE PARTIE -->
@@ -364,7 +365,7 @@ const pretty=d=>d.charAt(0).toUpperCase()+d.slice(1);
 const startsOK=(w,L)=>norm(w).startsWith(L.toLowerCase());
 
 /* ---------- état ---------- */
-let S={hinted:{},helpLeft:[3],mode:"solo",cats:[...DEFCATS],time:90,rounds:5,players:["Joueur 1","Joueur 2"],round:0,letter:"",used:[],turn:0,answers:[],refused:{},scores:[],soloRes:[],validated:{}};
+let S={refBy:{},hinted:{},helpLeft:[3],mode:"solo",cats:[...DEFCATS],time:90,rounds:5,players:["Joueur 1","Joueur 2"],round:0,letter:"",used:[],turn:0,answers:[],refused:{},scores:[],soloRes:[],validated:{}};
 const store={get(k,d){try{const v=localStorage.getItem("pbac_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pbac_"+k,JSON.stringify(v))}catch(e){}}};
 S.players=store.get("players",S.players);
 
@@ -573,23 +574,27 @@ function voteScreen(){
  {const sb=document.querySelector("#s-vote [data-act=score]");sb.textContent="Compter les points";sb.setAttribute("aria-disabled","false")}
  $("vote-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("vote-letter").textContent=S.letter;
  // refus auto : mauvaise lettre
- S.players.forEach((p,pi)=>S.cats.forEach((c,ci)=>{const w=S.answers[pi].vals[ci];if(w&&!startsOK(w,S.letter))S.refused[pi+"_"+ci]="no"}));
+ S.refBy={};S.players.forEach((p,pi)=>S.cats.forEach((c,ci)=>{const w=S.answers[pi].vals[ci];if(w&&!startsOK(w,S.letter)){S.refused[pi+"_"+ci]="no";S.refBy[pi+"_"+ci]="#lettre"}}));
  renderVote();show("s-vote");
 }
+function sameWord(k){const [pi,ci]=k.split("_").map(Number);const n=norm(S.answers[pi].vals[ci]||"");return S.players.map((_,j)=>j+"_"+ci).filter(x=>{const [a]=x.split("_").map(Number);return norm(S.answers[a].vals[ci]||"")===n})}
 function vstate(k){const [pi,ci]=k.split("_").map(Number);const w=S.answers[pi].vals[ci];if(S.refused[k]===true)return "no";if(typeof S.refused[k]==="string")return S.refused[k];if(!inDict(S.cats[ci],w)&&near(S.cats[ci],w))return "near";return "ok"}
 function renderVote(){
  $("v-list").innerHTML=S.cats.map((c,ci)=>`<div class="cat">${esc(c)}</div>`+S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;
   if(!w)return `<div class="pa"><span class="n">${esc(p)}</span><span class="w empty">rien écrit</span></div>`;
   const st=vstate(k),nr=near(c,w);
-  return `<div class="pa"><span class="n">${esc(p)}</span><button class="w ${st==="no"?"no":""}" data-ref="${k}" aria-label="${esc(w)} : changer la note">${esc(w)}</button>${st==="no"?'<span class="dico" style="color:var(--red)">refusé · 0</span>':st==="near"?`<span class="dico" style="color:#2c5aa8">${nr?"≈ "+esc(pretty(nr))+" · ":"mal écrit · "}5 pts</span>`:inDict(c,w)?'<span class="dico">✓ dico</span>':""}</div>`}).join("")).join("");
+  return `<div class="pa"><span class="n">${esc(p)}</span><button class="w ${st==="no"?"no":""}" data-ref="${k}" aria-label="${esc(w)} : changer la note">${esc(w)}</button>${st==="no"?`<span class="dico" style="color:var(--red)">${S.refBy[k]==="#lettre"?"pas un "+S.letter:S.refBy[k]?"refusé par "+esc(S.refBy[k]):"refusé"} · 0</span>`:st==="near"?`<span class="dico" style="color:#2c5aa8">${nr?"≈ "+esc(pretty(nr))+" · ":"mal écrit · "}5 pts</span>`:inDict(c,w)?'<span class="dico">✓ dico</span>':""}</div>`}).join("")).join("");
 }
-function scorePotes(){
- $("next-potes").setAttribute("aria-disabled","false");
+function potesGains(){
  const gain=S.players.map(()=>0);
  S.cats.forEach((c,ci)=>{
   const ok=S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;if(!w)return null;const st=vstate(k);if(st==="no")return null;const nr=near(c,w);return{k:nr&&!inDict(c,w)?nr:norm(w),nr:st==="near"}});
   ok.forEach((o,pi)=>{if(!o)return;const dup=ok.filter(x=>x&&x.k===o.k).length>1;let g=o.nr?5:dup?5:10;if(S.answers[pi].hinted&&S.answers[pi].hinted[ci])g=Math.min(g,5);gain[pi]+=g});
  });
+ return gain}
+function scorePotes(forced){
+ $("next-potes").setAttribute("aria-disabled","false");
+ const gain=forced||potesGains();
  gain.forEach((g,i)=>S.scores[i]+=g);
  const order=S.players.map((p,i)=>({p,s:S.scores[i],g:gain[i]})).sort((a,b)=>b.s-a.s);
  const last=S.round>=S.rounds;
@@ -669,7 +674,7 @@ function onStop(){
  onSend({t:"stop",by:S.players[ON.me],n:S.round});
 }
 function onSendAnswers(vals,hinted){
- $("wt-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("wt-msg").textContent="On ramasse les copies";$("wt-sub").textContent="";show("s-wait");
+ $("wt-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("wt-msg").textContent="Ramassage des copies";$("wt-sub").textContent="";show("s-wait");
  onSend({t:"ans",n:S.round,vals,hinted});
 }
 function onCheckAll(){
@@ -711,8 +716,8 @@ function onMsg(m){
    S.answers=m.answers;S.refused={};voteScreen();
    const sb=document.querySelector("#s-vote [data-act=score]");sb.textContent=ON.host?"Compter les points":"L'hôte compte les points…";sb.setAttribute("aria-disabled",ON.host?"false":"true");
    break;
-  case"ref":if(!ON.inGame||cur!=="s-vote")return;S.refused[m.k]=m.v;({ok:SND.ok,near:SND.near,no:SND.bad})[m.v]();renderVote();toast(`${m.by} a changé une note`);break;
-  case"score":if(!ON.inGame)return;S.refused=m.refused||S.refused;scorePotes();
+  case"ref":{if(!ON.inGame||cur!=="s-vote")return;(m.ks||[m.k]).forEach(x=>{S.refused[x]=m.v;S.refBy[x]=m.by});({ok:SND.ok,near:SND.near,no:SND.bad})[m.v]();renderVote();const [a,c]=(m.ks||[m.k])[0].split("_").map(Number);const w=S.answers[a].vals[c];toast(m.v==="no"?`${m.by} refuse « ${w} »`:m.v==="near"?`${m.by} : « ${w} » mal écrit`:`${m.by} accepte « ${w} »`);break}
+  case"score":if(!ON.inGame)return;S.refused=m.refused||S.refused;scorePotes(m.gains);
    {const nb=$("next-potes");const last=S.round>=S.rounds;nb.textContent=ON.host?(last?"Retour au salon":"Manche suivante"):"L'hôte lance la suite…";nb.setAttribute("aria-disabled",ON.host?"false":"true")}
    break;
   case"lobby":ON.inGame=false;stopTimer();$("stopov").hidden=true;S.mode="online";drawLobby();show("s-lobby");break;
@@ -732,7 +737,7 @@ document.addEventListener("click",e=>{
  if(b.dataset.rounds){S.rounds=+b.dataset.rounds;drawSetup();onSettings();return}
  if(b.dataset.rm){S.players.splice(+b.dataset.rm,1);store.set("players",S.players);drawSetup();return}
  if(b.dataset.val){const ok=b.dataset.v==="1";S.validated[+b.dataset.val]=ok;(ok?SND.near:SND.bad)();buzz(12);renderSolo(false);return}
- if(b.dataset.ref){const k=b.dataset.ref;const cyc={ok:"near",near:"no",no:"ok"};S.refused[k]=cyc[vstate(k)];({ok:SND.ok,near:SND.near,no:SND.bad})[S.refused[k]]();buzz(12);renderVote();if(S.mode==="online")onSend({t:"ref",k,v:S.refused[k],by:S.players[ON.me]},true);return}
+ if(b.dataset.ref){const k=b.dataset.ref;const cyc={ok:"near",near:"no",no:"ok"};const v=cyc[vstate(k)];const ks=sameWord(k);const by=S.mode==="online"?S.players[ON.me]:"";ks.forEach(x=>{S.refused[x]=v;S.refBy[x]=by});({ok:SND.ok,near:SND.near,no:SND.bad})[v]();buzz(12);renderVote();if(S.mode==="online")onSend({t:"ref",ks,v,by},true);return}
  switch(b.dataset.act){
   case"solo":closeMenu();setup("solo");break;
   case"potes":setup("potes");break;
@@ -745,7 +750,7 @@ document.addEventListener("click",e=>{
   case"stop":if(S.mode==="online")onStop();else endTurn(false);break;
   case"help":useHelp();break;
   case"nextsolo":nextSolo();break;
-  case"score":if(S.mode==="online"){if(ON.host)onSend({t:"score",refused:S.refused});else toast("C'est l'hôte qui compte les points")}else scorePotes();break;
+  case"score":if(S.mode==="online"){if(ON.host)onSend({t:"score",refused:S.refused,gains:potesGains()});else toast("C'est l'hôte qui compte les points")}else scorePotes();break;
   case"nextpotes":if(S.mode==="online"){if(!ON.host){toast("On attend l'hôte…");break}if(S.round>=S.rounds)onSend({t:"lobby"});else onNextRound()}else if(S.round>=S.rounds)setup("potes");else nextRound();break;
   case"online":onEnter();break;
   case"create":onCreate();break;
@@ -759,7 +764,7 @@ document.addEventListener("click",e=>{
 });
 
 let userTap=false;document.addEventListener("pointerdown",e=>{userTap=!!e.target.closest("#s-round input")},true);
-if(window.visualViewport){const vv=visualViewport;const touch=matchMedia("(pointer:coarse)").matches;const kb=()=>{const h=Math.max(0,innerHeight-vv.height-vv.offsetTop);const ae=document.activeElement;const open=!!(ae&&ae.tagName==="INPUT"&&ae.closest("#s-round")&&(h>120||(touch&&userTap)));document.body.classList.toggle("kb",open);document.body.style.setProperty("--kb",(open&&h>120?h:0)+"px")};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",()=>setTimeout(kb,300));document.addEventListener("focusout",()=>setTimeout(kb,100))}
+if(window.visualViewport){const vv=visualViewport;const touch=matchMedia("(pointer:coarse)").matches;const kb=()=>{const zoomed=vv.scale>1.05;const h=zoomed?0:Math.min(innerHeight*.62,Math.max(0,innerHeight-vv.height-vv.offsetTop));const ae=document.activeElement;const open=!!(ae&&ae.tagName==="INPUT"&&ae.closest("#s-round")&&(h>120||(touch&&userTap)));document.body.classList.toggle("kb",open);document.body.style.setProperty("--kb",(open&&h>120?h:0)+"px")};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",()=>setTimeout(kb,300));document.addEventListener("focusout",()=>setTimeout(kb,100))}
 document.addEventListener("pointerdown",e=>{if(e.target.closest(".chip,.vbtn,.ico"))SND.tapIn()});
 let HUB=false;try{HUB=location.hash==="#awe"||/\/petitbac\/(index\.html)?$/.test(location.pathname)}catch(e){}
 AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
