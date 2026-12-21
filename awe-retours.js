@@ -60,7 +60,7 @@ function tuto(ios){ return '<ol><li><i>1</i><div><b>Garde une preuve</b><span>D�
    +'<figure>'+phone('rec',ios)+'<b>Vidéo</b>'+(ios?'Glisse depuis le coin en haut à droite, puis touche le rond ●':'Glisse deux fois depuis le haut, puis « Enregistreur d\'écran »')+'</figure></div>'
    +'<button type="button" class="os">'+(ios?'J\'ai un Android':'J\'ai un iPhone')+'</button></div></li>'
    +'<li><i>2</i><div><b>Raconte en deux phrases</b><span>Ce que tu faisais, puis ce qui s\'est passé. Par exemple : « Niveau 8, j\'ai versé la fiole bleue et plus rien ne répondait. »</span></div></li>'
-   +'<li><i>3</i><div><b>Ajoute ta capture et envoie</b><span>Une vidéo de 10 à 20 secondes suffit. En plein jeu, passe par Pause, puis « Signaler un bug » : ta partie t\'attend.</span></div></li></ol>'; }
+   +'<li><i>3</i><div><b>Ajoute ta capture et envoie</b><span>Une vidéo de 10 à 20 secondes suffit. Coupe tes notifs avant de filmer. En plein jeu, passe par Pause, puis « Signaler un bug » : ta partie t\'attend.</span></div></li></ol>'; }
 
 /* ---------- fichiers ---------- */
 var EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm','video/3gpp':'3gp','video/x-matroska':'mkv'};
