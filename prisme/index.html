@@ -498,7 +498,7 @@ function openMenu(){ if(PAUSED)return; AWE.open(); }
 function closeMenu(){ if(!PAUSED)return; AWE.close(); }
 $('bMenu').onclick=e=>{ e.stopPropagation(); openMenu(); };
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&S.mode==='play')openMenu(); });
-if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=e=>{ e.stopPropagation(); persist(); location.href='../index.html'; }; }
+if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=e=>{ e.stopPropagation(); persist(); location.replace('../index.html'); }; }
 
 function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); composer.setSize(w,h); tiltH.uniforms.dir.value.set(2.4/w,0); tiltV.uniforms.dir.value.set(0,2.4/h); camera.aspect=w/h; camera.fov=w<h?38:30; camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();

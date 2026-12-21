@@ -370,7 +370,7 @@ AWE.init(Object.assign({id:"elixir",title:"Élixir",idle:35,playing:()=>S.mode==
 $('bMenu').onclick=AWE.open; $('bSnd').onclick=AWE.open;
 $('bUndo').onclick=()=>{ audioInit(); undo(); }; $('bExtra').onclick=()=>{ audioInit(); extra(); };
 $('bRe').onclick=()=>{ audioInit(); if(anims.length)return; clearPulse(); play('glug',{vol:.5,off:.2,dur:.9}); loadLevel(S.lvl,true); };
-if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
+if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.replace('../index.html'); }; }
 if(SV.lvl>1)$('bPlay').textContent='Continuer · n° '+SV.lvl;
 setMute(false); resize(); loadLevel(SV.lvl);
 window.__e={S,SV,get tubes(){ return tubes; },get anims(){ return anims; },step(dt){ update(dt); draw(); },tap,start,loadLevel,makeLevel,undo,extra,showLevels,valid,LAY};

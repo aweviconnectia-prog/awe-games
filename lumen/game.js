@@ -782,7 +782,7 @@ window.__lumen3 = { newShape };
 
 // AWE Games : bouton de retour à l'appli quand le jeu est lancé depuis elle
 let HUB=false; try{ HUB=/\/lumen\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'; }catch(e){}
-const toHub = () => { save(); if (musicEl) musicEl.pause(); location.href = '../index.html'; };
+const toHub = () => { save(); if (musicEl) musicEl.pause(); location.replace('../index.html'); };
 if (HUB){ $('bHub').classList.remove('gone'); $('pHub').classList.remove('gone'); }
 tap('bHub', toHub); tap('pHub', toHub);
 AIDE.init({ id:'lumen', title:'Lumen', idle:45,

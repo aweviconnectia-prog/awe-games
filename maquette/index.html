@@ -288,7 +288,7 @@ AWE.init(Object.assign({id:"maquette",title:"Maquette",idle:9,playing:()=>S.mode
  onPause:()=>{ jo=null; S.jx=S.jz=0; joy.style.display='none'; },onVolume:(m,s)=>{ if(AU.vm)AU.vm.gain.value=m; if(AU.vs)AU.vs.gain.value=s; },testSound:()=>{ play('pop2',.8); },
  panel:{"loadBg": "#fbf8f1", "veil": "rgba(24,34,46,.62)", "fg": "var(--ink)", "ac": "var(--coral)", "track": "rgba(29,39,51,.16)", "tr": "0", "thr": "0", "thumb": "var(--ink)", "thb": "0", "card": "", "title": "font-size:34px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1", "bm": "8px", "bx": "", "cardcls": "card", "b1": "big", "b2": "lnk", "extra": ".setb .lnk{margin-top:16px}"}}));
 $('bMenu').onclick=AWE.open; $('bSnd').onclick=AWE.open;
-if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
+if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.replace('../index.html'); }; }
 if(SV.eco){ renderer.shadowMap.enabled=false; sun.castShadow=false; }
 setMute(false); resize(); S.q=SV.q; build(SV.q); S.first=true; titleUI();
 window.__t={S,SV,get objs(){ return objs; },get TOTAL(){ return TOTAL; },step(dt){ update(dt); if(!window.__NORENDER)frame(); },start,finish,SIZES};

@@ -274,7 +274,7 @@ AWE.init(Object.assign({id:"argile",title:"Argile",idle:45,playing:()=>(S.mode==
  onPause:()=>{ S.touch=null; },onVolume:(m,s)=>{ if(AU.vm)AU.vm.gain.value=m; if(AU.vs)AU.vs.gain.value=s; },testSound:()=>{ play('tap1',.8); },
  panel:{"loadBg": "#f8eedd", "veil": "rgba(90,45,25,.55)", "fg": "var(--ink)", "ac": "var(--terra)", "track": "rgba(71,42,27,.16)", "tr": "6px", "thr": "50%", "thumb": "var(--terra)", "thb": "3px solid var(--cream)", "card": "", "title": "font-family:\"Fraunces\",Georgia,serif;font-size:30px;font-style:italic;font-weight:600;color:var(--ink);line-height:1.05", "bm": "14px", "bx": "gap:10px", "cardcls": "card", "b1": "btn go", "b2": "btn sand", "extra": ".btn.sand{background:var(--sand);box-shadow:none;width:100%}.setb .btn.go{max-width:none;width:100%;flex:none}"}}));
 $('bMenu').onclick=AWE.open; $('bSnd').onclick=AWE.open;
-if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
+if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.replace('../index.html'); }; }
 if(SV.order>1)$('bPlay').textContent='Au tour · commande n° '+SV.order;
 setMute(false); resize(); resetClay(); S.T=targetOf(orderOf(SV.order)); ghosts.forEach(g=>g.visible=false); camera.position.set(0,3.1,9.4); biscuit();
 window.__a={S,SV,r,get H(){ return H; },step(dt){ update(dt); frame(); },begin,shapeAt,fire,toGlaze,paintAt,finish,matchNow,showShelf,GLAZE};

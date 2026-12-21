@@ -1077,7 +1077,7 @@ function renderMenu(){ $('vdf').textContent=DIFF[S.df|0][0]; { const rk=defRank(
 function setMenu(o){ if(o===menuOpen)return; menuOpen=o; if(o){ setShop(false); armId=''; menuNote(''); renderMenu(); } $('menu').classList.toggle('open',o); layoutUI(); }
 $('mclose').onclick=()=>setMenu(false);
 // v34 : lancé depuis l'appli AWE Games, le menu propose d'y revenir (la partie est enregistrée avant de partir)
-{ let awe=false; try{ awe=/[?&]awe\b/.test(location.search)||location.hash==='#awe'||sessionStorage.getItem('awe')==='1'; if(awe)sessionStorage.setItem('awe','1'); }catch(e){} if(awe){ $('awerow').style.display=''; $('aweback').onclick=()=>{ try{save()}catch(e){} location.href='../index.html'; }; } }
+{ let awe=false; try{ awe=/[?&]awe\b/.test(location.search)||location.hash==='#awe'||sessionStorage.getItem('awe')==='1'; if(awe)sessionStorage.setItem('awe','1'); }catch(e){} if(awe){ $('awerow').style.display=''; $('aweback').onclick=()=>{ try{save()}catch(e){} location.replace('../index.html'); }; } }
 $('vsfx').oninput=()=>{ wake(); OPT.sfx=+$('vsfx').value/100; if(sfxG)sfxG.gain.value=OPT.sfx*2.2; $('vsfxv').textContent=Math.round(OPT.sfx*100)+' %'; saveOpt(); };
 $('vsfx').onchange=()=>{ tone(660,.09,'sine',.07);tone(880,.12,'sine',.07,.08); };
 $('vdf').onclick=()=>{ S.df=((S.df|0)+1)%DIFF.length; save(); renderMenu(); };

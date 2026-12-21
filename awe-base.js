@@ -2,6 +2,19 @@
    Un seul fichier pour tous les jeux : panneau Pause / Réglages (musique, effets, réglages propres au jeu),
    fiche « Règles du jeu », astuces quand le joueur peine, retour au menu du jeu et à AWE Games.
    Chaque jeu appelle AWE.init({...}) avec son habillage, ses textes et ses réglages maison. */
+
+/* ---------- v8.3 : bloque le « retour » d'iOS (glisser depuis le bord gauche) qui faisait sortir du jeu ou de l'accueil ----------
+   Une entrée d'historique « garde » est posée sur la page ; si le geste retour la consomme, on la repose aussitôt.
+   Les allers-retours accueil ↔ jeux passent par location.replace, donc l'historique ne s'empile plus. */
+(function(){ var W=window,H=W.history; if(W.__aweGuard||!H||!H.pushState)return; W.__aweGuard=1; var on=false;
+  function arm(){ if(on)return; try{ H.pushState({aweGuard:1},''); on=true; }catch(e){} }
+  W.addEventListener('popstate',function(){ on=false; arm(); });
+  W.addEventListener('pageshow',function(e){ if(e.persisted){ on=!!(H.state&&H.state.aweGuard); } });
+  var act=false; function gest(){ if(act)return; act=true; on=false; arm(); } /* une garde posée après un vrai geste, que Safari ne saute pas */
+  ['pointerdown','touchstart','keydown'].forEach(function(t){ W.addEventListener(t,gest,{capture:true,passive:true}); });
+  arm();
+})();
+
 (function(){
 'use strict';
 var W=window,D=document,C=null,T=null,panel=null,box=null,toast=null,isOpen=false,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false;
@@ -84,7 +97,7 @@ function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns=
   q('vM').oninput=function(){ volSet('m',this.value/100); }; q('vS').oninput=function(){ volSet('s',this.value/100); }; q('vS').onchange=function(){ if(C.testSound)C.testSound(); };
   q('sResume').onclick=close; q('sTitle').onclick=function(){ close(); if(C.onTitle)C.onTitle(); };
   if(C.rules)q('sRules').onclick=function(){ close(); rules(); };
-  if(C.hub){ q('sHub').classList.remove('gone'); q('sHub').onclick=function(){ if(C.beforeLeave)C.beforeLeave(); location.href=C.hubUrl||'../index.html'; }; }
+  if(C.hub){ q('sHub').classList.remove('gone'); q('sHub').onclick=function(){ if(C.beforeLeave)C.beforeLeave(); location.replace(C.hubUrl||'../index.html'); }; }
   S.forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.onclick=function(){ s.set(!s.get()); refresh(); }; else if(s.type==='range')e.oninput=function(){ s.set(+this.value); refresh(); }; else if(s.type==='choice')e.onclick=function(){ s.next(); refresh(); }; else if(s.type==='button')e.onclick=function(){ if(s.close!==false)close(); s.action(); }; });
   panel.addEventListener('pointerdown',function(e){ if(e.target===panel)close(); }); }
   if(C.rules){ box=D.createElement('div'); box.id='regles'; box.className='off'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Règles du jeu');

@@ -686,7 +686,7 @@ tap('#bSet1',()=>{sfx.ui();openSet()});tap('#bSet2',()=>{sfx.ui();openSet()});
 tap('#bRules1',()=>{sfx.ui();show('sRules')});tap('#bRules2',()=>{sfx.ui();show('sRules')});
 tap('#bPause',()=>pause());tap('#bResume',()=>resume());
 tap('#bQuit',()=>{sfx.ui();toTitle()});tap('#bMenu2',()=>{sfx.ui();toTitle()});
-const toAwe=()=>{sfx.ui();try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){};let h=null;try{h=sessionStorage.getItem('awe.hub')}catch(e){};location.href=h==='test/'?'../test/':'../index.html'};
+const toAwe=()=>{sfx.ui();try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){};let h=null;try{h=sessionStorage.getItem('awe.hub')}catch(e){};location.replace(h==='test/'?'../test/':'../index.html')};
 {let hub=false;try{hub=/\/megajump\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'||sessionStorage.getItem('awe')==='1'}catch(e){};if(!hub){$('#bAwe1').style.display='none';$('#bAwe2').style.display='none'}}
 /* socle commun AWE : temps de jeu, jours joués, bandeau de mise à jour (Mega Jump garde ses propres menus et réglages de son) */
 if(window.AWE)AWE.init({id:'megajump',title:'Mega Jump',noPanel:true,playing:()=>G.state==='play'||G.state==='launch'||G.state==='count',isTitle:()=>false,theme:{bg:'#2a1d5c',fg:'#fff',ac:'#9b6bff',on:'#fff',line:'rgba(255,255,255,.25)',r:'20px',top:80}});

@@ -283,7 +283,7 @@ AWE.init(Object.assign({id:"ricochet",title:"Ricochet",idle:75,playing:()=>S.mod
  onPause:()=>{ if(AU.osc)AU.osc.q.gain.setTargetAtTime(0,AU.ctx.currentTime,.04); if(AU.roll)AU.roll.gain.setTargetAtTime(0,AU.ctx.currentTime,.04); },onVolume:(m,s)=>{ if(AU.vm)AU.vm.gain.value=m; if(AU.vs)AU.vs.gain.value=s; },testSound:()=>{ snd('star',.7); },
  panel:{"loadBg": "#060a18", "veil": "rgba(4,8,22,.8)", "fg": "var(--ink)", "ac": "var(--cy)", "track": "rgba(150,225,255,.2)", "tr": "6px", "thr": "50%", "thumb": "#eaffff", "thb": "0", "card": "padding:26px 22px 22px;border:1.5px solid rgba(150,225,255,.45);border-radius:26px;background:rgba(8,14,34,.72);box-shadow:0 0 30px rgba(95,242,255,.18),inset 0 0 22px rgba(95,242,255,.07)", "title": "font-family:\"Yellowtail\",cursive;font-size:44px;line-height:1;color:#eaffff;text-shadow:0 0 16px rgba(95,242,255,.8),0 0 40px rgba(95,242,255,.4)", "bm": "14px", "bx": "gap:12px", "cardcls": "", "b1": "pill big", "b2": "pill", "extra": ""}}));
 $('bSnd').onclick=AWE.open;
-if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.href='../index.html'; }; }
+if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.replace('../index.html'); }; }
 setMute(false); resize(); show('title');
 window.__r={S,SV,LEVELS,simulate,lenOf,step(dt){ update(dt); draw(); },startLevel,setFree,play,paintStrokes,hud,mapUI,show};
 requestAnimationFrame(loop);

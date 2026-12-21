@@ -2,6 +2,19 @@
    Catalogue des jeux, étoiles AWE calculées depuis la sauvegarde de chaque jeu, niveau joueur,
    série de jours, succès, profil (pseudo + avatar) et classement entre potes (Supabase).
    Tout est lu sur le téléphone : aucun jeu n'a besoin d'être modifié pour rapporter ses étoiles. */
+
+/* ---------- v8.3 : bloque le « retour » d'iOS (glisser depuis le bord gauche) qui faisait sortir du jeu ou de l'accueil ----------
+   Une entrée d'historique « garde » est posée sur la page ; si le geste retour la consomme, on la repose aussitôt.
+   Les allers-retours accueil ↔ jeux passent par location.replace, donc l'historique ne s'empile plus. */
+(function(){ var W=window,H=W.history; if(W.__aweGuard||!H||!H.pushState)return; W.__aweGuard=1; var on=false;
+  function arm(){ if(on)return; try{ H.pushState({aweGuard:1},''); on=true; }catch(e){} }
+  W.addEventListener('popstate',function(){ on=false; arm(); });
+  W.addEventListener('pageshow',function(e){ if(e.persisted){ on=!!(H.state&&H.state.aweGuard); } });
+  var act=false; function gest(){ if(act)return; act=true; on=false; arm(); } /* une garde posée après un vrai geste, que Safari ne saute pas */
+  ['pointerdown','touchstart','keydown'].forEach(function(t){ W.addEventListener(t,gest,{capture:true,passive:true}); });
+  arm();
+})();
+
 (function(){
 'use strict';
 var W=window;
