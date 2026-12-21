@@ -10,3 +10,9 @@ Profil → Missions. Éclats locaux, un reçu par objectif et période. Nova à 
 
 ## 2.8 · 48c46e886c7a9be44df35c6b583b3414714e557a
 Fiche → Défier un ami. Le lien transporte seulement le jeu et les étoiles. Acceptation volontaire et suivi local dans Classement, un défi à la fois. Aucun envoi automatique. Suite 2.9.
+
+## 2.9 · b3933c3b1810e7bf6250568a5d34d283e4ae1828
+Rotation du défi sur les dix jeux, chargement différé des affiches, suppression des fonds invisibles et améliorations de navigation au clavier.
+[Aperçu publié](https://aweviconnectia-prog.github.io/awe-games/kolibri/?v=2.9) sur main, commit 3b4465aa3856bb6e4585b1118689f53a50f9b2b3 limité à kolibri/index.html.
+Contrôles dans le navigateur mobile simulé sur la version publiée — missions du profil, appui long sur Lumen, lecture de l’aperçu, génération et ouverture du lien jusqu’à « Accepter le défi », écusson Nova verrouillé à 320 px. Aucune invitation envoyée. Partage natif et rendu sonore à vérifier sur téléphone physique. Progression locale au navigateur.
+Fin de la série prévue à la V2.9.
