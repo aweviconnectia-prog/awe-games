@@ -1012,6 +1012,10 @@ body.fitting41 #hd{background:transparent!important;backdrop-filter:none;-webkit
 #shopK .zoom44 #tryK{animation:none}
 #shopK.view #looksK canvas{filter:drop-shadow(0 3px 2px #15142128)}
 @media(prefers-reduced-motion:no-preference){#shopK.view #tryK{transition:scale .32s ease,translate .32s ease,rotate .2s ease}}
+#pose44{position:absolute;bottom:11px;left:57px;z-index:5;height:39px;border-radius:22px;border:1px solid var(--line);background:var(--dawn);color:var(--ink);font:600 12px var(--font);padding:0 12px;cursor:pointer}
+#shopK.view .kFigure.seat44:before{bottom:29%;height:5%;left:0;width:100%;border-radius:8px;box-shadow:0 3px 1px #fff5,0 11px 20px -4px #0e081940;background:linear-gradient(180deg,var(--dawn),var(--horizon))}
+#shopK.view .seat44:not(.zoom44) #tryK{top:-1%;height:97%}
+@media(max-width:415px){#pose44{left:9px;bottom:56px;padding:0 8px;height:32px;font-size:11px}}
 </style></head>
 <body class="home">
 <button id="testbar" type="button" style="position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);padding:5px 12px;border:0;border-radius:99px;background:#E8442A;color:#fff;font:800 11px -apple-system,sans-serif;letter-spacing:.1em;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap" onclick="try{sessionStorage.removeItem('awe.hub')}catch(e){} location.href='index.html'">KOLIBRI · quitter</button>
@@ -1043,7 +1047,7 @@ body.fitting41 #hd{background:transparent!important;backdrop-filter:none;-webkit
 <h1>Bienvenue dans<strong>AWE.GAMES</strong></h1>
 <div class="kFigure"><canvas class="robotK" width="525" height="700" aria-label="AWE te salue"></canvas></div>
 <button class="kGo" id="enterK">Entrer　↗</button></div></dialog>
-<main class="view k" id="shopK" aria-label="Vestiaire"><div class="kInner"><div class="row25"><h2>Vestiaire</h2><button id="mode42" title="Changer de mode">Test libre</button><button id="wallet42" title="Voir mes missions">0 jeton</button></div><div id="slots25" role="group" aria-label="Mes tenues"></div><div class="kFigure"><button id="detail44" aria-pressed="false" aria-label="Agrandir la pièce">⤢</button><span id="setName42"></span><button id="undo25" type="button">Annuler ↶</button><canvas id="tryK" class="robotK" width="525" height="700"></canvas><span class="ring3"></span><div id="lights3" role="group" aria-label="Lumière du studio"><button aria-label="Perle" style="--t:white" data-c="#ffffff85"></button><button aria-label="Abricot" style="--t:#ffbb81" data-c="#ffac6299"></button><button aria-label="Glacier" style="--t:#98cfff" data-c="#76b9ff99"></button></div></div>
+<main class="view k" id="shopK" aria-label="Vestiaire"><div class="kInner"><div class="row25"><h2>Vestiaire</h2><button id="mode42" title="Changer de mode">Test libre</button><button id="wallet42" title="Voir mes missions">0 jeton</button></div><div id="slots25" role="group" aria-label="Mes tenues"></div><div class="kFigure"><button id="pose44" type="button" aria-pressed="false">Assis</button><button id="detail44" aria-pressed="false" aria-label="Agrandir la pièce">⤢</button><span id="setName42"></span><button id="undo25" type="button">Annuler ↶</button><canvas id="tryK" class="robotK" width="525" height="700"></canvas><span class="ring3"></span><div id="lights3" role="group" aria-label="Lumière du studio"><button aria-label="Perle" style="--t:white" data-c="#ffffff85"></button><button aria-label="Abricot" style="--t:#ffbb81" data-c="#ffac6299"></button><button aria-label="Glacier" style="--t:#98cfff" data-c="#76b9ff99"></button></div></div>
 <div id="parts25" role="group" aria-label="Catégories"></div><div id="looksK" role="group" aria-label="Options"></div><div id="msg25" role="status"></div><button class="kGo" id="wearK">Équiper</button></div></main><div id="sc"><div id="app">
   <!-- ===== BIBLIOTHÈQUE ===== -->
   <main class="view" id="vLib">
@@ -1861,6 +1865,9 @@ function style43(g,s,o){
  }
  if(assets44&&hat){
    g.save();shadow(6);
+   if(hat===6){
+    g.clip(new Path2D(s?'M0 0H525V330H346L331 194Q318 158 271 136Q217 111 183 130L141 300H0Z':'M0 0H525V230H374Q352 75 277 86Q193 96 163 134L154 254H0Z'))
+   }
    if(s){g.translate(304,85);g.rotate(.26);g.scale(-.95,.93)}
    else{g.translate(198,46);g.rotate(-.16)}
    const rect=[null,[-136,-42,345,136],[-135,-41,273,143],[-164,-44,345,151],[-136,-43,348,140],[-111,-45,227,116],[-146,-40,285,223]][hat];
@@ -2048,7 +2055,7 @@ function overHeadK(e,c){
  const r=c.getBoundingClientRect(),scale=Math.min(r.width/525,r.height/700);
  if(!scale)return false;
  const x=(e.clientX-r.left-r.width/2)/scale+262.5,y=(e.clientY-r.top-r.height/2)/scale+350;
- return c.parentElement===buddy?Math.hypot((x-300)/150,(y-184)/135)<1:Math.hypot((x-205)/150,(y-150)/140)<1
+ return (c.parentElement===buddy||c.dataset.sitting==='yes')?Math.hypot((x-300)/150,(y-184)/135)<1:Math.hypot((x-205)/150,(y-150)/140)<1
 }
 function petK(){
  stirK();feelK(['wink','arc','ring','heart'][Math.floor(Math.random()*4)],1300);
@@ -2116,7 +2123,7 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
 
  function paint(canvas,n,preview43){
    if(!img.naturalWidth)return;
-   const seated=canvas.parentElement===buddy,outfit=preview43?preview43:canvas.id==='tryK'?trial25:canvas.dataset.rank&&canvas.dataset.rank!=='1'?[n,0,0,0]:saved25[equipped25];
+   const seated=canvas.parentElement===buddy||canvas.dataset.sitting==="yes",outfit=preview43?preview43:canvas.id==='tryK'?trial25:canvas.dataset.rank&&canvas.dataset.rank!=='1'?[n,0,0,0]:saved25[equipped25];
    n=outfit[0];const key=Number(seated)+'-'+outfit.join('-');
    if(!cache.has(key)){
     const c=document.createElement('canvas'); c.width=525;c.height=700;
@@ -2186,8 +2193,15 @@ img.onload=()=>{refresh();thumbs43()};img.src='kolibri/awe.png';load44().catch((
   return '<svg viewBox="0 0 80 74" aria-hidden="true">'+inner+'</svg>'
  }
  const detail44=$('detail44');
+ const pose44=$('pose44');
+ pose44.onclick=()=>{
+  const sit=pose44.getAttribute('aria-pressed')!=='true';
+  pose44.setAttribute('aria-pressed',String(sit));pose44.textContent=sit?'Debout':'Assis';
+  const c=$('tryK');c.dataset.sitting=sit?'yes':'no';c.parentElement.classList.toggle('seat44',sit);
+  preview25();tick8()
+ };
  function focus44(){
-  const target=[[45,24],[50,88],[48,25],[50,47],[51,50],[48,25],[41,14],[52,48],[50,46]][group25];
+  const target=$('tryK').dataset.sitting==='yes'?[[56,26],[54,86],[44,28],[64,48],[50,51],[44,28],[56,18],[50,49],[50,48]][group25]:[[45,24],[50,88],[48,25],[50,47],[51,50],[48,25],[41,14],[52,48],[50,46]][group25];
   const zoom=detail44.getAttribute('aria-pressed')==='true';
   const c=$('tryK');
   c.style.transformOrigin=target[0]+'% '+target[1]+'%';
