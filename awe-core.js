@@ -21,6 +21,7 @@ var G={
   argile:{genre:'Créatif',name:'ARGILE',title:'Argile',sub:'Atelier de poterie',short:'Poterie',c:'#C9703D',url:'argile/index.html#awe'},
   ricochet:{genre:'Casse-tête',name:'RICOCHET',title:'Ricochet',sub:'Parcours nocturne',short:'Parcours néon',c:'#FF4FA3',url:'ricochet/index.html#awe'},
   lumen:{genre:'Casse-tête',name:'LUMEN',title:'Lumen',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'},
+  megajump:{genre:'Arcade · Saut',name:'MEGA JUMP',title:'Mega Jump',sub:'Du sol aux étoiles',short:'Saut infini',c:'#9B6BFF',url:'megajump/index.html#awe'},
   petitbac:{genre:'Jeu de mots',name:'PETIT BAC',title:'Petit Bac',sub:'Une lettre, un chrono',short:'Jeu de mots',c:'#1F3A9A',url:'petitbac/index.html#awe'}};
 var ALL=Object.keys(G);
 
@@ -37,6 +38,7 @@ function read(){
   if((s=J('argile.save'))){ if(s.order>1)R.argile.prog='Commande n° '+s.order; var a=s.best||{}; R.argile.stars=Object.keys(a).reduce(function(t,k){ return t+steps(a[k],[62,78,90]); },0); R.argile.perfect=Object.values(a).filter(function(v){ return v>=90; }).length; }
   if((s=J('ricochet2.save'))){ if(s.lvl>1)R.ricochet.prog='Niveau '+s.lvl+' sur 12'; var cr=Object.values(s.crown||{}).filter(Boolean).length; R.ricochet.stars=sum(s.stars)+cr; R.ricochet.max=48; R.ricochet.perfect=Object.values(s.stars||{}).filter(function(v){ return v>=3; }).length; }
   if((s=J('petitbac.save'))&&s.best>0){ R.petitbac.prog='Record · '+s.best+' pts'; R.petitbac.best=s.best; R.petitbac.stars=steps(s.best,[30,60,90,120,160,200]); R.petitbac.max=6; }
+  if((s=J('pleinciel.v1'))&&s.best>0){ R.megajump.prog='Record · '+Math.round(s.best)+' m'; R.megajump.best=Math.round(s.best); R.megajump.stars=steps(s.best,[100,250,500,1000,2000,3500,5000,8000]); R.megajump.max=8; }
   if((s=J('lumen_settings'))){ if(s.level>1)R.lumen.prog='Niveau '+s.level+(s.lumens?' · '+s.lumens+' lumens':''); R.lumen.stars=sum(s.stars); R.lumen.perfect=Object.values(s.stars||{}).filter(function(v){ return v>=3; }).length; R.lumen.best=s.level; }
   return R;
 }

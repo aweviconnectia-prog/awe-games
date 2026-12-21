@@ -606,8 +606,8 @@ const DESC={astromine:'Mine, vends, automatise : bâtis ta base lunaire et vise 
   prisme:'Empile les dalles de verre au bon moment, le plus haut possible.',elixir:'Trie les liquides par couleur, fiole après fiole.',
   maquette:'Un trou noir dans une ville miniature : avale tout ce qui passe.',argile:'Façonne des poteries sur le tour pour honorer les commandes.',
   ricochet:'Dessine des rampes de lumière pour guider la bille jusqu\'au bocal.',lumen:'Libère les flèches de néon dans le bon ordre, jusqu\'au cube 3D.',
-  petitbac:'Une lettre, un chrono : trouve un mot par catégorie, seul ou entre potes.'};
-const AMB={"astromine": "#4fb3f2", "karcher": "#f2893a", "prisme": "#6a5cf5", "elixir": "#a15cf2", "maquette": "#e8935a", "argile": "#e3975e", "ricochet": "#f24fa8", "lumen": "#32c8e8", "petitbac": "#e0a05c"};            // couleur dominante de chaque affiche (calculée à la fabrication des affiches)
+  petitbac:'Une lettre, un chrono : trouve un mot par catégorie, seul ou entre potes.',megajump:'Saute du sol jusqu\'aux étoiles en raflant les pièces, sans toucher les orages.'};
+const AMB={"astromine": "#4fb3f2", "karcher": "#f2893a", "prisme": "#6a5cf5", "elixir": "#a15cf2", "maquette": "#e8935a", "argile": "#e3975e", "ricochet": "#f24fa8", "lumen": "#32c8e8", "petitbac": "#e0a05c","megajump": "#9b6bff"};            // couleur dominante de chaque affiche (calculée à la fabrication des affiches)
 const poster=k=>'img/poster/'+k+'.jpg', ambImg=k=>'img/poster/'+k+'-amb.jpg', ambCol=k=>AMB[k]||G[k].dot||'#3a6cff';
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tick8=()=>{ try{ if(navigator.vibrate)navigator.vibrate(8); }catch(e){} };
