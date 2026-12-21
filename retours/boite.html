@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Boîte des retours · AWE Games</title>
+<link rel="icon" href="../img/icon2-192.png">
+<style>
+:root{--k:#191816;--s:#625e59;--r:#cf301c;--c:#ffffffc4;--l:#24180817;--on:#fff;--bg:#f3efe8}
+@media(prefers-color-scheme:dark){:root{--k:#f6f1e7;--s:#bcc6d9;--r:#ffa18f;--c:#ffffff10;--l:#c7daff26;--on:#111a2b;--bg:#121b2d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--k);font:450 15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 18px 50px}h1{font-size:34px;letter-spacing:-.06em;line-height:1.05;margin:0 0 16px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:42px;border:0;border-radius:99px;background:var(--c);box-shadow:inset 0 0 0 1px var(--l);padding:0 15px;font-weight:600;font-size:14px}button[aria-pressed=true],.p{background:var(--k);color:var(--on)}
+button:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}input,textarea{width:100%;border:0;border-radius:16px;padding:12px 15px;font-size:16px;background:var(--c);box-shadow:inset 0 0 0 1px var(--l)}
+.c{background:var(--c);border-radius:22px;box-shadow:inset 0 0 0 1px var(--l);padding:17px;margin:0 0 14px}.c h2{font-size:18px;letter-spacing:-.03em;margin:0}.c .m{color:var(--s);font-size:13px;margin:2px 0 10px}.c p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;font-size:16px}
+.md{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:12px}.md a,.md video{display:block;width:100%;height:210px;border-radius:14px;overflow:hidden;background:#111}.md img{width:100%;height:100%;object-fit:contain}
+details{font-size:13px;color:var(--s);margin-bottom:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:8px 0 0}.e{color:var(--r);font-weight:600}
+</style>
+</head>
+<body><main>
+<h1>Boîte des retours</h1>
+<form id="k" hidden><input id="kv" type="password" autocomplete="current-password" placeholder="Clé de la boîte" aria-label="Clé de la boîte"><div class="row" style="margin-top:10px"><button class="p">Ouvrir</button></div></form>
+<div id="f" class="row" hidden></div><div class="e" id="e" role="alert"></div><div id="l"></div>
+</main>
+<script>window.__aweGuard=1;</script><script src="../awe-core.js?v=8.5"></script><script src="../awe-retours.js?v=10.1"></script>
+<script>
+var $=function(i){ return document.getElementById(i); },K='',L=[],F='nouveau',ST={nouveau:'À traiter',encours:'En cours',regle:'Réglé',ecarte:'Écarté'},KD={bug:'Bug',idee:'Idée de jeu',message:'Message'},FQ={une:'une seule fois',parfois:'parfois',toujours:'à chaque fois'};
+var pub=AWEC.cloud.config.url+'/storage/v1/object/public/retours/';
+try{ K=localStorage.getItem('awe.boite')||''; }catch(e){}
+function el(t,x,c){ var e=document.createElement(t); if(x!=null)e.textContent=x; if(c)e.className=c; return e; } // textContent partout : ce qu'écrit un joueur n'est jamais lu comme du code
+function load(){ $('e').textContent=''; $('k').hidden=true; $('l').textContent='Chargement…';
+  AWERetours.rpc('inbox_list',{p_key:K}).then(function(r){ L=r||[]; try{ localStorage.setItem('awe.boite',K); }catch(e){} draw(); },function(e){ $('l').textContent=''; $('k').hidden=false; if(e.http===401||e.http===403){ $('e').textContent='Clé refusée.'; try{ localStorage.removeItem('awe.boite'); }catch(_){} } else $('e').textContent='Connexion impossible, réessaie.'; }); }
+function draw(){ $('f').hidden=false; $('f').innerHTML=''; Object.keys(ST).forEach(function(s){ var b=el('button',ST[s]+' · '+L.filter(function(r){ return r.status===s; }).length); b.setAttribute('aria-pressed',s===F); b.onclick=function(){ F=s; draw(); }; $('f').appendChild(b); });
+  var o=$('l'); o.innerHTML=''; var V=L.filter(function(r){ return r.status===F; }); if(!V.length)o.appendChild(el('p','Rien ici pour l\'instant.'));
+  V.forEach(function(r){ var c=el('article',null,'c'),g=AWEC.G[r.game]; c.appendChild(el('h2','n° '+r.num+' · '+KD[r.kind]+(r.kind==='bug'?' · '+(g?g.title:'Accueil'):'')));
+    c.appendChild(el('div',r.name+' · '+new Date(r.created_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})+(r.freq?' · '+FQ[r.freq]:'')+(r.contact?' · '+r.contact:''),'m')); c.appendChild(el('p',r.body));
+    if(r.media.length){ var m=el('div',null,'md'); r.media.forEach(function(n){ var u=pub+n,x; if(/\.(mp4|mov|webm|3gp|mkv)$/.test(n)){ x=el('video'); x.controls=true; x.playsInline=true; x.preload='metadata'; x.src=u; } else { x=el('a'); x.href=u; x.target='_blank'; x.rel='noopener'; var i=el('img'); i.loading='lazy'; i.alt='Capture'; i.src=u; x.appendChild(i); } m.appendChild(x); }); c.appendChild(m); }
+    if(r.files.length>r.media.length)c.appendChild(el('div',(r.files.length-r.media.length)+' fichier(s) annoncé(s) mais pas arrivé(s)','m'));
+    var d=el('details'); d.appendChild(el('summary','Infos techniques')); d.appendChild(el('pre',JSON.stringify(r.tech,null,1))); c.appendChild(d);
+    var w=el('div',null,'row'); Object.keys(ST).forEach(function(s){ var b=el('button',ST[s]); b.setAttribute('aria-pressed',s===r.status); b.onclick=function(){ if(s===r.status)return; b.disabled=true; AWERetours.rpc('inbox_set',{p_key:K,p_id:r.id,p_status:s,p_note:null}).then(function(){ r.status=s; draw(); },function(){ b.disabled=false; $('e').textContent='Changement non enregistré, réessaie.'; }); }; w.appendChild(b); }); w.style.margin=0; c.appendChild(w); o.appendChild(c); }); }
+$('k').onsubmit=function(e){ e.preventDefault(); K=$('kv').value.trim(); if(K)load(); };
+if(K)load(); else $('k').hidden=false;
+</script>
+</body>
+</html>

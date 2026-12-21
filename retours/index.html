@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signaler un bug · AWE Games</title>
+<meta name="description" content="AWE Games : signaler un bug, proposer un mini-jeu ou écrire un message.">
+<link rel="icon" href="../img/icon2-192.png">
+<script>try{ if(localStorage.getItem('awe.night')==='1')document.documentElement.classList.add('night'); }catch(e){}</script>
+<style>
+*{box-sizing:border-box}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:linear-gradient(148deg,#ece8e1,#f8f6f0 56%,#eae5dd) fixed;color:#191816;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:contain}
+.night body{background:linear-gradient(153deg,#151f33,#0d1423 76%) fixed;color:#f6f1e7}
+#bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;max-width:600px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 18px 10px;background:#f4f1ebf2}
+.night #bar{background:#141d30f2}
+#bar h1{margin:0;font-size:30px;letter-spacing:-.06em;font-weight:680}
+#x{width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:inherit;font-size:25px;cursor:pointer}.night #x{background:#dae7ff1c}
+main{max-width:600px;margin:auto;padding:8px 18px calc(env(safe-area-inset-bottom) + 34px)}
+</style>
+</head>
+<body>
+<div id="bar"><h1>Retours</h1><button id="x" type="button" aria-label="Fermer">×</button></div>
+<main id="r"></main>
+<script>window.__aweGuard=1;</script>
+<script src="../awe-core.js?v=8.5"></script>
+<script src="../awe-retours.js?v=10.1"></script>
+<script>
+// Ouverte par-dessus un jeu (socle commun) ou seule, par lien direct.
+var jeu=new URLSearchParams(location.search).get('jeu')||'',dans=false; try{ dans=parent!==window&&!!parent.AWE&&!!parent.AWE.reportClose; }catch(e){}
+function fermer(){ if(dans)parent.AWE.reportClose(); else location.replace('../index.html'); }
+if(!AWEC.G[jeu])jeu='';
+AWERetours.mount(document.getElementById('r'),{game:jeu,kind:jeu?'bug':'',root:'../',onClose:dans?fermer:null});
+document.getElementById('x').onclick=fermer; addEventListener('keydown',function(e){ if(e.key==='Escape')fermer(); });
+</script>
+</body>
+</html>

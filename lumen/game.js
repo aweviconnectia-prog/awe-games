@@ -783,9 +783,10 @@ window.__lumen3 = { newShape };
 // AWE Games : bouton de retour à l'appli quand le jeu est lancé depuis elle
 let HUB=false; try{ HUB=/\/lumen\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'; }catch(e){}
 const toHub = () => { save(); if (musicEl) musicEl.pause(); location.replace('../index.html'); };
-if (HUB){ $('bHub').classList.remove('gone'); $('pHub').classList.remove('gone'); }
+if (HUB){ $('bHub').classList.remove('gone'); $('pHub').classList.remove('gone'); $('pBug').classList.remove('gone'); }
+tap('pBug', () => AWE.report());
 tap('bHub', toHub); tap('pHub', toHub);
-AIDE.init({ id:'lumen', title:'Lumen', idle:45,
+AIDE.init({ retours:HUB, id:'lumen', title:'Lumen', idle:45,
   playing:()=>!!G && !G.over && !G.paused && $('game').classList.contains('on'),
   theme:{ bg:'rgba(16,13,36,.96)', fg:'#eeeaff', ac:'#4dd8ff', on:'#0a0918', line:'rgba(180,160,255,.45)', r:'22px', top:118 },
   rules:['Chaque tube de verre se termine par une flèche : touche-le pour l\'allumer.',
