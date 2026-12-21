@@ -876,7 +876,8 @@ html.night body #tabs,html.night body.home #tabs,html.night body:not(.home) #tab
 html.night #tabs button:not([aria-selected=true]){color:#c6d1e5}
 html.night #tabs button[aria-selected=true]{color:white}
 @media(min-width:950px) and (min-height:620px){
-#vHome #galleryK{overflow:visible;clip-path:inset(-32px 0 -95px 0)}
+#vHome #galleryK{overflow:visible;mask-image:none;clip-path:inset(-32px 0 -95px 0)}
+#vHome #galleryK #stage{mask-image:linear-gradient(90deg,transparent,#000 10%)}
 #titleK em{margin-top:-.04em}
 }
 @media(max-height:500px) and (orientation:landscape){#galleryK #buddyK{bottom:0}}
