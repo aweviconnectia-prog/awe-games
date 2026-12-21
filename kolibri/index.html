@@ -699,6 +699,18 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
  #zoom.launchK{transition:none}
 }
 @media(prefers-reduced-motion:reduce){#tabs button svg,body,#tabs:before,.kGo,#play,.rb,.pc .ph{transition:none!important}}
+
+/* Kolibri 2.4 — posture and quiet hours */
+#buddyK:focus-visible{outline:2px solid currentColor;border-radius:32px}
+#buddyK .robotK{transform-origin:50% 71%}
+.night .robotK{animation-duration:6s}
+.asleepK .robotK{animation-duration:7.8s}
+.kindK:after,.asleepK #buddyK:after,.asleepK .kFigure:after{position:absolute;content:"z ᶻ";color:var(--ink);font:italic 600 18px var(--font);top:7%;right:5%;pointer-events:none;letter-spacing:1px}
+.kindK:after{content:"♥";color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ .asleepK #buddyK:after,.asleepK .kFigure:after{animation:dreamK 3.6s ease infinite}
+ @keyframes dreamK{0%{opacity:0;translate:-5px 10px}45%{opacity:.9}100%{opacity:0;translate:5px -9px}}
+}
 </style>
 </head>
 <body class="home">
@@ -720,7 +732,7 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
       <button id="play" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg><span id="playT">Jouer</span></button>
       <button class="rb" id="bFav" type="button" aria-label="Ajouter aux favoris" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20.3s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.6c0 5.500-7.500 10.100-7.500 10.100z"/></svg></button>
     </div>
-    </div><div id="buddyK"><canvas class="robotK" width="525" height="700"></canvas></div></div><div id="footK"><div id="dots" aria-hidden="true"></div>
+    </div><div id="buddyK" role="button" tabindex="0" aria-label="Faire réagir AWE"><canvas class="robotK" width="525" height="700"></canvas></div></div><div id="footK"><div id="dots" aria-hidden="true"></div>
     <button id="defiL" type="button"></button>
   </div>
 </main>
@@ -812,7 +824,7 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · Kolibri 2.3</footer>
+    <footer id="ver">AWE.GAMES · Kolibri 2.4</footer>
   </main>
 </div></div>
 
@@ -933,7 +945,7 @@ const CF=(function(){
     const s=mod(Math.round(pos),N); if(s!==sel) select(s); }
 
   function select(s){ const first=sel<0; sel=s; $("countK").textContent=String(s+1).padStart(2,"0")+" / "+String(N).padStart(2,"0"); dots.forEach((d,i)=>d.classList.toggle('on',i===s)); cards.forEach((c,i)=>c.setAttribute('aria-selected',i===s?'true':'false'));
-    if(!first) tick8();
+    if(!first){tick8();document.dispatchEvent(new CustomEvent('awe:select',{detail:ALL[s]}))}
     clearTimeout(infoT); const gi=$('gi'); if(first||REDUCE){ fill(ALL[s]); } else { gi.classList.add('out'); infoT=setTimeout(()=>{ fill(ALL[s]); gi.classList.remove('out'); },170); }
     clearTimeout(ambT); ambT=setTimeout(()=>ambient(ALL[s]),first?0:CFG.ambientDelay);
     try{ localStorage.setItem('awe.sel',ALL[s]); }catch(e){} }
@@ -960,13 +972,14 @@ const CF=(function(){
 
   /* geste : le carrousel suit le doigt, puis inertie et aimantation */
   let drag=null;
-  stage.addEventListener('pointerdown',e=>{ if(e.button||drag||!e.isPrimary||!step)return; const interrupted=!!raf&&Math.abs(target-pos)>.04; cancelAnimationFrame(raf); raf=0; drag={interrupted,id:e.pointerId,x0:e.clientX,p0:pos,x:e.clientX,t:performance.now(),v:0,moved:0,el:e.target.closest('.cf')}; vel=0; try{ stage.setPointerCapture(e.pointerId); }catch(_){} });
+  stage.addEventListener('pointerdown',e=>{ if(e.button||drag||!e.isPrimary||!step)return; const interrupted=!!raf&&Math.abs(target-pos)>.04; cancelAnimationFrame(raf); raf=0; const touch={pointer:e,hit:false};document.dispatchEvent(new CustomEvent('awe:touch',{detail:touch}));drag={pet:touch.hit,y0:e.clientY,interrupted,id:e.pointerId,x0:e.clientX,p0:pos,x:e.clientX,t:performance.now(),v:0,moved:0,el:e.target.closest('.cf')}; vel=0; try{ stage.setPointerCapture(e.pointerId); }catch(_){} });
   stage.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id)return; const now=performance.now(), dx=e.clientX-drag.x, dt=Math.max(1,now-drag.t);
     drag.moved=Math.max(drag.moved,Math.abs(e.clientX-drag.x0)); if(drag.moved>6)stage.classList.add('drag');
     const inst=Math.max(-7,Math.min(7,-1000*dx/(step*dt)));drag.v+=(inst-drag.v)*(1-Math.exp(-dt/36)); drag.x=e.clientX; drag.t=now;
     pos=drag.p0-(e.clientX-drag.x0)/step; target=pos; draw(); });
   const up=e=>{ if(!drag||e.pointerId!==drag.id)return; const d=drag; drag=null; stage.classList.remove('drag'); try{ stage.releasePointerCapture(e.pointerId); }catch(_){}
     if(e.type!=='pointerup'||(d.interrupted&&d.moved<8)){vel=0;goTo(Math.round(pos));return}
+    if(d.moved<8&&d.pet){goTo(Math.round(pos));if(Math.abs(e.clientY-d.y0)<12)document.dispatchEvent(new Event('awe:pet'));return}
     if(d.moved<8){ target=Math.round(pos); if(d.el){ const k=d.el.dataset.k; if(ALL[sel]===k&&e.type==='pointerup') go(k,d.el); else toKey(k); } else animate(); return; }
     if(performance.now()-d.t>90)d.v=0;
     const base=Math.round(d.p0),shift=pos-d.p0;
@@ -1194,6 +1207,134 @@ sync();
  try{worn=Number(localStorage.getItem('kolibri.look'))||0}catch{}
  if(![0,1,2].includes(worn))worn=0;
  // Preserve knit luminance, visor, sneakers and skin of the metallic hands.
+
+// AWE 2.4 — retained pose layers, visor display and ankle joints.
+const liveK=new Map(),platesK=new Map();
+const eyesK=[
+ [[208,188,15,26,-.36],[303,159,11,25,-.28]],
+ [[198,184,7.5,23,.32],[267,217,13,23,.36]]
+];
+const copyK=()=>{const c=document.createElement('canvas');c.width=525;c.height=700;return c};
+function rigK(canvas,base,key,seated){
+ if(REDUCE||canvas.dataset.rank||canvas.closest('#miniK,#wardrobeK'))return;
+ if(!platesK.has(key)){
+   const plate=copyK(),ctx=plate.getContext('2d');ctx.drawImage(base,0,0);
+   // Remove only the two baked LEDs, interpolating the adjacent glass.
+   const pixels=ctx.getImageData(0,0,525,700),p=pixels.data;
+   for(const [x,y,w,h,ang] of eyesK[+seated]){
+     const rx=w+10,ry=h+11,cs=Math.cos(ang),sn=Math.sin(ang);
+     for(let j=y-42;j<=y+42;j++)for(let i=x-36;i<=x+36;i++){
+       const u=(i-x)*cs+(j-y)*sn,v=-(i-x)*sn+(j-y)*cs;
+       const d=Math.hypot(u/rx,v/ry);if(d>=1)continue;
+       const a=Math.min(1,(1-d)*5),b=4*(525*j+i),t=(u/rx+1)*.5;
+       const sample=sign=>4*(525*Math.round(y+v*cs+sign*sn*rx)+Math.round(x-v*sn+sign*cs*rx));
+       const left=sample(-1),right=sample(1);
+       for(let ch=0;ch<3;ch++)p[b+ch]=p[b+ch]*(1-a)+a*(p[left+ch]*(1-t)+p[right+ch]*t)
+     }
+   }
+   ctx.putImageData(pixels,0,0);
+   const feet=[];
+   if(seated){
+    for(const [cx,cy,path] of [[214,542,'M176 543 Q214 522 252 540 L282 687 H154 L161 575Z'],[341,542,'M303 543 Q338 523 380 541 L430 585 V690 H289Z']]){
+      const mask=new Path2D(path),part=copyK(),g=part.getContext('2d');g.clip(mask);g.drawImage(base,0,0);
+      ctx.save();ctx.clip(mask);ctx.clearRect(0,0,525,700);ctx.restore();
+      ctx.fillStyle='#24222a';ctx.beginPath();ctx.ellipse(cx,cy-5,37,13,0,0,7);ctx.fill();
+      feet.push({part,cx,cy});
+    }
+   }
+   platesK.set(key,{plate,feet,seated})
+ }
+ lastPoseK=null;liveK.set(canvas,platesK.get(key));
+}
+const accentsK={astromine:'star',karcher:'arc',prisme:'diamond',elixir:'heart',maquette:'ring',argile:'arc',ricochet:'star',lumen:'diamond',petitbac:'wink'};
+const symbolsK={heart:'M0 16 C-35 -5 -11 -24 0 -10 C11 -24 35 -5 0 16Z',star:'M0 -21 Q3 -3 17 0 Q3 3 0 21 Q-3 3 -17 0 Q-3 -3 0 -21',diamond:'M0 -19L14 0 0 19 -14 0Z'};
+const pathsK=Object.fromEntries(Object.entries(symbolsK).map(([k,v])=>[k,new Path2D(v)]));
+let lastInputK=performance.now(),nextBlinkK=lastInputK+2000,blinkK=-1000,dozeK=false,
+ moodK='',untilK=0,txK=0,tyK=0,lxK=0,lyK=0,holdK=0;
+const calmK=()=>rootK.classList.contains('night');
+function feelK(m,duration=1050){
+ moodK=m;untilK=performance.now()+duration;
+}
+function stirK(){
+ const now=performance.now();
+ if(dozeK){dozeK=false;feelK('arc',650);nextBlinkK=now+1800}
+ lastInputK=now
+}
+function activeK(){return shop.open?$('tryK'):hello.open?hello.querySelector('canvas'):document.body.classList.contains('home')?buddy.querySelector('canvas'):null}
+function gazeK(e){
+ stirK();const c=activeK();if(!c)return;
+ const r=c.getBoundingClientRect();txK=Math.tanh((e.clientX-r.left-r.width*.5)/95);tyK=Math.tanh((e.clientY-r.top-r.height*.32)/100);holdK=lastInputK+1050;
+}
+function overHeadK(e,c){
+ const r=c.getBoundingClientRect(),scale=Math.min(r.width/525,r.height/700);
+ if(!scale)return false;
+ const x=(e.clientX-r.left-r.width/2)/scale+262.5,y=(e.clientY-r.top-r.height/2)/scale+350;
+ return c.parentElement===buddy?Math.hypot((x-300)/150,(y-184)/135)<1:Math.hypot((x-205)/150,(y-150)/140)<1
+}
+function petK(){
+ stirK();feelK('heart',1450);
+ const c=activeK();if(!c)return;
+ if(!REDUCE)c.animate([{translate:'0 0'},{translate:'0 -3.2%'},{translate:'0 0'}],{duration:420,easing:'ease-out'});
+ else {const b=c.parentElement;b.classList.add('kindK');setTimeout(()=>b.classList.remove('kindK'),1000)}
+}
+function drawEyeK(ctx,eye,i,mode,blink,night){
+ const [x,y,w,h,a]=eye;ctx.save();ctx.translate(x+lxK*(w<9?3:7),y+lyK*6);ctx.rotate(a);
+ ctx.shadowColor='#ff3627';ctx.shadowBlur=night?6:9;ctx.fillStyle=ctx.strokeStyle=night?'#ff675b':'#ff4536';ctx.lineCap='round';
+ if(mode==='sleep'||mode==='arc'||(mode==='wink'&&i===0)){
+   const v=mode==='sleep'?1:-1;ctx.lineWidth=4.8;ctx.globalAlpha=v>0?.68:1;ctx.beginPath();ctx.moveTo(-w,-v*2);ctx.quadraticCurveTo(0,v*9,w,-v*2);ctx.stroke()
+ }else if(pathsK[mode]){
+   ctx.scale(Math.min(w/12,1.05),1);ctx.fill(pathsK[mode])
+ }else{
+   const height=Math.max(2,h*(1-blink));
+   ctx.beginPath();ctx.ellipse(0,0,mode==='ring'?w*.95:w,height,0,0,Math.PI*2);
+   if(mode==='ring'){ctx.lineWidth=4;ctx.stroke()}
+   else{ctx.globalAlpha=night?.78:.93;ctx.fill();ctx.clip();ctx.shadowBlur=0;ctx.fillStyle='#40091077';for(let j=-26;j<26;j+=3)ctx.fillRect(-18,j,36,1)}
+ }
+ ctx.restore()
+}
+let timerK=0,lastPoseK=null,lastFaceK="";
+function liveFrameK(){
+ if(document.hidden||REDUCE)return;
+ const c=activeK(),rig=liveK.get(c),now=performance.now(),night=calmK();
+ const sleepy=now-lastInputK>(night?15000:30000);
+ if(sleepy!==dozeK)dozeK=sleepy;
+ document.body.classList.toggle('asleepK',dozeK);
+ if(now>=nextBlinkK){blinkK=now;nextBlinkK=now+2600+Math.random()*3900}
+ if(now>holdK){txK=tyK=0}
+ lxK+=(txK-lxK)*.28;lyK+=(tyK-lyK)*.28;
+ const mode=dozeK?'sleep':now<untilK?moodK:'',blink=mode?0:Math.max(0,1-Math.abs(now-blinkK-84)/84);
+ const faceKey=[mode,blink,night,lxK.toFixed(2),lyK.toFixed(2)].join();
+ if(rig&&(rig!==lastPoseK||faceKey!==lastFaceK||(rig.seated&&!dozeK))){
+  lastFaceK=faceKey;lastPoseK=rig;
+  const g=c.getContext('2d');
+  if(rig.seated){g.clearRect(0,0,525,700);g.drawImage(rig.plate,0,0)}
+  else g.drawImage(rig.plate,156,111,178,129,156,111,178,129);
+  eyesK[+rig.seated].forEach((eye,i)=>drawEyeK(g,eye,i,mode,blink,night));
+  rig.feet.forEach(({part,cx,cy},i)=>{
+    const swing=Math.sin(now/(night?630:445)+i*Math.PI)*(night?.039:.078);
+    g.save();g.translate(cx,cy);g.rotate(dozeK?0:swing);g.drawImage(part,-cx,-cy);g.restore()
+  })
+ }
+ timerK=setTimeout(liveFrameK,!rig||dozeK?180:33)
+}
+function resumeK(){clearTimeout(timerK);if(!document.hidden){stirK();liveFrameK()}}
+if(!REDUCE){
+ document.addEventListener('pointermove',gazeK,{passive:true});
+ document.addEventListener('pointerdown',gazeK,{passive:true});
+ document.addEventListener('keydown',stirK);document.addEventListener('wheel',stirK,{passive:true});
+ document.addEventListener('visibilitychange',resumeK);
+ window.addEventListener('pageshow',resumeK);
+ window.addEventListener('pagehide',()=>clearTimeout(timerK));
+ document.addEventListener('awe:select',e=>feelK(accentsK[e.detail]||'arc',950));
+ resumeK();
+}
+for(const c of document.querySelectorAll('.kFigure canvas')){
+ c.addEventListener('click',e=>{if(overHeadK(e,c))petK()})
+}
+buddy.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();petK()}});
+document.addEventListener('awe:pet',petK);
+document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointer,buddy.querySelector('canvas'))});
+
  function paint(canvas,n){
    if(!img.naturalWidth)return;
    const seated=canvas.parentElement===buddy,key=Number(seated)*3+n;
@@ -1218,11 +1359,11 @@ sync();
       g.clip(new Path2D(outline));g.drawImage(img,seated?525:0,0,525,700,0,0,768,1024);g.restore();
     }cache.set(key,c);
    }
-   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,525,700);ctx.drawImage(cache.get(key),0,0);
+   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,525,700);ctx.drawImage(cache.get(key),0,0);rigK(canvas,cache.get(key),key,seated);
  }
  function refresh(){document.querySelectorAll('canvas.robotK').forEach(c=>paint(c,c.id==='tryK'?choice:c.dataset.rank==='2'?(worn+1)%3:c.dataset.rank==='3'?(worn+2)%3:worn))}
  img.onload=refresh;img.src='kolibri/awe.png';
- function pick(i){choice=i;paint($('tryK'),i);[...looks.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('wearK').textContent=i===worn?'Porté · Retour':'Équiper'}
+ function pick(i){if(shop.open)feelK('arc',750);choice=i;paint($('tryK'),i);[...looks.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('wearK').textContent=i===worn?'Porté · Retour':'Équiper'}
  ;['Ivoire','Vermillon','Graphite'].forEach((label,i)=>{
    const b=document.createElement('button');
    b.innerHTML='<svg viewBox="0 0 80 74" aria-hidden="true"><path fill="'+['#e7dfd4','#df3623','#343439'][i]+'" stroke="#0002" d="M22 22 Q20 3 40 3 Q60 3 58 22 L69 29 78 57 66 62 58 44 59 70H21L22 44 14 62 2 57 11 29Z"/><path d="M24 21Q40 30 56 21Q40 -3 24 21" fill="#0004"/><path d="M37 24v16m6-16v16M30 48h20l5 12H25Z" fill="none" stroke="#0004"/></svg>'+label;b.onclick=()=>pick(i);looks.appendChild(b)
