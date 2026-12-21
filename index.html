@@ -747,6 +747,17 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
  #shopK #looksK button{font-size:11px}
  #shopK h2{font-size:40px}
 }
+/* v10.1 — onglet Retours et rappel */
+body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 20px),470px)}
+#tabs:before{width:calc((100% - 12px)/6)}
+#tabs button,#tabs button[aria-selected=true]{font-size:clamp(8.5px,2.45vw,11px);letter-spacing:-.045em;min-width:0}
+#rappel{position:fixed;z-index:8;left:50%;top:calc(env(safe-area-inset-top) + 12px);width:min(calc(100% - 28px),400px);translate:-50% 0;display:flex;align-items:center;border-radius:22px;background:#191816;color:#fff;box-shadow:0 16px 34px -12px #0009}
+#rappel[hidden]{display:none}
+#rappel button{border:0;background:none;color:inherit;font-family:var(--font);cursor:pointer}
+#rapGo{flex:1;text-align:left;padding:13px 0 13px 18px}#rapGo b{display:block;font-size:15px;font-weight:650;letter-spacing:-.02em}#rapGo span{display:block;font-size:13px;opacity:.75;margin-top:2px}
+#rapX{width:52px;height:52px;font-size:24px}
+.night #rappel{background:#dfe7f7;color:#111a2b}
+@media(prefers-reduced-motion:no-preference){#rappel{animation:rapK .5s cubic-bezier(.2,1.25,.4,1)}@keyframes rapK{from{transform:translateY(-140%)}}}
 @media(max-height:410px) and (orientation:landscape){
  #shopK .kInner{min-height:320px;grid-template-columns:35% 1fr;gap:0 3%}
  #shopK h2{font-size:29px}#shopK .kTop{margin:0}#shopK #slots25{margin:0}
@@ -833,6 +844,12 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
     </div>
   </main>
 
+  <!-- ===== RETOURS : bugs, idées, messages (contenu : awe-retours.js) ===== -->
+  <main class="view" id="vRet">
+    <div class="ptitle"><b>Retours</b><span>Un bug, une idée de jeu, un mot : on lit tout</span></div>
+    <div id="retours"></div>
+  </main>
+
   <!-- ===== PROFIL ===== -->
   <main class="view" id="vProfil">
     <div class="ptitle"><b>Profil</b><span>Ta progression sur tous les jeux</span></div>
@@ -865,7 +882,7 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · v10.0</footer>
+    <footer id="ver">AWE.GAMES · v10.1</footer>
   </main>
 </div></div>
 
@@ -873,7 +890,7 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
   <button type="button" role="tab" data-v="vHome" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.300 3.300a1 1 0 0 1 1.400 0l7.700 7.300a1 1 0 0 1 .3.700V19a2 2 0 0 1-2 2h-3.500v-5.500a1 1 0 0 0-1-1h-4.400a1 1 0 0 0-1 1V21H5.300a2 2 0 0 1-2-2v-7.700a1 1 0 0 1 .3-.7z"/></svg>Accueil</button>
   <button type="button" role="tab" data-v="vLib" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.500" y="4" width="7.200" height="9.600" rx="2"/><rect x="13.300" y="4" width="7.200" height="9.600" rx="2"/><rect x="3.500" y="15.600" width="17" height="4.400" rx="2"/></svg>Bibliothèque</button>
   <button type="button" role="tab" data-v="vRank" aria-selected="false"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg>Classement</button>
-  <button type="button" id="shopBtnK" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l2 13H3Z M9 10V6a3 3 0 016 0v4"/></svg>Vestiaire</button><button type="button" role="tab" data-v="vProfil" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.200" r="4.200"/><path d="M3.800 20.200c.9-4 4.200-6.200 8.200-6.200s7.300 2.200 8.200 6.200a1 1 0 0 1-1 1.200H4.800a1 1 0 0 1-1-1.200z"/></svg>Profil<span class="dot" id="pDot"></span></button>
+  <button type="button" id="shopBtnK" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l2 13H3Z M9 10V6a3 3 0 016 0v4"/></svg>Vestiaire</button><button type="button" role="tab" data-v="vRet" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L7 20.5v-4H6a2 2 0 0 1-2-2zM12 7.6v3.6M12 13.6v.1"/></svg>Retours<span class="dot" id="rDot"></span></button><button type="button" role="tab" data-v="vProfil" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.200" r="4.200"/><path d="M3.800 20.200c.9-4 4.200-6.200 8.200-6.200s7.300 2.200 8.200 6.200a1 1 0 0 1-1 1.200H4.800a1 1 0 0 1-1-1.200z"/></svg>Profil<span class="dot" id="pDot"></span></button>
 </nav>
 
 <div id="gs" role="dialog" aria-modal="true" aria-labelledby="gsN"><div id="gsc">
@@ -884,6 +901,8 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
 </div></div>
 
 <div id="toast" role="status" aria-live="polite"><div class="ico"></div><div><small>Succès débloqué</small><b></b><em></em></div></div>
+
+<div id="rappel" role="status" hidden><button type="button" id="rapGo"><b>Un bug, une idée de jeu ?</b><span>Fais une capture et envoie-la ici</span></button><button type="button" id="rapX" aria-label="Fermer le rappel">×</button></div>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
   <h2 id="sht">Installer AWE Games</h2>
@@ -899,6 +918,7 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
   <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3a1 1 0 0 1 1 1v1.5A4.5 4.5 0 0 1 16.8 12 5 5 0 0 1 13 15v3h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-3a5 5 0 0 1-3.8-3A4.5 4.5 0 0 1 3 7.5V6a1 1 0 0 1 1-1h3zm10 4v3a2.5 2.5 0 0 0 2-2.5V7zM5 7v.5A2.5 2.5 0 0 0 7 10V7z"/></symbol>
 </svg>
 <script src="awe-core.js?v=8.5"></script>
+<script src="awe-retours.js?v=10.1"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1095,6 +1115,15 @@ function head(){ const L=X.level; $('me').innerHTML=C.avatarSVG(P.avatar,34)+'<i
 head();
 $('me').onclick=()=>show('vProfil');
 
+/* ---------- rappel « signale un bug » (fréquence réglée dans awe-retours.js) ---------- */
+let rapT=0; function rapOff(){ clearTimeout(rapT); $('rappel').hidden=true; }
+$('rapGo').onclick=()=>{ window.AWERetours.later(3); show('vRet'); };
+$('rapX').onclick=()=>{ window.AWERetours.later(6); rapOff(); };
+function rappel(){ if(!window.AWERetours.due())return; $('rDot').classList.add('on');
+  const go1=()=>{ if(going||!document.body.classList.contains('home'))return; if(document.querySelector('dialog[open]')||$('gs').classList.contains('on')){ rapT=setTimeout(go1,1500); return; } // attend la fin de l'écran de bienvenue
+    window.AWERetours.later(3); $('rappel').hidden=false; rapT=setTimeout(rapOff,12000); };
+  rapT=setTimeout(go1,X.fresh&&X.fresh.length?6000:2200); }
+
 /* ---------- onglets ---------- */
 const TABS=[...document.querySelectorAll('#tabs button')];
 function show(v,noScroll){
@@ -1108,6 +1137,7 @@ function show(v,noScroll){
   if(!noScroll) $('sc').scrollTop=0; try{ sessionStorage.setItem('awe.tab',v); }catch(e){}
   if(v==='vProfil'){ renderProfil(); X.markSeen(); $('pDot').classList.remove('on'); $('me').classList.remove('new'); }
   if(v==='vRank') renderRank();
+  if(v==='vRet'){ window.AWERetours.mount($('retours')); $('rDot').classList.remove('on'); rapOff(); }
   if(v==='vLib') renderLib();
   if(v==='vHome') CF.resume(); else CF.pause(); }
 TABS.filter(b=>b.dataset.v).forEach(b=>b.onclick=()=>{ tick8(); show(b.dataset.v); });
@@ -1223,7 +1253,7 @@ if(inv&&/^[A-Z0-9]{5}$/.test(inv)&&C.cloud.on()){
 /* onglet gardé au retour d'un jeu */
 let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&$(tab)&&tab!=='vJeux'?tab:'vHome',true);
 { let k=null; try{ k=sessionStorage.getItem('awe.back'); sessionStorage.removeItem('awe.back'); }catch(e){} if(k&&document.body.classList.contains('home'))unzoom(k); }
-sync();
+sync(); rappel();
 
 ;(()=>{
  const rootK=document.documentElement,modes=[...document.querySelectorAll('.modeK')];

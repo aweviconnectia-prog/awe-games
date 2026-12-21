@@ -92,11 +92,13 @@ function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns=
    +'<label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>'+rows
    +'<div class="setb"><button type="button" class="'+b1+'" id="sResume">Reprendre</button>'+btns
    +(C.rules?'<button type="button" class="'+b2+'" id="sRules">Règles du jeu</button>':'')
+   +(C.hub?'<button type="button" class="'+b2+'" id="sBug">Signaler un bug</button>':'')
    +'<button type="button" class="'+b2+'" id="sTitle">Menu principal</button><button type="button" class="'+b2+' gone" id="sHub">← AWE Games</button></div></div>';
   D.body.appendChild(panel);
   q('vM').oninput=function(){ volSet('m',this.value/100); }; q('vS').oninput=function(){ volSet('s',this.value/100); }; q('vS').onchange=function(){ if(C.testSound)C.testSound(); };
   q('sResume').onclick=close; q('sTitle').onclick=function(){ close(); if(C.onTitle)C.onTitle(); };
   if(C.rules)q('sRules').onclick=function(){ close(); rules(); };
+  if(q('sBug'))q('sBug').onclick=report;
   if(C.hub){ q('sHub').classList.remove('gone'); q('sHub').onclick=function(){ if(C.beforeLeave)C.beforeLeave(); location.replace(C.hubUrl||'../index.html'); }; }
   S.forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.onclick=function(){ s.set(!s.get()); refresh(); }; else if(s.type==='range')e.oninput=function(){ s.set(+this.value); refresh(); }; else if(s.type==='choice')e.onclick=function(){ s.next(); refresh(); }; else if(s.type==='button')e.onclick=function(){ if(s.close!==false)close(); s.action(); }; });
   panel.addEventListener('pointerdown',function(e){ if(e.target===panel)close(); }); }
@@ -109,6 +111,21 @@ function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns=
 function open(){ if(!C||!panel||isOpen)return; if(C.audioInit)C.audioInit(); isOpen=true; if(C.onPause)C.onPause(); volUI(); refresh(); panel.classList.remove('hide'); }
 function cover(b){ if(panel&&isOpen)panel.classList.toggle('hide',!!b); }
 function close(){ if(!isOpen)return; isOpen=false; panel.classList.add('hide'); if(C.onResume)C.onResume(); }
+/* ---------- retours : la page « Signaler un bug » s'ouvre par-dessus le jeu, la partie reste en pause dessous ---------- */
+var rep=null;
+function report(){ if(rep||!C)return; rep=D.createElement('iframe'); rep.id='awe-retour'; rep.title='Signaler un bug'; rep.src='../retours/index.html?jeu='+encodeURIComponent(C.id);
+  rep.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#f6f3ed;opacity:0;transition:opacity .22s'; rep.onload=function(){ if(rep)rep.style.opacity=1; }; D.body.appendChild(rep); }
+function reportClose(){ if(!rep)return; rep.remove(); rep=null; idle=0; W.focus(); }
+/* les dernières erreurs du jeu sont gardées sur le téléphone et jointes au retour */
+(function(){ var last='';
+  function log(m,src){ m=String(m||'').slice(0,300); if(!m||m===last||W.__KTEST)return; last=m; try{ var L=JSON.parse(localStorage.getItem('awe.errs')||'[]'); L.push({g:C?C.id:'',t:new Date().toISOString(),m:m,s:String(src||'').split('/').slice(-2).join('/').slice(0,90)}); localStorage.setItem('awe.errs',JSON.stringify(L.slice(-10))); }catch(e){} }
+  W.addEventListener('error',function(e){ if(e.message)log(e.message,(e.filename||'')+':'+e.lineno); });
+  W.addEventListener('unhandledrejection',function(e){ var r=e.reason; if(r&&r.name==='AbortError')return; log('Promesse : '+(r&&r.message||r),r&&r.stack?String(r.stack).split('\n')[1]:''); }); })();
+/* petit rappel en pleine partie, après 2 min 30 de jeu, au plus tous les 3 jours */
+var played=0,asked=false;
+function remind(){ if(asked||!C.hub&&!C.retours||++played<150||now()-lastTip<20)return; asked=true; try{ var r=JSON.parse(localStorage.getItem('awe.retour.jeu')||'0'); if(Date.now()-r<3*864e5)return; localStorage.setItem('awe.retour.jeu',Date.now()); }catch(e){ return; }
+  say('Quelque chose cloche ? Fais une capture d\'écran, puis Pause › Signaler un bug.'); }
+
 function rulesOpen(){ return !!box&&!box.classList.contains('off'); }
 function rules(){ if(!box)return; box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
 function rulesClose(){ box.classList.add('off'); idle=0; if(C.onResume)C.onResume(); }
@@ -117,7 +134,7 @@ function say(txt){ if(!toast)return; toast.lastChild.textContent=txt; toast.clas
 function tip(i,force){ if(!C||!C.tips||!C.tips.length||rulesOpen()||isOpen||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
 function act(){ idle=0; wait=C?C.idle||40:40; }
 function miss(n){ if(!C)return; if(++misses>=(n||3)){ misses=0; tip(); } }
-function tick(){ if(!C||!C.playing||!C.playing()||rulesOpen()||isOpen||D.hidden)return; if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
+function tick(){ if(!C||!C.playing||!C.playing()||rulesOpen()||isOpen||D.hidden)return; remind(); if(++idle>=wait){ idle=0; wait=Math.min(wait*1.6,180); tip(); } }
 
 
 /* ---------- suivi : temps de jeu par jeu, nombre de parties ouvertes, jours joués (lu par l'accueil : profil, série, succès) ---------- */
@@ -138,7 +155,7 @@ function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; var 
   addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(rulesOpen())rulesClose(); else if(isOpen)close(); else open(); } });
   D.addEventListener('visibilitychange',function(){ if(D.hidden&&!W.__KTEST&&!isOpen&&(c.pauseWhen?c.pauseWhen():(c.playing&&c.playing())))open(); }); }
 
-W.AWE={version:6,dayKey:dayKey,banner:banner,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
-  get vol(){ return {m:VOL.m,s:VOL.s}; }, get isOpen(){ return isOpen; }, get paused(){ return isOpen||rulesOpen(); },
+W.AWE={version:7,report:report,reportClose:reportClose,dayKey:dayKey,banner:banner,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
+  get vol(){ return {m:VOL.m,s:VOL.s}; }, get isOpen(){ return isOpen; }, get paused(){ return isOpen||rulesOpen()||!!rep; },
   get state(){ return {idle:idle,wait:wait,misses:misses,ti:ti,tipOn:!!toast&&!toast.classList.contains('off'),txt:toast?toast.lastChild.textContent:'',rulesOn:rulesOpen(),open:isOpen}; }};
 })();
