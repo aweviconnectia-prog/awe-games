@@ -158,6 +158,24 @@ body.kb .timer{font-size:34px}
 .board .l{display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1.5px solid var(--line2);font:700 32px Caveat;color:var(--blue)}
 .board .l b{color:var(--red)}
 .rank{font-size:16px;font-family:Kalam;color:var(--ink);opacity:.7;margin-right:10px}
+/* en ligne */
+.code{font:700 76px/1 Caveat,cursive;color:var(--red);letter-spacing:.14em;text-align:center;transform:rotate(-2deg);margin:2px 0 0}
+.codein{width:100%;height:64px;border:0;border-bottom:2.5px solid var(--ink);background:transparent;font:700 44px Caveat,cursive;color:var(--blue);letter-spacing:.2em;text-transform:uppercase;text-align:center;outline:none}
+.nmin{width:100%;height:52px;border:0;border-bottom:2px solid var(--line2);background:transparent;font:400 21px 'Playwrite FR Moderne',Caveat;color:#203c9c;outline:none}
+.or{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font:400 16px Kalam;opacity:.7}.or::before,.or::after{content:"";flex:1;border-top:1.5px dashed #23304c55}
+.lp{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line);font:400 20px 'Playwrite FR Moderne',Caveat;color:#203c9c;animation:pageIn .3s backwards}
+.lp i{font:800 12px Nunito;font-style:normal;color:#8a6408;background:#fff6c7;border:1.5px solid #b8860b;border-radius:6px;padding:1px 6px}
+.lp .me{font:700 13px Kalam;opacity:.6}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #2f8a4e33;flex:none}
+.wait{flex:1;display:grid;place-items:center;text-align:center}
+.wait .nm{font:700 46px/1.05 Caveat;color:var(--blue)}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+#stopov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#1a120c99;pointer-events:none}
+#stopov[hidden]{display:none}
+#stopov div{background:var(--paper);border:3px solid var(--red);color:var(--red);border-radius:8px;padding:14px 26px;text-align:center;transform:rotate(-5deg);font:900 44px/1 Nunito;box-shadow:0 18px 40px #000a;animation:stamp .4s cubic-bezier(.2,1.6,.4,1) both}
+#stopov small{display:block;font:700 22px Caveat;color:var(--ink);margin-top:6px}
+#stopov b{display:block;font:700 34px/1.1 Caveat;color:var(--blue)}
+.net{font:700 13px Nunito;color:var(--red);text-align:center;min-height:18px}
 /* modal */
 .modal{position:fixed;inset:0;background:#1a120ccc;display:grid;place-items:center;z-index:50;padding:18px}
 .modal[hidden]{display:none}
@@ -178,14 +196,52 @@ body.kb .timer{font-size:34px}
 
  <!-- ACCUEIL -->
  <section class="scr" id="s-home">
-  <div class="top"><span class="ver">AWE Games · v5.4</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="top"><span class="ver">AWE Games · v6.0</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h1>Petit<br>Bac</h1>
   <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
   <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
   <button class="btn" data-act="solo"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="#1f3a9a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26l3-9 13-13 6 6-13 13z"/><path d="M19 7l6 6M6 26l5-2"/></svg>Solo contre la montre<small>5 manches · dictionnaire intégré · record à battre</small></button>
   <button class="btn" data-act="potes"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="#1f3a9a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="10" r="4"/><circle cx="22" cy="11" r="3.4"/><path d="M3 27c1-6 4-9 8-9s7 3 8 9M18 20c1.2-1.4 2.6-2 4-2 3.4 0 5.6 2.6 6.4 8"/></svg>Entre potes<small>2 à 6 joueurs · on se passe le téléphone</small></button>
+  <button class="btn" data-act="online"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="#1f3a9a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="10" height="18" rx="2"/><rect x="18" y="7" width="10" height="18" rx="2"/><path d="M14 13c1.3-1 2.7-1 4 0M13 17c2-1.6 4-1.6 6 0"/></svg>En ligne<small>chacun sur son téléphone · code de groupe</small></button>
   <button class="btn" data-act="rules"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="#1f3a9a" stroke-width="2.2" stroke-linejoin="round"><path d="M16 8c-3-2-7-2.5-11-2v19c4-.5 8 0 11 2 3-2 7-2.5 11-2V6c-4-.5-8 0-11 2z"/><path d="M16 8v19"/></svg>Les règles<small>30 secondes pour tout comprendre</small></button>
   <p class="sub" id="record" style="margin-top:auto"></p>
+ </section>
+
+ <!-- EN LIGNE : ENTRÉE -->
+ <section class="scr" id="s-online" hidden>
+  <div class="top"><button class="ico" data-act="home" aria-label="Retour">←</button><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <h2>En ligne</h2>
+  <p class="sub">Chacun sur son téléphone, la même lettre pour tout le monde. Le premier qui finit crie STOP pour tous !</p>
+  <div class="cat">Ton pseudo</div>
+  <input class="nmin" id="on-name" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Ton prénom…">
+  <button class="btn blue" data-act="create" style="margin-top:16px">Créer une partie</button>
+  <div class="or">ou rejoindre avec un code</div>
+  <input class="codein" id="on-code" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" inputmode="text" placeholder="CODE">
+  <button class="btn" data-act="join" style="text-align:center">Rejoindre</button>
+  <p class="net" id="on-net"></p>
+ </section>
+
+ <!-- EN LIGNE : SALON -->
+ <section class="scr" id="s-lobby" hidden>
+  <div class="top"><button class="ico" data-act="leave" aria-label="Quitter">←</button><span class="who">Code de la partie</span><span class="sp"></span><button class="ico" data-act="share" aria-label="Partager le code">⇪</button></div>
+  <div class="code" id="lb-code">····</div>
+  <p class="sub" style="text-align:center;margin:0 0 6px">Tes potes tapent ce code dans « En ligne »</p>
+  <div class="cat" id="lb-count">Joueurs</div>
+  <div id="lb-list"></div>
+  <div id="lb-host">
+   <div class="cat">Catégories</div><div class="opts" id="lb-cats"></div>
+   <div class="cat">Chrono par manche</div><div class="opts" id="lb-times"></div>
+   <div class="cat">Manches</div><div class="opts" id="lb-rounds"></div>
+  </div>
+  <p class="sub" id="lb-guest" style="margin-top:14px"></p>
+  <p class="net" id="lb-net"></p>
+  <div class="stopwrap"><button class="btn blue" data-act="launch" id="lb-go">Lancer la partie</button></div>
+ </section>
+
+ <!-- EN LIGNE : ATTENTE -->
+ <section class="scr" id="s-wait" hidden>
+  <div class="top"><span class="who" id="wt-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="wait"><div><div class="nm dots" id="wt-msg">On ramasse les copies</div><p class="sub" id="wt-sub"></p></div></div>
  </section>
 
  <!-- RÉGLAGES DE PARTIE -->
@@ -271,6 +327,7 @@ body.kb .timer{font-size:34px}
  </section>
 </div>
 
+<div id="stopov" hidden><div><span id="so-t">STOP !</span><small id="so-by"></small><b id="so-n"></b></div></div>
 <audio id="a-music" src="audio/music.mp3" loop preload="auto"></audio>
 <script src="../awe-base.js"></script>
 
@@ -366,7 +423,7 @@ function confetti(){const cols=["#1f3a9a","#c9382a","#2f8a4e","#f2c230","#fff"];
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function home(){stopTimer();$("record").textContent=store.get("record",0)?"Ton record solo : "+store.get("record",0)+" pts":"";show("s-home")}
+function home(){stopTimer();if(ON.ch)onLeave();$("record").textContent=store.get("record",0)?"Ton record solo : "+store.get("record",0)+" pts":"";show("s-home")}
 
 /* ---------- réglages ---------- */
 function setup(mode){
@@ -394,9 +451,9 @@ function startGame(){
  S.round=0;S.used=[];S.soloRes=[];S.helpLeft=(S.mode==='potes'?S.players:[0]).map(()=>3);
  nextRound();
 }
-function nextRound(){
+function nextRound(forced){
  S.round++;
- let pool=LETTERS.filter(l=>!S.used.includes(l));S.letter=pool[Math.floor(Math.random()*pool.length)];S.used.push(S.letter);
+ let pool=LETTERS.filter(l=>!S.used.includes(l));if(!pool.length){S.used=[];pool=LETTERS}S.letter=forced||pool[Math.floor(Math.random()*pool.length)];S.used.push(S.letter);
  S.answers=[];S.turn=0;S.refused={};S.validated={};
  $("draw-round").textContent=`Manche ${S.round} / ${S.rounds}`;
  $("go-btn").hidden=true;$("draw-msg").textContent="Tirage de la lettre…";
@@ -406,7 +463,7 @@ function nextRound(){
  const H=210,total=(seq.length-1)*H,dur=reduceMotion?10:1700,t0=performance.now();let lastIdx=-1;
  const ease=t=>1-Math.pow(1-t,3.2);
  (function step(now){const t=Math.min(1,(now-t0)/dur),y=ease(t)*total;col.style.transform=`translateY(${-y}px)`;const idx=Math.floor(y/H+.5);if(idx!==lastIdx){lastIdx=idx;tick(idx>=seq.length-3);}
-  if(t<1)requestAnimationFrame(step);else{slot.hidden=true;big.textContent=S.letter;big.hidden=false;big.classList.remove("land");void big.offsetWidth;big.classList.add("land");SND.ok();buzz(25);shakeSheet();setTimeout(()=>inkBurst(big,"#1f3a9a"),60);$("draw-msg").textContent="Ta lettre est le "+S.letter;$("go-btn").hidden=false}})(t0);
+  if(t<1)requestAnimationFrame(step);else{slot.hidden=true;big.textContent=S.letter;big.hidden=false;big.classList.remove("land");void big.offsetWidth;big.classList.add("land");SND.ok();buzz(25);shakeSheet();setTimeout(()=>inkBurst(big,"#1f3a9a"),60);$("draw-msg").textContent=S.mode==="online"?"Lettre "+S.letter+" pour tout le monde… prêts ?":"Ta lettre est le "+S.letter;if(S.mode==="online")setTimeout(()=>{if(cur==="s-draw")beginTurn()},1600);else $("go-btn").hidden=false}})(t0);
 }
 function afterDraw(){if(S.mode==="potes")passScreen();else beginTurn()}
 function passScreen(){$("pass-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("pass-name").textContent=S.players[S.turn];$("pass-letter").textContent=S.letter;show("s-pass")}
@@ -414,7 +471,7 @@ function passScreen(){$("pass-round").textContent=`Manche ${S.round} / ${S.round
 let tmr=null,tLeft=0,paused=false,lastType=0,hintShown={};
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function beginTurn(){
- $("round-who").textContent=(S.mode==="potes"?S.players[S.turn]+" · ":"")+`Manche ${S.round} / ${S.rounds}`;
+ $("round-who").textContent=(S.mode==="potes"?S.players[S.turn]+" · ":S.mode==="online"?S.players[ON.me]+" · ":"")+`Manche ${S.round} / ${S.rounds}`;
  $("r-letter").textContent=S.letter;
  $("r-rows").innerHTML=S.cats.map((c,i)=>`<div class="row"><label for="in${i}">${esc(c)}</label><input id="in${i}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next" maxlength="22" placeholder="${S.letter}…"></div>`).join("");
  const ins=[...$("r-rows").querySelectorAll("input")];
@@ -426,7 +483,7 @@ function beginTurn(){
  tLeft=S.time;lastType=Date.now();S.hinted={};paused=false;drawTimer();
  show("s-round");
  if(!matchMedia("(pointer:coarse)").matches)setTimeout(()=>ins[0]&&ins[0].focus(),250);
- stopTimer();tmr=setInterval(()=>{if(paused)return;tLeft--;drawTimer();if(tLeft<=10&&tLeft>0)tick(tLeft<=3);if(tLeft<=0){endTurn(true)}},1000);
+ stopTimer();tmr=setInterval(()=>{if(paused&&S.mode!=="online")return;tLeft--;drawTimer();if(tLeft<=10&&tLeft>0)tick(tLeft<=3);if(tLeft<=0){endTurn(true)}},1000);
  updateHelp();
 }
 function stopTimer(){clearInterval(tmr);tmr=null}
@@ -454,6 +511,7 @@ function updateHelp(){const who=S.mode==="potes"?S.turn:0;const n=S.helpLeft[who
 function endTurn(timeUp){
  stopTimer();removeHint();
  const vals=[...$("r-rows").querySelectorAll("input")].map(i=>i.value.trim());
+ if(S.mode==="online"){document.activeElement&&document.activeElement.blur&&document.activeElement.blur();play("bell",.9);onSendAnswers(vals,{...S.hinted});return}
  S.answers[S.turn]={vals,left:timeUp?0:tLeft,hinted:{...S.hinted}};
  play("bell",.9);
  if(S.mode==="solo")soloCorrection();
@@ -512,6 +570,7 @@ function soloEnd(){
 
 /* ---------- correction potes ---------- */
 function voteScreen(){
+ {const sb=document.querySelector("#s-vote [data-act=score]");sb.textContent="Compter les points";sb.setAttribute("aria-disabled","false")}
  $("vote-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("vote-letter").textContent=S.letter;
  // refus auto : mauvaise lettre
  S.players.forEach((p,pi)=>S.cats.forEach((c,ci)=>{const w=S.answers[pi].vals[ci];if(w&&!startsOK(w,S.letter))S.refused[pi+"_"+ci]="no"}));
@@ -525,6 +584,7 @@ function renderVote(){
   return `<div class="pa"><span class="n">${esc(p)}</span><button class="w ${st==="no"?"no":""}" data-ref="${k}" aria-label="${esc(w)} : changer la note">${esc(w)}</button>${st==="no"?'<span class="dico" style="color:var(--red)">refusé · 0</span>':st==="near"?`<span class="dico" style="color:#2c5aa8">${nr?"≈ "+esc(pretty(nr))+" · ":"mal écrit · "}5 pts</span>`:inDict(c,w)?'<span class="dico">✓ dico</span>':""}</div>`}).join("")).join("");
 }
 function scorePotes(){
+ $("next-potes").setAttribute("aria-disabled","false");
  const gain=S.players.map(()=>0);
  S.cats.forEach((c,ci)=>{
   const ok=S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;if(!w)return null;const st=vstate(k);if(st==="no")return null;const nr=near(c,w);return{k:nr&&!inDict(c,w)?nr:norm(w),nr:st==="near"}});
@@ -540,18 +600,139 @@ function scorePotes(){
  show("s-board");if(last){setTimeout(()=>{SND.reward();confetti();buzz([30,60,30])},250)}else SND.ok();
 }
 
+
+/* ---------- en ligne (Supabase Realtime) ---------- */
+const ON={ch:null,sb:null,code:"",host:false,id:"",me:0,roster:[],inGame:false,got:{},waitT:null,stopT:null,hostSeen:false,joinT:null};
+const CL={url:"https://flionnmzsnhqkeluhwxn.supabase.co",key:"sb_publishable_xESQuHB_cXT9RWQjDYcltA_RHCRxAw4"};
+function onProfile(){let p=null;try{p=JSON.parse(localStorage.getItem("awe.profile")||"null")}catch(e){}return p||{}}
+function onId(){let id=store.get("onid","");if(!id){id=(onProfile().id||Math.random().toString(36).slice(2))+"-"+Math.random().toString(36).slice(2,6);store.set("onid",id)}return id}
+function onLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement("script");sc.src="supabase.js";sc.onload=()=>ok();sc.onerror=()=>ko(new Error("lib"));document.head.appendChild(sc)})}
+function onEnter(){if(window.AWE)AWE.first();S.mode="online";const n=store.get("onname","")||onProfile().name||"";$("on-name").value=n;$("on-code").value="";$("on-net").textContent=navigator.onLine===false?"Pas de connexion internet : le mode en ligne en a besoin.":"";show("s-online")}
+function onName(){const n=$("on-name").value.trim().slice(0,14);if(!n){toast("Choisis un pseudo");$("on-name").focus();SND.bad();return null}store.set("onname",n);return n}
+function onCreate(){const n=onName();if(!n)return;const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];onConnect(c,n,true)}
+function onJoin(){const n=onName();if(!n)return;const c=$("on-code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==4){toast("Le code fait 4 caractères");SND.bad();return}onConnect(c,n,false)}
+async function onConnect(code,name,host){
+ $("on-net").textContent="Connexion…";
+ try{await onLib()}catch(e){$("on-net").textContent="Impossible de charger le mode en ligne. Vérifie ta connexion.";return}
+ onLeave();
+ ON.sb=ON.sb||supabase.createClient(CL.url,CL.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:20}}});
+ Object.assign(ON,{code,host,id:onId(),name,inGame:false,got:{},hostSeen:host,roster:[]});
+ S.mode="online";S.cats=store.get("cats",[...DEFCATS]).filter(c=>ALLCATS.includes(c));S.time=store.get("time",90);S.rounds=store.get("onrounds",3);
+ const ch=ON.sb.channel("petitbac-"+code,{config:{broadcast:{self:false},presence:{key:ON.id}}});ON.ch=ch;
+ ch.on("broadcast",{event:"m"},({payload})=>onMsg(payload));
+ ch.on("presence",{event:"sync"},()=>onPresence());
+ ch.subscribe(async st=>{
+  if(ch!==ON.ch)return;
+  if(st==="SUBSCRIBED"){await ch.track({id:ON.id,name,host,at:Date.now()});$("on-net").textContent="";drawLobby();show("s-lobby");SND.ok();buzz(15);
+   if(!host){clearTimeout(ON.joinT);ON.joinT=setTimeout(()=>{if(ON.ch===ch&&!ON.hostSeen){toast("Aucune partie avec ce code");onLeave();onEnter()}},5000);onSend({t:"hello"})}}
+  else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"){$("on-net").textContent="Connexion impossible pour l'instant. Réessaie.";$("lb-net").textContent="Connexion perdue… on réessaie."}
+ });
+}
+function onLeave(){clearTimeout(ON.waitT);clearTimeout(ON.stopT);clearTimeout(ON.joinT);$("stopov").hidden=true;if(ON.ch){try{ON.ch.untrack();ON.sb.removeChannel(ON.ch)}catch(e){}}ON.ch=null;ON.inGame=false;ON.host=false}
+function onSend(m,noLocal){if(!ON.ch)return;m.from=ON.id;try{ON.ch.send({type:"broadcast",event:"m",payload:m})}catch(e){}if(!noLocal)onMsg(m)}
+function onPresence(){
+ if(!ON.ch)return;const st=ON.ch.presenceState();const list=[];for(const k in st){const v=st[k][0];if(v)list.push(v)}
+ list.sort((a,b)=>(b.host-a.host)||(a.at-b.at));
+ const before=ON.roster.length;ON.roster=list;
+ if(list.some(p=>p.host)){ON.hostSeen=true}
+ else if(ON.hostSeen&&!ON.host&&ON.ch){toast("L'hôte a quitté la partie");onLeave();onEnter();return}
+ if(cur==="s-lobby"){drawLobby();if(list.length>before&&before>0){SND.near();buzz(10)}}
+ // un joueur parti pendant le ramassage : ne pas l'attendre
+ if(ON.host&&cur==="s-wait")onCheckAll();
+}
+function drawLobby(){
+ $("lb-code").textContent=ON.code;
+ $("lb-count").textContent=`Joueurs · ${ON.roster.length}`;
+ $("lb-list").innerHTML=ON.roster.map(p=>`<div class="lp"><span class="dot"></span>${esc(p.name)}${p.host?" <i>hôte</i>":""}${p.id===ON.id?' <span class="me">(toi)</span>':""}</div>`).join("");
+ $("lb-host").hidden=!ON.host;
+ const go=$("lb-go");go.hidden=!ON.host;go.setAttribute("aria-disabled",ON.roster.length<2||S.cats.length<3?"true":"false");
+ go.textContent=ON.roster.length<2?"En attente d'un pote…":"Lancer la partie";
+ $("lb-guest").innerHTML=ON.host?"":`<b>${esc(S.cats.length)} catégories</b> · ${S.time===60?"1 min":S.time===90?"1 min 30":"2 min"} · ${S.rounds} manches<br><span class="dots">L'hôte va lancer la partie</span>`;
+ if(ON.host){
+  $("lb-cats").innerHTML=ALLCATS.map(c=>`<button class="chip ${S.cats.includes(c)?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  $("lb-times").innerHTML=[60,90,120].map(t=>`<button class="chip ${S.time===t?"on":""}" data-time="${t}">${t===60?"1 min":t===90?"1 min 30":"2 min"}</button>`).join("");
+  $("lb-rounds").innerHTML=[3,5,7].map(r=>`<button class="chip ${S.rounds===r?"on":""}" data-rounds="${r}">${r} manches</button>`).join("");
+ }
+}
+function onSettings(){if(S.mode!=="online"||!ON.ch)return;store.set("onrounds",S.rounds);drawLobby();if(ON.host)onSend({t:"cfg",cats:S.cats,time:S.time,rounds:S.rounds},true)}
+function onShare(){const t=`Viens jouer au Petit Bac sur AWE Games ! Code : ${ON.code}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(ON.code).then(()=>toast("Code copié"))}
+function onLaunch(){
+ if(!ON.host)return;if(ON.roster.length<2){toast("Il faut au moins 2 joueurs");return}if(S.cats.length<3){toast("Choisis au moins 3 catégories");return}
+ const players=ON.roster.map(p=>({id:p.id,name:p.name}));
+ const pool=[...LETTERS].sort(()=>Math.random()-.5).slice(0,S.rounds);
+ onSend({t:"start",players,cats:S.cats,time:S.time,rounds:S.rounds,letters:pool});
+}
+function onNextRound(){onSend({t:"round",n:S.round+1,letter:S.letters[S.round]})}
+function onStop(){
+ const ins=[...$("r-rows").querySelectorAll("input")];
+ if(ins.some(i=>!i.value.trim())){toast("Remplis toutes les lignes pour crier STOP");SND.bad();shakeSheet();return}
+ onSend({t:"stop",by:S.players[ON.me],n:S.round});
+}
+function onSendAnswers(vals,hinted){
+ $("wt-round").textContent=`Manche ${S.round} / ${S.rounds}`;$("wt-msg").textContent="On ramasse les copies";$("wt-sub").textContent="";show("s-wait");
+ onSend({t:"ans",n:S.round,vals,hinted});
+}
+function onCheckAll(){
+ const alive=new Set(ON.roster.map(p=>p.id));
+ const need=S.pids.filter(id=>alive.has(id));
+ if(need.every(id=>ON.got[id]))onCollect();
+}
+function onCollect(){
+ if(!ON.host||ON.collected===S.round)return;ON.collected=S.round;clearTimeout(ON.waitT);
+ const answers=S.pids.map(id=>ON.got[id]||{vals:S.cats.map(()=>""),hinted:{}});
+ onSend({t:"corr",n:S.round,answers});
+}
+function onMsg(m){
+ if(!m||!m.t)return;
+ switch(m.t){
+  case"hello":if(ON.host){onSend({t:"cfg",cats:S.cats,time:S.time,rounds:S.rounds},true);if(ON.inGame)onSend({t:"busy"},true)}break;
+  case"busy":if(!ON.inGame){$("lb-guest").innerHTML=`<span class="dots">Une manche est en cours, tu joueras à la prochaine partie</span>`}break;
+  case"cfg":if(!ON.host){S.cats=m.cats;S.time=m.time;S.rounds=m.rounds;if(cur==="s-lobby")drawLobby()}break;
+  case"start":{
+   const me=m.players.findIndex(p=>p.id===ON.id);if(me<0){if(cur==="s-lobby")$("lb-guest").innerHTML=`<span class="dots">Une manche est en cours, tu joueras à la prochaine partie</span>`;return}
+   ON.inGame=true;ON.collected=0;ON.me=me;S.pids=m.players.map(p=>p.id);S.players=m.players.map(p=>p.name);S.scores=S.players.map(()=>0);
+   S.cats=m.cats;S.time=m.time;S.rounds=m.rounds;S.letters=m.letters;S.round=0;S.used=[];S.helpLeft=[3];
+   if(window.AWE)AWE.first();
+   ON.got={};nextRound(S.letters[0]);break}
+  case"round":if(!ON.inGame)return;ON.got={};S.round=m.n-1;nextRound(m.letter);break;
+  case"stop":{
+   if(!ON.inGame||m.n!==S.round||cur!=="s-round"||ON.stopT)return;
+   const mine=m.from===ON.id;
+   $("so-by").textContent=mine?"Tu as crié STOP":`${m.by} a tout rempli !`;$("so-n").textContent=mine?"":"5 s pour finir";$("stopov").hidden=false;
+   play("bell",.9);buzz([40,40,40]);shakeSheet();
+   if(mine){ON.stopT=setTimeout(()=>{$("stopov").hidden=true;ON.stopT=null;if(cur==="s-round")endTurn(false)},900);break}
+   tLeft=Math.min(tLeft,5);drawTimer();
+   ON.stopT=setTimeout(()=>{$("stopov").hidden=true;ON.stopT=null},1300);
+   break}
+  case"ans":if(!ON.host||m.n!==S.round)return;ON.got[m.from]={vals:m.vals,hinted:m.hinted||{}};
+   if(cur==="s-wait"){$("wt-sub").textContent=`${Object.keys(ON.got).length} / ${S.pids.length} copies`}
+   clearTimeout(ON.waitT);ON.waitT=setTimeout(onCollect,7000);onCheckAll();break;
+  case"corr":if(!ON.inGame||m.n!==S.round)return;clearTimeout(ON.stopT);ON.stopT=null;$("stopov").hidden=true;stopTimer();
+   S.answers=m.answers;S.refused={};voteScreen();
+   const sb=document.querySelector("#s-vote [data-act=score]");sb.textContent=ON.host?"Compter les points":"L'hôte compte les points…";sb.setAttribute("aria-disabled",ON.host?"false":"true");
+   break;
+  case"ref":if(!ON.inGame||cur!=="s-vote")return;S.refused[m.k]=m.v;({ok:SND.ok,near:SND.near,no:SND.bad})[m.v]();renderVote();toast(`${m.by} a changé une note`);break;
+  case"score":if(!ON.inGame)return;S.refused=m.refused||S.refused;scorePotes();
+   {const nb=$("next-potes");const last=S.round>=S.rounds;nb.textContent=ON.host?(last?"Retour au salon":"Manche suivante"):"L'hôte lance la suite…";nb.setAttribute("aria-disabled",ON.host?"false":"true")}
+   break;
+  case"lobby":ON.inGame=false;stopTimer();$("stopov").hidden=true;S.mode="online";drawLobby();show("s-lobby");break;
+ }
+}
+document.addEventListener("input",e=>{if(e.target.id==="on-code"){const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);if(v!==e.target.value)e.target.value=v}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="on-code")onJoin()});
+
 /* ---------- menu ---------- */
 function openMenu(){if(window.AWE)AWE.open()}
 function closeMenu(){if(window.AWE&&AWE.isOpen)AWE.close()}
 
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act],[data-cat],[data-time],[data-rounds],[data-rm],[data-val],[data-ref]");if(!b)return;
- if(b.dataset.cat){const c=b.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c];S.cats=ALLCATS.filter(x=>S.cats.includes(x));store.set("cats",S.cats);drawSetup();return}
- if(b.dataset.time){S.time=+b.dataset.time;store.set("time",S.time);drawSetup();return}
- if(b.dataset.rounds){S.rounds=+b.dataset.rounds;drawSetup();return}
+ if(b.dataset.cat){const c=b.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c];S.cats=ALLCATS.filter(x=>S.cats.includes(x));store.set("cats",S.cats);drawSetup();onSettings();return}
+ if(b.dataset.time){S.time=+b.dataset.time;store.set("time",S.time);drawSetup();onSettings();return}
+ if(b.dataset.rounds){S.rounds=+b.dataset.rounds;drawSetup();onSettings();return}
  if(b.dataset.rm){S.players.splice(+b.dataset.rm,1);store.set("players",S.players);drawSetup();return}
  if(b.dataset.val){const ok=b.dataset.v==="1";S.validated[+b.dataset.val]=ok;(ok?SND.near:SND.bad)();buzz(12);renderSolo(false);return}
- if(b.dataset.ref){const k=b.dataset.ref;const cyc={ok:"near",near:"no",no:"ok"};S.refused[k]=cyc[vstate(k)];({ok:SND.ok,near:SND.near,no:SND.bad})[S.refused[k]]();buzz(12);renderVote();return}
+ if(b.dataset.ref){const k=b.dataset.ref;const cyc={ok:"near",near:"no",no:"ok"};S.refused[k]=cyc[vstate(k)];({ok:SND.ok,near:SND.near,no:SND.bad})[S.refused[k]]();buzz(12);renderVote();if(S.mode==="online")onSend({t:"ref",k,v:S.refused[k],by:S.players[ON.me]},true);return}
  switch(b.dataset.act){
   case"solo":closeMenu();setup("solo");break;
   case"potes":setup("potes");break;
@@ -561,11 +742,17 @@ document.addEventListener("click",e=>{
   case"start":startGame();break;
   case"go":afterDraw();break;
   case"turn":beginTurn();break;
-  case"stop":endTurn(false);break;
+  case"stop":if(S.mode==="online")onStop();else endTurn(false);break;
   case"help":useHelp();break;
   case"nextsolo":nextSolo();break;
-  case"score":scorePotes();break;
-  case"nextpotes":if(S.round>=S.rounds)setup("potes");else nextRound();break;
+  case"score":if(S.mode==="online"){if(ON.host)onSend({t:"score",refused:S.refused});else toast("C'est l'hôte qui compte les points")}else scorePotes();break;
+  case"nextpotes":if(S.mode==="online"){if(!ON.host){toast("On attend l'hôte…");break}if(S.round>=S.rounds)onSend({t:"lobby"});else onNextRound()}else if(S.round>=S.rounds)setup("potes");else nextRound();break;
+  case"online":onEnter();break;
+  case"create":onCreate();break;
+  case"join":onJoin();break;
+  case"leave":onLeave();home();break;
+  case"share":onShare();break;
+  case"launch":onLaunch();break;
   case"menu":openMenu();break;
 
  }
@@ -576,8 +763,8 @@ if(window.visualViewport){const vv=visualViewport;const touch=matchMedia("(point
 document.addEventListener("pointerdown",e=>{if(e.target.closest(".chip,.vbtn,.ico"))SND.tapIn()});
 let HUB=false;try{HUB=location.hash==="#awe"||/\/petitbac\/(index\.html)?$/.test(location.pathname)}catch(e){}
 AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
- playing:()=>cur==="s-round"&&!AWE.paused,
- isTitle:()=>cur==="s-home"||cur==="s-setup",
+ playing:()=>cur==="s-round"&&!AWE.paused&&S.mode!=="online",
+ isTitle:()=>cur==="s-home"||cur==="s-setup"||cur==="s-online",
  onTitle:()=>home(),
  onPause:()=>{paused=true},onResume:()=>{paused=false},
  onVolume:()=>setMusic(),testSound:()=>SND.ok(),
@@ -587,6 +774,7 @@ AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
   "Tout rempli ? Appuie sur <b>STOP</b> : en solo, les secondes gagnées rapportent un bonus de rapidité.",
   "<b>Solo</b> : mot reconnu 10 pts · presque bien écrit 5 pts · mot inconnu que tu valides toi-même 10 pts. Bats ton record en 5 manches.",
   "<b>Aide</b> : le bouton ampoule souffle un début de mot (3 par partie), mais la ligne aidée vaut 5 pts max.",
+  "<b>En ligne</b> : l'un crée la partie, les autres tapent son code. Tout le monde a la même lettre en même temps ; quand quelqu'un a tout rempli et crie <b>STOP</b>, il reste 5 secondes aux autres. Ensuite on corrige ensemble : chacun peut contester un mot.",
   "<b>Entre potes</b> : chacun joue la même lettre à son tour, puis on corrige ensemble. Mot unique 10 pts, en double 5, mal écrit 5, refusé 0."],
  tips:["Bloqué sur une ligne ? Passe à la suivante et reviens-y, ou touche l'ampoule pour un indice (la ligne vaudra 5 pts max).","Les mots courants suffisent : le plus important est de remplir toutes les lignes.","En solo, le bonus de rapidité ne compte que si toutes tes réponses sont bonnes."],
  theme:{bg:"#f7f3ea",fg:"#23304c",ac:"#1f3a9a",on:"#fff",line:"rgba(31,58,154,.35)",r:"6px",top:90},
