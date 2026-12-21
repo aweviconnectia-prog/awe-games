@@ -154,7 +154,8 @@ body.kb .timer{font-size:34px}
 .pa .w{flex:1;font:400 19px 'Playwrite FR Moderne',Caveat;color:#203c9c;background:none;border:0;text-align:left;min-height:44px;padding:0}
 .pa .w.no{color:#9aa3b8;text-decoration:line-through var(--red) 3px}
 .pa .w.empty{color:#9aa3b8;font-family:Kalam;font-size:15px;display:flex;align-items:center}
-.dico{font-size:13px;color:var(--green)}
+.dico{flex:none;max-width:120px;text-align:right;line-height:1.2;font-size:13px;color:var(--green)}
+.pa .w{min-width:0;overflow-wrap:anywhere}
 .board .l{display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1.5px solid var(--line2);font:700 32px Caveat;color:var(--blue)}
 .board .l b{color:var(--red)}
 .rank{font-size:16px;font-family:Kalam;color:var(--ink);opacity:.7;margin-right:10px}
@@ -197,7 +198,7 @@ body.kb .timer{font-size:34px}
 
  <!-- ACCUEIL -->
  <section class="scr" id="s-home">
-  <div class="top"><span class="ver">AWE Games · v6.1</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
+  <div class="top"><span class="ver">AWE Games · v6.2</span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h1>Petit<br>Bac</h1>
   <p class="sub">Une lettre, des catégories, un chrono.<br>Le premier qui crie <b>STOP</b>…</p>
   <div class="doodle" style="margin:0 0 6px;font-size:22px">M → Mathis, Maroc, Marmotte…</div>
@@ -294,7 +295,7 @@ body.kb .timer{font-size:34px}
  <section class="scr corr" id="s-corr" hidden>
   <div class="top"><span class="who" id="corr-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h2>Correction · <span id="corr-letter"></span></h2>
-  <p class="sub" id="corr-note">Vert : mot reconnu (10). Bleu : presque bien écrit (5). Orange : mot inconnu, à toi de jurer qu'il existe (10). ✗ pour refuser.</p>
+  <p class="sub" id="corr-note">Vert : mot reconnu (10). Bleu : presque bien écrit (5). Orange : mot inconnu ou hors catégorie, ✓ si tu jures qu'il est bon (10). ✗ pour refuser.</p>
   <div class="total"><span id="c-bonus"></span><span id="c-total"></span></div>
   <div class="rows" id="c-rows"></div>
   <div class="stopwrap"><button class="btn blue" data-act="nextsolo" id="next-solo">Manche suivante</button></div>
@@ -304,7 +305,7 @@ body.kb .timer{font-size:34px}
  <section class="scr" id="s-vote" hidden>
   <div class="top"><span class="who" id="vote-round"></span><span class="sp"></span><button class="ico" data-act="menu" aria-label="Menu">≡</button></div>
   <h2>Correction · <span id="vote-letter"></span></h2>
-  <p class="sub">Touchez un mot pour changer sa note : bon → mal écrit (5) → refusé. Mot unique : 10 pts · en double : 5 pts.</p>
+  <p class="sub">Vert : reconnu. <span style="color:#c97a12">Orange : inconnu, 0 pt tant que personne ne le valide.</span> Touchez un mot pour changer sa note. Mot unique 10 pts · en double 5.</p>
   <div id="v-list"></div>
   <div class="stopwrap"><button class="btn blue" data-act="score">Compter les points</button></div>
  </section>
@@ -359,6 +360,10 @@ const inDict=(cat,w)=>{const n=norm(w);if(!n||!DICT[cat]||!DICT[cat].size)return
 function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 const NONEAR=new Set(["Prénom"]);
 const NOUNCATS=new Set(["Animal","Métier","Fruit / légume","Objet","Sport","Couleur"]);
+/* catégorie ouverte : un vrai nom commun suffit, sauf s'il appartient clairement à une autre catégorie (Jaguar n'est pas un objet) */
+const OPENCATS=new Set(["Objet"]);
+const otherCat=(c,w)=>["Prénom","Pays","Ville","Animal","Métier","Fruit / légume","Célébrité"].some(k=>k!==c&&inDict(k,w));
+const openOK=(c,w)=>OPENCATS.has(c)&&isWord(w)&&!otherCat(c,w);
 const isWord=w=>{const n=norm(w);return LEX.has(n)||(n.length>3&&/[sx]$/.test(n)&&LEX.has(n.slice(0,-1)))};
 const near=(cat,w)=>{const n=norm(w);const S=DICT[cat];if(NONEAR.has(cat)||!n||!S||!S.size||n.length<4)return null;if(isWord(w))return null;const tol=n.length<=6?1:2;let best=null,bd=1e9;for(const d of S){if(d[0]!==n[0]||Math.abs(d.length-n.length)>tol)continue;const x=lev(n,d);if(x>tol)continue;let pre=0;while(pre<d.length&&d[pre]===n[pre])pre++;const sc=x*100-pre*3-(d.slice(-2)===n.slice(-2)?0:-5)+Math.abs(d.length-n.length);if(sc<bd){bd=sc;best=d}}return best};
 const pretty=d=>d.charAt(0).toUpperCase()+d.slice(1);
@@ -526,7 +531,7 @@ function soloPts(){
   const v=S.validated[i],cap=S.hinted[i]?5:10;let r;
   if(v===false)r={w,st:"refus",p:0};
   else if(inDict(c,w))r={w,st:"ok",p:10};
-  else if(NOUNCATS.has(c)&&isWord(w))r={w,st:"existe",p:10};
+  else if(openOK(c,w))r={w,st:"existe",p:10};
   else{const nr=near(c,w);if(nr&&v!==true)r={w,st:"proche",p:5,nr};else r={w,st:v===true?"perso":"?",p:v===true?10:0}}
   if(r.p>cap){r.p=cap;r.aid=1}return r});
  res.forEach(r=>pts+=r.p);
@@ -578,17 +583,17 @@ function voteScreen(){
  renderVote();show("s-vote");
 }
 function sameWord(k){const [pi,ci]=k.split("_").map(Number);const n=norm(S.answers[pi].vals[ci]||"");return S.players.map((_,j)=>j+"_"+ci).filter(x=>{const [a]=x.split("_").map(Number);return norm(S.answers[a].vals[ci]||"")===n})}
-function vstate(k){const [pi,ci]=k.split("_").map(Number);const w=S.answers[pi].vals[ci];if(S.refused[k]===true)return "no";if(typeof S.refused[k]==="string")return S.refused[k];if(!inDict(S.cats[ci],w)&&near(S.cats[ci],w))return "near";return "ok"}
+function vstate(k){const [pi,ci]=k.split("_").map(Number);const w=S.answers[pi].vals[ci];if(S.refused[k]===true)return "no";if(typeof S.refused[k]==="string")return S.refused[k];const c=S.cats[ci];if(inDict(c,w)||openOK(c,w))return "ok";if(near(c,w))return "near";return "unk"}
 function renderVote(){
  $("v-list").innerHTML=S.cats.map((c,ci)=>`<div class="cat">${esc(c)}</div>`+S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;
   if(!w)return `<div class="pa"><span class="n">${esc(p)}</span><span class="w empty">rien écrit</span></div>`;
   const st=vstate(k),nr=near(c,w);
-  return `<div class="pa"><span class="n">${esc(p)}</span><button class="w ${st==="no"?"no":""}" data-ref="${k}" aria-label="${esc(w)} : changer la note">${esc(w)}</button>${st==="no"?`<span class="dico" style="color:var(--red)">${S.refBy[k]==="#lettre"?"pas un "+S.letter:S.refBy[k]?"refusé par "+esc(S.refBy[k]):"refusé"} · 0</span>`:st==="near"?`<span class="dico" style="color:#2c5aa8">${nr?"≈ "+esc(pretty(nr))+" · ":"mal écrit · "}5 pts</span>`:inDict(c,w)?'<span class="dico">✓ dico</span>':""}</div>`}).join("")).join("");
+  return `<div class="pa"><span class="n">${esc(p)}</span><button class="w ${st==="no"?"no":""}" ${st==="unk"?'style="color:#c97a12"':""} data-ref="${k}" aria-label="${esc(w)} : changer la note">${esc(w)}</button>${st==="no"?`<span class="dico" style="color:var(--red)">${S.refBy[k]==="#lettre"?"pas un "+S.letter:S.refBy[k]?"refusé par "+esc(S.refBy[k]):"refusé"} · 0</span>`:st==="near"?`<span class="dico" style="color:#2c5aa8">${nr?"≈ "+esc(pretty(nr))+" · ":"mal écrit · "}5 pts</span>`:st==="unk"?'<span class="dico" style="color:#c97a12">à valider · 0</span>':S.refBy[k]&&S.refused[k]==="ok"?`<span class="dico">validé par ${esc(S.refBy[k])}</span>`:inDict(c,w)?'<span class="dico">✓ dico</span>':'<span class="dico">✓ mot français</span>'}</div>`}).join("")).join("");
 }
 function potesGains(){
  const gain=S.players.map(()=>0);
  S.cats.forEach((c,ci)=>{
-  const ok=S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;if(!w)return null;const st=vstate(k);if(st==="no")return null;const nr=near(c,w);return{k:nr&&!inDict(c,w)?nr:norm(w),nr:st==="near"}});
+  const ok=S.players.map((p,pi)=>{const w=S.answers[pi].vals[ci];const k=pi+"_"+ci;if(!w)return null;const st=vstate(k);if(st==="no"||st==="unk")return null;const nr=near(c,w);return{k:nr&&!inDict(c,w)?nr:norm(w),nr:st==="near"}});
   ok.forEach((o,pi)=>{if(!o)return;const dup=ok.filter(x=>x&&x.k===o.k).length>1;let g=o.nr?5:dup?5:10;if(S.answers[pi].hinted&&S.answers[pi].hinted[ci])g=Math.min(g,5);gain[pi]+=g});
  });
  return gain}
@@ -737,7 +742,7 @@ document.addEventListener("click",e=>{
  if(b.dataset.rounds){S.rounds=+b.dataset.rounds;drawSetup();onSettings();return}
  if(b.dataset.rm){S.players.splice(+b.dataset.rm,1);store.set("players",S.players);drawSetup();return}
  if(b.dataset.val){const ok=b.dataset.v==="1";S.validated[+b.dataset.val]=ok;(ok?SND.near:SND.bad)();buzz(12);renderSolo(false);return}
- if(b.dataset.ref){const k=b.dataset.ref;const cyc={ok:"near",near:"no",no:"ok"};const v=cyc[vstate(k)];const ks=sameWord(k);const by=S.mode==="online"?S.players[ON.me]:"";ks.forEach(x=>{S.refused[x]=v;S.refBy[x]=by});({ok:SND.ok,near:SND.near,no:SND.bad})[v]();buzz(12);renderVote();if(S.mode==="online")onSend({t:"ref",ks,v,by},true);return}
+ if(b.dataset.ref){const k=b.dataset.ref;const cyc={unk:"ok",ok:"near",near:"no",no:"ok"};const v=cyc[vstate(k)];const ks=sameWord(k);const by=S.mode==="online"?S.players[ON.me]:"";ks.forEach(x=>{S.refused[x]=v;S.refBy[x]=by});({ok:SND.ok,near:SND.near,no:SND.bad})[v]();buzz(12);renderVote();if(S.mode==="online")onSend({t:"ref",ks,v,by},true);return}
  switch(b.dataset.act){
   case"solo":closeMenu();setup("solo");break;
   case"potes":setup("potes");break;
