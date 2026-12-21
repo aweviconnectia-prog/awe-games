@@ -19,3 +19,10 @@ Jouer : https://aweviconnectia-prog.github.io/awe-games/
 - **`awe-retours.js`** : formulaire bug / idée / message (4 fichiers, 50 Mo chacun), tutoriel et rappel tous les 3 jours. Affiché dans l'onglet Retours de l'accueil et, par-dessus un jeu en pause, via `retours/`.
 - **Base** : exécuter `supabase/retours.sql` une fois AVANT de publier. Les joueurs ne peuvent qu'envoyer.
 - **Boîte** : `retours/boite.html`, avec la clé de Clément (seule son empreinte est dans le dépôt).
+
+## Casse-tête classiques (v11)
+
+- `2048/` (machine 70s), `sudoku/` (jardin zen), `morpion/` (mercerie), `motscroises/` (métro d'antan).
+- Sudoku, Morpion et Mots croisés partagent la mécanique de **`kit/`** (`kit.js`, `kit.css`), sans aucun habillage.
+- **Règle de Clément : chaque jeu garde un univers unique** (décor, polices, sons, musique), même au sein d'une famille.
+- Les affiches de ces quatre jeux sont provisoires (composées avec les décors des jeux).

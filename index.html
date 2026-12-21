@@ -908,7 +908,7 @@ body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · v10.2</footer>
+    <footer id="ver">AWE.GAMES · v11.0</footer>
   </main>
 </div></div>
 
@@ -979,8 +979,10 @@ const DESC={astromine:'Mine, vends, automatise : bâtis ta base lunaire et vise 
   maquette:'Un trou noir dans une ville miniature : avale tout ce qui passe.',argile:'Façonne des poteries sur le tour pour honorer les commandes.',
   ricochet:'Dessine des rampes de lumière pour guider la bille jusqu\'au bocal.',lumen:'Libère les flèches de néon dans le bon ordre, jusqu\'au cube 3D.',
   petitbac:'Une lettre, un chrono : trouve un mot par catégorie, seul ou entre potes.',megajump:'Saute du sol jusqu\'aux étoiles en raflant les pièces, sans toucher les orages.',
-  helios:'Quatre flippers à débloquer : Soleil, abysses, horlogerie et club de nuit.'};
-const AMB={"astromine": "#4fb3f2", "karcher": "#f2893a", "prisme": "#6a5cf5", "elixir": "#a15cf2", "maquette": "#e8935a", "argile": "#e3975e", "ricochet": "#f24fa8", "lumen": "#32c8e8", "petitbac": "#e0a05c","megajump": "#9b6bff","helios": "#f2552a"};            // couleur dominante de chaque affiche (calculée à la fabrication des affiches)
+  helios:'Quatre flippers à débloquer : Soleil, abysses, horlogerie et club de nuit.',
+  g2048:'Glisse, fusionne et fais claquer les volets jusqu\'à 2048.',sudoku:'Pose tes galets dans un jardin zen, de facile à expert.',
+  morpion:'Croix brodées contre boutons cousus, avec un mode où les pions disparaissent.',motscroises:'36 grilles sur 6 lignes de métro, une station à la fois.'};
+const AMB={"astromine": "#4fb3f2", "karcher": "#f2893a", "prisme": "#6a5cf5", "elixir": "#a15cf2", "maquette": "#e8935a", "argile": "#e3975e", "ricochet": "#f24fa8", "lumen": "#32c8e8", "petitbac": "#e0a05c","megajump": "#9b6bff","helios": "#f2552a","g2048": "#e2643c","sudoku": "#b99a55","morpion": "#eba92c","motscroises": "#2f62c4"};            // couleur dominante de chaque affiche (calculée à la fabrication des affiches)
 const poster=k=>'img/poster/'+k+'.jpg', ambImg=k=>'img/poster/'+k+'-amb.jpg', ambCol=k=>AMB[k]||G[k].dot||'#3a6cff';
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tick8=()=>{ if(REDUCE||document.documentElement.classList.contains('night'))return;try{ if(navigator.vibrate)navigator.vibrate(8); }catch(e){} };

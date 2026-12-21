@@ -36,7 +36,11 @@ var G={
   lumen:{genre:'Casse-tête',name:'LUMEN',title:'Lumen',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'},
   megajump:{genre:'Arcade · Saut',name:'MEGA JUMP',title:'Mega Jump',sub:'Du sol aux étoiles',short:'Saut infini',c:'#9B6BFF',url:'megajump/index.html#awe'},
   helios:{genre:'Arcade · Flipper',name:'HÉLIOS',title:'Hélios',sub:'Flipper · 4 tables',short:'Flipper',c:'#FF6A2B',url:'helios/index.html#awe'},
-  petitbac:{genre:'Jeu de mots',name:'PETIT BAC',title:'Petit Bac',sub:'Une lettre, un chrono',short:'Jeu de mots',c:'#1F3A9A',url:'petitbac/index.html#awe'}};
+  petitbac:{genre:'Jeu de mots',name:'PETIT BAC',title:'Petit Bac',sub:'Une lettre, un chrono',short:'Jeu de mots',c:'#1F3A9A',url:'petitbac/index.html#awe'},
+  g2048:{genre:'Casse-tête',name:'2048',title:'2048',sub:'Volets mécaniques',short:'Fusion',c:'#E2431E',url:'2048/index.html#awe'},
+  sudoku:{genre:'Casse-tête',name:'SUDOKU',title:'Sudoku',sub:'Jardin zen',short:'Jardin zen',c:'#5F7A3A',url:'sudoku/index.html#awe'},
+  morpion:{genre:'Casse-tête',name:'MORPION',title:'Morpion',sub:'Croix et boutons',short:'Mercerie',c:'#E3A32B',url:'morpion/index.html#awe'},
+  motscroises:{genre:'Jeu de mots',name:'MOTS CROISÉS',title:'Mots croisés',sub:'Prochaine station',short:'Métro',c:'#123C86',url:'motscroises/index.html#awe'}};
 var ALL=Object.keys(G);
 
 /* ---------- lecture des sauvegardes : progression affichée, étoiles AWE, record, « parfaits » (niveaux à 3 étoiles) ---------- */
@@ -55,6 +59,10 @@ function read(){
   if((s=J('pleinciel.v1'))&&s.best>0){ R.megajump.prog='Record · '+Math.round(s.best)+' m'; R.megajump.best=Math.round(s.best); R.megajump.stars=steps(s.best,[100,250,500,1000,2000,3500,5000,8000]); R.megajump.max=8; }
   if((s=J('helios.save'))){ var ft=s.tables||{helios:{best:s.best}},fb=0; Object.keys(ft).forEach(function(k){ var v=ft[k]&&ft[k].best||0; fb=Math.max(fb,v); R.helios.stars+=steps(v,[500000,1000000,2000000,4000000,8000000,15000000,30000000,60000000]); }); if(fb>0){ R.helios.prog='Record · '+fmt(fb)+' pts'; R.helios.best=fb; } R.helios.max=32; }
   if((s=J('lumen_settings'))){ if(s.level>1)R.lumen.prog='Niveau '+s.level+(s.lumens?' · '+s.lumens+' lumens':''); R.lumen.stars=sum(s.stars); R.lumen.perfect=Object.values(s.stars||{}).filter(function(v){ return v>=3; }).length; R.lumen.best=s.level; }
+  if((s=J('g2048.save'))&&(s.best>0||s.run)){ R.g2048.prog=s.run?'En cours · '+fmt(s.run.score)+' pts':'Record · '+fmt(s.best)+' pts'; R.g2048.best=s.best; R.g2048.stars=steps(s.top||0,[128,256,512,1024,2048,4096,8192]); R.g2048.max=7; }
+  if((s=J('sudoku.save'))&&s.done){ var sn=sum(s.done); if(s.run)R.sudoku.prog='Grille en cours'; else if(sn>0)R.sudoku.prog=sn+(sn>1?' grilles terminées':' grille terminée'); R.sudoku.stars=sum(s.stars); R.sudoku.max=12; R.sudoku.best=sn||null; R.sudoku.perfect=(s.stars||[]).filter(function(v){ return v>=3; }).length; }
+  if((s=J('morpion.save'))&&s.win){ var mw=sum(s.win); if(mw>0){ R.morpion.prog=mw+(mw>1?' matchs gagnés':' match gagné'); R.morpion.best=mw; } R.morpion.stars=s.win.reduce(function(a,v,i){ return a+steps(v,i<2?[1,5]:[1,3]); },0); R.morpion.max=6; }
+  if((s=J('motscroises.save'))&&s.done){ var ma=[].concat.apply([],s.done),mn=ma.filter(Boolean).length; if(mn>0||s.run)R.motscroises.prog=mn>0?'Station '+mn+' sur 36':'Grille en cours'; R.motscroises.stars=sum(ma); R.motscroises.max=108; R.motscroises.best=mn||null; R.motscroises.perfect=ma.filter(function(v){ return v>=3; }).length; }
   return R;
 }
 

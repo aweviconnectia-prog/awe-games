@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f2eee2">
+<title>Mots croisés</title>
+<meta name="claude:search" content="Jeu de mots croisés en français dans une station de métro parisien d'antan : murs de carreaux blancs, plaque émaillée bleue, clavier de faïence, ticket poinçonné. 36 grilles réparties sur 6 lignes à thème, avec indices. Casse-tête de la collection AWE Games.">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="metro.css">
+</head>
+<body>
+<div id="case"><main id="app">
+  <div id="top"><button id="bMenu" aria-label="Pause et menu"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="3" width="5" height="18" rx="1.6"/><rect x="14" y="3" width="5" height="18" rx="1.6"/></svg></button><div class="pl"><span class="nb" id="gL"></span><b id="gS"></b></div></div>
+  <div id="tray"><div id="well" role="grid" aria-label="Grille de mots croisés"></div></div>
+  <div id="msg" role="status"></div>
+  <div id="clue" class="em"><button id="bP" aria-label="Mot précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="ct" aria-live="polite"></div><button id="bN" aria-label="Mot suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="kb"></div>
+</main></div>
+<section class="scr" id="title">
+  <div id="hero"><h1>Mots<br> croisés</h1></div>
+  <div id="ln" aria-label="Ligne"></div>
+  <div id="plan" class="em"><p id="pT"></p><div id="st"></div></div>
+  <div class="stack"><button class="btn v xl" id="bPlay"><span></span></button></div>
+  <button class="lnk gone" id="bHub">Retour à AWE Games</button>
+</section>
+<section id="end" class="hide" role="dialog" aria-modal="true" aria-labelledby="eT"></section>
+<div id="doors" aria-hidden="true"><div class="l"></div><div class="r"></div></div>
+<script src="../awe-base.js"></script>
+<script src="../kit/kit.js"></script>
+<script src="grilles.js"></script>
+<script>
+'use strict';
+const {$,play,vib,msg}=K,KEY='motscroises.save',N=9;
+const LI=[['À table','#e4572e',['Croûton','Place du Marché','Four-Saint-Pain','Pont-l\'Épice','Porte Cuillère','Grand Banquet']],['Grand air','#2f8f4e',['Bois-Joli','Mare aux Canards','Col du Loup','Vieux Chêne','Les Marguerites','Pleine Lune']],['En voyage','#2673d1',['Embarcadère','Porte du Large','Boussole','Mille Bornes','Bout du Quai','Tour du Monde']],['En scène','#8a4fbf',['Lever de rideau','Trois Coups','Contrebasse','Place des Clowns','Grand Écran','Rappel']],['Corps et sciences','#0f8f92',['Bon Pied','Bon Oeil','Les Aimants','Quai des Planètes','Eurêka','Deux et Deux']],['À la maison','#b97a08',['Paillasson','Coin du Feu','Porte-Manteau','La Boîte à Clous','Oncle et Tante','Bonne Nuit']]];
+const SV=K.load(KEY,{l:0,done:LI.map(()=>[0,0,0,0,0,0]),run:null});
+const S={mode:'title',l:0,s:0,W:[],sol:[],num:[],v:[],ok:[],at:[],sel:0,d:0,hint:3,t:0,found:0,over:false,busy:false};
+const live=()=>S.mode==='play'&&!S.over&&!S.busy&&!AWE.paused;
+function persist(){ if(S.mode==='play')SV.run=S.over?null:{l:S.l,s:S.s,v:S.v,ok:S.ok,hint:S.hint,t:S.t}; K.save(KEY,SV); }
+const cs=w=>[...w[0]].map((_,k)=>(w[2]+(w[4]?k:0))*N+w[3]+(w[4]?0:k));
+
+/* ---------- plateau ---------- */
+const cells=[]; for(let i=0;i<81;i++){ const c=document.createElement('div'); c.className='c gone'; c.onclick=()=>tap(i); $('well').appendChild(c); cells.push(c); }
+function layout(B){ const W=B*16/18,e=W*.022,g=2,s=(W-2*e-8*g)/9; cells.forEach((c,i)=>{ c.style.left=e+(i%9)*(s+g)+'px'; c.style.top=e+(i/9|0)*(s+g)+'px'; c.style.width=c.style.height=s+'px'; c.style.fontSize=s*.66+'px'; c.style.setProperty('--n',Math.max(8.5,s*.25)+'px'); }); document.documentElement.style.setProperty('--K',Math.min(innerWidth-16,460)+'px'); }
+function build(l,s){ S.l=l; S.s=s; S.W=LIGNES[l][s].slice().sort((a,b)=>a[4]-b[4]||a[2]*9+a[3]-b[2]*9-b[3]); S.sol=Array(81).fill(''); S.at=[...Array(81)].map(()=>[-1,-1]); S.num=Array(81).fill(0); S.W.forEach((w,k)=>cs(w).forEach((i,j)=>{ S.sol[i]=w[0][j]; S.at[i][w[4]]=k; })); let n=0; for(let i=0;i<81;i++)if(S.W.some(w=>w[2]*9+w[3]===i))S.num[i]=++n;
+  cells.forEach((c,i)=>{ c.className='c'+(S.sol[i]?'':' gone'); c.innerHTML=(S.num[i]?'<small style="font-size:var(--n)">'+S.num[i]+'</small>':'')+'<i></i>'; c._t=''; }); document.documentElement.style.setProperty('--li',LI[l][1]); $('gL').textContent=l+1; $('gS').textContent=LI[l][2][s]; }
+const cur=()=>S.at[S.sel][S.d]; const wok=k=>cs(S.W[k]).every(i=>S.ok[i]);
+function paint(){ const k=cur(),w=new Set(cs(S.W[k])); cells.forEach((c,i)=>{ if(!S.sol[i])return; const a=c.classList; a.toggle('w',w.has(i)); a.toggle('s',i===S.sel); a.toggle('ok',!!S.ok[i]); const t=S.v[i]; if(c._t!==t){ c._t=t; c.lastChild.textContent=t; a.remove('in'); if(t){ void c.offsetWidth; a.add('in'); } } c.setAttribute('aria-label',(t||'vide')+(S.num[i]?', numéro '+S.num[i]:'')); });
+  const x=S.W[k]; $('ct').innerHTML='<b>'+S.num[x[2]*9+x[3]]+'<svg viewBox="0 0 24 24" style="width:15px;height:15px" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-label="'+(x[4]?'vertical':'horizontal')+'"><path d="'+(x[4]?'M12 4v15M6 13l6 6 6-6':'M4 12h15M13 6l6 6-6 6')+'"/></svg></b><span></span>'; $('ct').lastChild.textContent=x[1]+' ('+x[0].length+')'; $('ct').style.fontSize=x[1].length>58?'15px':''; $('bH').disabled=!S.hint; K.pips($('pH'),S.hint,3); }
+
+/* ---------- jeu ---------- */
+function tap(i){ if(!live()||!S.sol[i])return; AWE.act(); const a=S.at[i]; if(i===S.sel){ if(a[1-S.d]>=0)S.d=1-S.d; } else { S.sel=i; if(a[S.d]<0)S.d=1-S.d; else if(wok(a[S.d])&&a[1-S.d]>=0&&!wok(a[1-S.d]))S.d=1-S.d; } play('key',.35,1.15); vib(8); paint(); }
+function go(k){ const w=S.W[k],c=cs(w); S.d=w[4]; S.sel=c.find(i=>!S.v[i])??c.find(i=>!S.ok[i])??c[0]; paint(); }
+function step(n,skip){ const L=S.W.length; let k=cur(); for(let j=0;j<L;j++){ k=(k+n+L)%L; if(!skip||!wok(k))break; } go(k); }
+function type(ch){ if(!live())return; AWE.act(); const i=S.sel; if(!S.ok[i]){ S.v[i]=ch; play('put',.75); vib(10); } const c=cs(S.W[cur()]),p=c.indexOf(i); let n=c.slice(p+1).find(j=>!S.v[j]); if(n==null)n=c.slice(p+1).find(j=>!S.ok[j]); const was=cur(); if(n!=null)S.sel=n; paint(); check(i,was); persist(); }
+function del(){ if(!live())return; AWE.act(); let i=S.sel; if(!S.v[i]||S.ok[i]){ const c=cs(S.W[cur()]),b=c.slice(0,c.indexOf(i)).reverse().find(j=>!S.ok[j]); if(b==null)return; i=S.sel=b; } S.v[i]=''; play('erase',.6); paint(); persist(); }
+function check(i,k0){ const L=S.at[i].filter(k=>k>=0&&cs(S.W[k]).every(j=>S.v[j])),good=L.filter(k=>cs(S.W[k]).some(j=>!S.ok[j])&&cs(S.W[k]).every(j=>S.v[j]===S.sol[j])); 
+  if(good.length){ good.forEach(k=>{ cs(S.W[k]).forEach((j,n)=>{ S.ok[j]=1; const c=cells[j]; c.style.setProperty('--w',n); c.classList.remove('wv'); void c.offsetWidth; c.classList.add('wv'); }); S.found++; }); play('word',.6,.92+S.found*.025,.08); vib([14,30,20]); paint(); if(S.sol.every((x,j)=>!x||S.ok[j]))return win(); if(wok(cur()))setTimeout(()=>{ if(live()&&wok(cur()))step(1,true); },K.RM?0:480); return; }
+  if(L.includes(k0)&&!wok(k0)){ cs(S.W[k0]).forEach(j=>{ const c=cells[j]; c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad'); }); play('wrong',.6); vib([25,30,25]); msg('Une lettre est à revoir',2200); AWE.miss(3); } }
+function hint(){ if(!live()||!S.hint)return; let i=S.sel; if(S.ok[i]||S.v[i]===S.sol[i])i=cs(S.W[cur()]).find(j=>S.v[j]!==S.sol[j]); if(i==null)i=S.sol.findIndex((x,j)=>x&&S.v[j]!==x); if(i<0)return; S.hint--; S.v[i]=S.sol[i]; S.ok[i]=1; S.sel=i; if(S.at[i][S.d]<0)S.d=1-S.d; play('hint',.8); vib(20); AWE.act(); const w=cur(),n=cs(S.W[w]).find(j=>!S.v[j]); if(n!=null)S.sel=n; paint(); check(i,-1); persist(); }
+function win(){ S.over=true; const st=S.hint===3?3:S.hint?2:1,l=S.l,s=S.s; SV.done[l][s]=Math.max(SV.done[l][s],st); persist(); play('win',.8,1,.25); vib([20,40,20,40,60]); setTimeout(()=>cells.forEach((c,i)=>{ if(!S.sol[i])return; c.style.setProperty('--w',(i%9)+(i/9|0)); c.classList.remove('wv','s','w'); void c.offsetWidth; c.classList.add('wv'); }),350);
+  const nx=SV.done[l].findIndex((x,j)=>j>s&&!x),n2=nx>=0?nx:SV.done[l].findIndex(x=>!x); setTimeout(()=>{ play('tear',.8); play('punch',.8,1,.95); K.ending({title:LI[l][2][s],big:K.time(S.t),rec:'<div class="st" role="img" aria-label="'+st+' étoiles sur 3">'+'★'.repeat(st)+'<span>'+'★'.repeat(3-st)+'</span></div>',rows:[['Ligne',(l+1)+' · '+LI[l][0]],['Mots trouvés',S.W.length],['Lettres offertes',3-S.hint],['Stations visitées',SV.done[l].filter(Boolean).length+' sur 6']],btns:n2>=0?[['Station suivante',()=>start(l,n2)]]:[['Changer de ligne',()=>{ SV.l=(l+1)%6; title(); }]]}); },K.RM?200:1600); }
+
+/* ---------- clavier ---------- */
+const mk=(h,f,x,a)=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML='<span>'+h+'</span>'; if(x)b.className='x'; if(a)b.setAttribute('aria-label',a); b.addEventListener('pointerdown',e=>{ e.preventDefault(); K.audio(); f(); }); b.addEventListener('click',e=>{ if(e.detail===0)f(); }); $('kb').appendChild(b); return b; };
+[...'AZERTYUIOPQSDFGHJKLM'].forEach(c=>mk(c,()=>type(c))); mk('Lettre<em class="pips" id="pH"></em>',hint,1,'Offrir une lettre').id='bH'; [...'WXCVBN'].forEach(c=>mk(c,()=>type(c))); mk('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5H21v14H8.5L2.5 12zM12 9.3l5.4 5.4M17.4 9.3L12 14.7"/></svg>',del,1,'Effacer');
+$('bP').onclick=()=>{ if(live()){ play('key',.4); step(-1,true); } }; $('bN').onclick=()=>{ if(live()){ play('key',.4); step(1,true); } }; $('ct').onclick=()=>tap(S.sel);
+addEventListener('keydown',e=>{ if(!live()||e.ctrlKey||e.metaKey)return; const k=e.key,m={ArrowUp:[-1,1],ArrowDown:[1,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k]; if(m){ e.preventDefault(); let r=S.sel/9|0,c=S.sel%9; for(let j=0;j<9;j++){ if(m[1])r+=m[0]; else c+=m[0]; if(r<0||c<0||r>8||c>8)return; if(S.sol[r*9+c]){ S.sel=r*9+c; if(S.at[S.sel][m[1]]>=0)S.d=m[1]; else S.d=1-m[1]; paint(); return; } } } else if(/^[a-zà-ÿ]$/i.test(k)){ K.audio(); type(k.normalize('NFD')[0].toUpperCase()); } else if(k==='Backspace')del(); else if(k==='Tab'){ e.preventDefault(); step(e.shiftKey?-1:1,true); } });
+setInterval(()=>{ if(live()&&!document.hidden)S.t+=.5; },500);
+
+/* ---------- déroulé : les portes de la rame se ferment, la station change, elles s'ouvrent ---------- */
+function doors(mid){ if(K.RM){ mid(); return; } S.busy=true; const D=$('doors'),[l,r]=D.children; D.style.visibility='visible'; play('doors',.7); const o={duration:300,easing:'cubic-bezier(.4,0,.5,1)',fill:'forwards'}; l.animate([{transform:'translateX(-101%)'},{transform:'none'}],o); r.animate([{transform:'translateX(101%)'},{transform:'none'}],o).onfinish=()=>{ mid(); S.busy=true; const q={duration:520,delay:200,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}; l.animate([{transform:'none'},{transform:'translateX(-101%)'}],q); r.animate([{transform:'none'},{transform:'translateX(101%)'}],q).onfinish=()=>{ D.style.visibility='hidden'; S.busy=false; AWE.first(); }; }; }
+function start(l,s,r){ if(S.busy)return; doors(()=>{ build(l,s); Object.assign(S,r?{v:r.v,ok:r.ok,hint:r.hint,t:r.t}:{v:Array(81).fill(''),ok:Array(81).fill(0),hint:3,t:0},{over:false,busy:false,mode:'play'}); S.found=S.W.filter((_,k)=>wok(k)).length; K.show('title',false); K.duck(.5,.6); msg(r?'':'Touche une case pour changer de sens',4000); K.fit(); const k=S.W.findIndex((_,j)=>!wok(j)); go(Math.max(0,k)); persist(); if(K.RM)AWE.first(); }); }
+let pick=0;
+function title(){ persist(); S.mode='title'; K.hush(); if(SV.run)SV.l=SV.run.l; K.radio($('ln'),LI.map((x,i)=>[i,i+1]),()=>SV.l,v=>{ SV.l=v; auto(); plan(); K.save(KEY,SV); }); [...$('ln').children].forEach((b,i)=>{ b.style.setProperty('--c',LI[i][1]); b.setAttribute('aria-label','Ligne '+(i+1)+', '+LI[i][0]); }); auto(); plan(); K.show('title',true); }
+function auto(){ const r=SV.run; if(r&&r.l===SV.l){ pick=r.s; return; } const f=SV.done[SV.l].findIndex(x=>!x); pick=f<0?0:f; }
+function plan(){ const l=SV.l,D=SV.done[l],r=SV.run&&SV.run.l===l?SV.run.s:-1; document.documentElement.style.setProperty('--li',LI[l][1]); $('pT').innerHTML=LI[l][0]+'<small></small>'; $('pT').lastChild.textContent=LI[l][2][pick]; $('st').innerHTML=''; const open=D.findIndex(x=>!x); D.forEach((x,i)=>{ const b=document.createElement('button'); b.className=(x?'f':'')+(i===pick?' o':''); b.disabled=!x&&open>=0&&i>open&&i!==r; b.innerHTML='<u>'+(i+1)+'</u>'+(x?'★'.repeat(x):''); b.setAttribute('aria-label','Station '+LI[l][2][i]+(x?', '+x+' étoiles':b.disabled?', fermée':'')); b.onclick=()=>{ K.audio(); play('key',.5,1.1); pick=i; plan(); }; $('st').appendChild(b); }); $('bPlay').firstChild.innerHTML=r===pick?'Reprendre<small>'+K.time(SV.run.t)+'</small>':D[pick]?'Rejouer':'Jouer'; }
+$('bPlay').onclick=()=>{ K.audio(); const r=SV.run; start(SV.l,pick,r&&r.l===SV.l&&r.s===pick?r:null); };
+K.init({id:'motscroises',name:'Mots croisés',sv:SV,sfx:['key','put','erase','word','win','doors','hint','wrong','tear','punch'],music:['m1','m2','m3'],layout,persist,title,idle:70,playing:live,isTitle:()=>S.mode!=='play',restart:()=>{ if(S.mode==='play')start(S.l,S.s); },
+ rules:['Lis la définition, puis écris le mot avec le clavier. Le chiffre entre parenthèses donne son nombre de lettres.','Touche une case pour choisir un mot. Touche-la <b>une deuxième fois</b> pour passer de l\'horizontal au vertical.','Un mot juste passe au <b>vert</b> : ses lettres t\'aident pour les mots qui le croisent.','<b>Lettre</b> t\'en offre une, trois fois par grille. Sans aide, tu gagnes 3 étoiles.'],
+ tips:['Commence par les mots courts, ils donnent des lettres aux plus longs.','Les flèches autour de la définition passent d\'un mot à trouver à l\'autre.','Bloqué ? Cherche d\'abord les mots qui croisent celui-ci.','Attention aux jeux de mots : une définition peut avoir deux sens.','« Lettre » remplit la case choisie.'],
+ theme:{bg:'#fbf8ef',fg:'#14224a',ac:'#123c86',on:'#ffffff',line:'#b8b09a',r:'12px',top:74},
+ panel:{loadBg:'#e9e3d2',veil:'rgba(20,24,40,.58)',fg:'#14224a',ac:'#123c86',track:'#c3bba4',tr:'6px',thr:'50%',thumb:'radial-gradient(circle at 34% 26%,#ffe37a,#ffcb1f 55%,#d99b00)',thb:'0',card:'padding:22px 20px 20px;background:linear-gradient(165deg,#fff,#fbf8ef 45%,#e6dfcc);border-radius:12px;box-shadow:inset 0 0 0 4px #1b7a50,inset 0 0 0 6px #fff,0 22px 50px rgba(10,10,30,.5)',title:'font-size:30px;font-weight:800;color:#14224a',bm:'12px',b1:'mt1',b2:'mt2'}});
+title(); if(window.__KTEST)window.__w={S,SV,cs,start,wok,title};
+</script>
+</body>
+</html>

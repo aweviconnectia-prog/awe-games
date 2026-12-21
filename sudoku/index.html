@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#d3bb8c">
+<title>Sudoku</title>
+<meta name="claude:search" content="Jeu de Sudoku en français dans un jardin zen : sable ratissé, dalles d'ardoise gravées, galets polis à poser et feuilles d'érable. Quatre niveaux, notes, indices, annulation, chrono. Casse-tête de la collection AWE Games.">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="zen.css">
+</head>
+<body>
+<div id="case"><canvas id="sand" aria-hidden="true"></canvas><main id="app">
+  <div id="top"><button id="bMenu" aria-label="Pause et menu"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="3" width="5" height="18" rx="2.2"/><rect x="14" y="3" width="5" height="18" rx="2.2"/></svg></button><div class="inf"><div id="info"></div><div id="clock" aria-hidden="true"></div></div></div>
+  <div id="tray" role="grid" aria-label="Grille de Sudoku"></div>
+  <div id="msg" role="status"></div>
+  <div id="pad"></div>
+  <div id="tools"><button class="btn" id="bUndo"><span>Annuler</span></button><button class="btn" id="bNote" aria-pressed="false"><span>Notes</span></button><button class="btn" id="bHint"><span>Indice<em class="pips" id="pH"></em></span></button></div>
+</main></div>
+<section class="scr" id="title"><canvas id="sand2" aria-hidden="true"></canvas>
+  <div id="cairn" aria-hidden="true"><b>9</b><b>5</b><b>1</b></div><h1>Sudoku</h1>
+  <div class="grp" id="lv" aria-label="Difficulté"></div>
+  <div class="stack"><button class="btn v xl" id="bPlay"><span>Jouer</span></button><button class="btn gone" id="bGo"><span></span></button></div>
+  <button class="lnk gone" id="bHub">Retour à AWE Games</button>
+</section>
+<canvas id="leaf" aria-hidden="true"></canvas>
+<section id="end" class="hide" role="dialog" aria-modal="true" aria-labelledby="eT"></section>
+<script src="../awe-base.js"></script>
+<script src="../kit/kit.js"></script>
+<script src="grilles.js"></script>
+<script src="decor.js"></script>
+<script>
+'use strict';
+const {$,play,vib,msg}=K,KEY='sudoku.save',NM=['Facile','Moyen','Difficile','Expert'];
+const SV=K.load(KEY,{lvl:0,done:[0,0,0,0],best:[0,0,0,0],stars:[0,0,0,0],seen:[],check:true,run:null});
+const S={mode:'title',lvl:0,giv:[],sol:[],v:[],n:[],sel:-1,arm:0,note:false,err:0,hint:3,t:0,hist:[],over:false};
+const PE=[...Array(81)].map((_,i)=>[...Array(81).keys()].filter(j=>j!==i&&((j/9|0)===(i/9|0)||j%9===i%9||((j/27|0)===(i/27|0)&&(j%9/3|0)===(i%9/3|0)))));
+const UN=[]; for(let u=0;u<9;u++)UN.push([...Array(9)].map((_,i)=>u*9+i),[...Array(9)].map((_,i)=>i*9+u),[...Array(9)].map((_,i)=>((u/3|0)*3+(i/3|0))*9+(u%3)*3+i%3));
+const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function persist(){ if(S.mode==='play')SV.run=S.over?null:{lvl:S.lvl,giv:S.giv,sol:S.sol,v:S.v,n:S.n,err:S.err,hint:S.hint,t:S.t,hist:S.hist.slice(-60)}; K.save(KEY,SV); }
+
+/* ---------- grille : on tire dans la banque, puis on la transforme (chiffres, lignes, colonnes, symétrie) : elle ne revient jamais à l'identique ---------- */
+function solve(g){ g=g.slice(); return (function go(){ let b=-1,bl=null; for(let i=0;i<81;i++)if(!g[i]){ const u=new Set(PE[i].map(j=>g[j])),l=[1,2,3,4,5,6,7,8,9].filter(d=>!u.has(d)); if(!bl||l.length<bl.length){ b=i; bl=l; if(l.length<2)break; } } if(b<0)return true; for(const d of bl){ g[b]=d; if(go())return true; } g[b]=0; return false; })()?g:null; }
+function draw(l){ const B=GRILLES[l],n=B.length/81; let k,seen=SV.seen.filter(x=>x[0]===l).map(x=>x[1]); do k=rnd(n); while(seen.includes(k)); SV.seen.push([l,k]); if(SV.seen.length>200)SV.seen.splice(0,100);
+  if(seen.length>n-20)SV.seen=SV.seen.filter(x=>x[0]!==l); const g=[...B.slice(k*81,k*81+81)].map(c=>+c||0),D=[0,...shuf([1,2,3,4,5,6,7,8,9])],ax=()=>shuf([0,1,2]).flatMap(b=>shuf([0,1,2]).map(x=>b*3+x)),R=ax(),C=ax(),tr=rnd(2); return g.map((_,i)=>{ const r=R[i/9|0],c=C[i%9]; return D[tr?g[c*9+r]:g[r*9+c]]; }); }
+
+/* ---------- plateau : neuf dalles d'ardoise ; les chiffres donnés sont gravés, les tiens sont des galets ---------- */
+const SH=['52% 48% 47% 53%/50% 54% 46% 50%','47% 53% 54% 46%/54% 47% 53% 46%','54% 46% 51% 49%/47% 52% 48% 53%','49% 51% 46% 54%/52% 49% 51% 48%'],TI=[['#ece3cf','#b8a988'],['#d5dcd2','#96a399'],['#e6d3b4','#ad9266'],['#dcd9d2','#a19c92']];
+const slabs=[]; for(let i=0;i<9;i++){ const e=document.createElement('div'); e.className='slab'; $('tray').appendChild(e); slabs.push(e); }
+const cells=[]; for(let i=0;i<81;i++){ const c=document.createElement('div'); c.setAttribute('role','gridcell'); c.className='c'; $('tray').appendChild(c); cells.push({c,k:''}); c.onclick=()=>tap(i); }
+function layout(B){ const G=Math.round(B*.022),e=Math.round(B*.011),g=2,L=(B-2*G)/3,s=(L-2*e-2*g)/3; slabs.forEach((b,i)=>{ const q=[13,17,15,19]; b.style.cssText='left:'+(i%3)*(L+G)+'px;top:'+(i/3|0)*(L+G)+'px;width:'+L+'px;height:'+L+'px;border-radius:'+[0,1,2,3].map(k=>q[(i+k*3)%4]*B/390+'px').join(' '); });
+  cells.forEach(({c},i)=>{ const p=k=>(k/3|0)*(L+G)+e+(k%3)*(s+g); c.style.cssText='left:'+p(i%9)+'px;top:'+p(i/9|0)+'px;width:'+s+'px;height:'+s+'px;font-size:'+s*.69+'px;--n:'+Math.max(10,s*.31)+'px'; }); document.documentElement.style.setProperty('--P',Math.min(innerWidth-28,Math.max(B,300))+'px'); garden(); }
+function garden(){ const W=innerWidth,H=innerHeight,b=$('tray').getBoundingClientRect(),low=H-$('tools').getBoundingClientRect().bottom,up=$('top').getBoundingClientRect().top;
+  const O=[{k:'r',x:b.left+b.width/2,y:b.top+b.height/2,w:b.width,h:b.height,r:16}]; if(up>50)O.push({k:'e',x:W*.62,y:-6,rx:Math.min(120,W*.24),ry:Math.min(58,up*.55),t:'mousse'},{k:'e',x:W*.44,y:6,rx:34,ry:Math.min(34,up*.32),t:'roc'}); if(low>60)O.push({k:'e',x:W*.1,y:H+8,rx:Math.min(110,W*.24),ry:low*.62,t:'mousse'},{k:'e',x:W*.86,y:H+4,rx:62,ry:low*.52,t:'roc'}); if(W>700)O.push({k:'e',x:W*.1,y:H*.4,rx:70,ry:52,t:'roc'},{k:'e',x:W*.9,y:H*.62,rx:84,ry:46,t:'mousse'});
+  DECOR.sand($('sand'),O,(up>50?[[W*.93,up*.5,13,.5,'#c93a1c'],[W*.05,b.bottom+22,11,2.2,'#b22a16']]:[]).concat(low>60?[[W*.27,H-low*.42,14,-.7,'#d9521f']]:[]),7); }
+function garden2(){ const W=innerWidth,H=innerHeight,c=$('cairn').getBoundingClientRect(),g=$('lv').getBoundingClientRect(),O=[]; if(c.height)O.push({k:'e',x:W/2,y:c.bottom-22,rx:c.width*.52,ry:30}); if(g.top>150)O.push({k:'e',x:W*.04,y:H*.03,rx:Math.min(150,W*.3),ry:H*.09,t:'mousse'},{k:'e',x:W*.2,y:H*.095,rx:40,ry:30,t:'roc'}); O.push({k:'e',x:W*.97,y:H+6,rx:Math.min(170,W*.34),ry:H*.09,t:'mousse'},{k:'e',x:W*.74,y:H+2,rx:44,ry:34,t:'roc'}); DECOR.sand($('sand2'),O,[[W*.88,H*.11,17,.6,'#cf3a1b'],[W*.79,H*.06,12,-1.1,'#e0702a'],[W*.1,H*.9,16,2.4,'#b92a17'],[W*.17,H*.3,10,1.2,'#d9521f']],11); }
+const bad=i=>S.v[i]&&!S.giv[i]&&(SV.check?S.v[i]!==S.sol[i]:PE[i].some(j=>S.v[j]===S.v[i]));
+let quiet=false; function paint(){ const s=S.sel,d=s>=0&&S.v[s]?S.v[s]:S.arm; cells.forEach((o,i)=>{ const c=o.c,v=S.v[i]; c.className='c'+(s>=0&&PE[s].includes(i)?' pe':'')+(d&&v===d?' sa':'')+(bad(i)?' ko':'')+(i===s?' se':'');
+    const k=v?(S.giv[i]?'g':'p')+v:'n'+S.n[i]+(d&&S.n[i]>>d&1?d:''); if(o.k!==k){ const neuf=o.k[0]!=='p'&&k[0]==='p'||k[0]==='p'&&o.k!==k; o.k=k; const h=(i*7+(i/9|0)*3)%4; c.innerHTML=!v?(S.n[i]?'<div class="no" style="font-size:var(--n)">'+[1,2,3,4,5,6,7,8,9].map(q=>S.n[i]>>q&1?'<b'+(q===d?' class="h"':'')+'>'+q+'</b>':'<b></b>').join('')+'</div>':''):S.giv[i]?'<b class="gl">'+v+'</b>':'<div class="pb'+(neuf&&!quiet?' in':'')+'" style="--r:'+SH[h]+';--t:'+TI[h][0]+';--u:'+TI[h][1]+'">'+v+'</div>'; } c.setAttribute('aria-label','Ligne '+((i/9|0)+1)+', colonne '+(i%9+1)+', '+(v||'vide')); });
+  [...$('pad').children].forEach((k,j)=>{ if(j<9){ const r=9-S.v.filter((v,i)=>v===j+1&&!bad(i)).length; k.disabled=r<=0; k.classList.toggle('on',S.arm===j+1&&r>0); k.querySelector('small').textContent=r>0?r:''; k.setAttribute('aria-label',(j+1)+', reste '+Math.max(0,r)); } });
+  $('bUndo').disabled=!S.hist.length; $('bHint').disabled=!S.hint; K.pips($('pH'),S.hint,3); $('bNote').classList.toggle('on',S.note); $('bNote').setAttribute('aria-pressed',S.note); $('info').innerHTML=NM[S.lvl]+(SV.check?' · Erreurs <b>'+S.err+'</b>':''); }
+
+/* ---------- jeu ---------- */
+for(let d=1;d<=9;d++){ const b=document.createElement('button'); b.className='btn'; b.style.cssText='--r:'+SH[d%4]+';--t:'+TI[d%4][0]+';--u:'+TI[d%4][1]; b.innerHTML='<span>'+d+'<small></small></span>'; b.onclick=()=>digit(d); $('pad').appendChild(b); }
+{ const b=document.createElement('button'); b.className='btn er'; b.setAttribute('aria-label','Effacer'); b.innerHTML='<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5H21v14H8.5L2.5 12zM12 9.3l5.4 5.4M17.4 9.3L12 14.7"/></svg></span>'; b.onclick=erase; $('pad').appendChild(b); }
+const live=()=>S.mode==='play'&&!S.over&&!AWE.paused;
+function snap(){ S.hist.push([S.v.slice(),S.n.slice()]); if(S.hist.length>150)S.hist.shift(); }
+function tap(i){ if(!live())return; AWE.act(); if(S.arm&&!S.giv[i]&&!(S.v[i]&&S.v[i]===S.sol[i])){ S.sel=-1; put(i,S.arm); return; } S.arm=0; S.sel=S.sel===i?-1:i; play('key',.3,1.2); vib(8); paint(); }
+function digit(d){ if(!live())return; AWE.act(); play('key',.45,1.05); vib(10); if(S.sel>=0&&!S.giv[S.sel]&&!(SV.check&&S.v[S.sel]===S.sol[S.sel])){ put(S.sel,d); return; } S.sel=-1; S.arm=S.arm===d?0:d; msg(S.arm?'Touche les cases où poser le '+d:'',2600); paint(); }
+function put(i,d){ if(S.note){ if(S.v[i])return; snap(); S.n[i]^=1<<d; play('note',.5,1.1); paint(); persist(); return; }
+  snap(); if(S.v[i]===d){ S.v[i]=0; play('undo',.6); paint(); persist(); return; }
+  S.v[i]=d; S.n[i]=0; if(SV.check&&d!==S.sol[i]){ S.err++; paint(); const c=cells[i].c; c.classList.add('bad'); play('wrong',.8,.8); vib([30,40,30]); AWE.miss(3); persist(); return; }
+  PE[i].forEach(j=>{ S.n[j]&=~(1<<d); }); play(Math.random()<.5?'place':'place2',.85); vib(14); paint(); done(i); persist(); }
+function done(i){ if(S.arm&&S.v.filter((v,k)=>v===S.arm&&!bad(k)).length===9)S.arm=0;
+  if(S.v.every(Boolean)){ if(S.v.every((v,k)=>v===S.sol[k]))return win(); msg('Grille pleine, mais il reste des erreurs',4000); play('wrong',.7,.8); paint(); return; }
+  if(!SV.check){ paint(); return; } const f=UN.filter(u=>u.includes(i)&&u.every(k=>S.v[k]===S.sol[k])); if(f.length){ play('good',.5,1+.12*f.length,.12); DECOR.add(f.length*2); } paint(); f.length&&wave(new Set(f.flat()),i); }
+function wave(set,o){ set.forEach(k=>{ const c=cells[k].c; c.style.setProperty('--w',Math.max(Math.abs(k%9-o%9),Math.abs((k/9|0)-(o/9|0)))); c.classList.remove('wv'); void c.offsetWidth; c.classList.add('wv'); }); }
+function erase(){ if(!live())return; const i=S.sel; play('key',.4,.95); if(i<0||S.giv[i]||!S.v[i]&&!S.n[i]){ msg('Choisis d\'abord une case à effacer',2000); return; } snap(); S.v[i]=0; S.n[i]=0; play('undo',.6); paint(); persist(); }
+function undo(){ if(!live()||!S.hist.length)return; const h=S.hist.pop(); S.v=h[0]; S.n=h[1]; play('undo',.8); vib(14); paint(); persist(); }
+/* l'indice remplit la case choisie si elle est vide ou fausse, sinon la case la plus facile à déduire */
+function hint(){ if(!live()||!S.hint)return; let i=S.sel; if(i<0||S.v[i]===S.sol[i]){ let b=99; S.v.forEach((v,k)=>{ if(v)return; const n=9-new Set(PE[k].map(j=>S.v[j]).filter(Boolean)).size; if(n<b){ b=n; i=k; } }); if(i<0||S.v[i]===S.sol[i])i=S.v.findIndex((v,k)=>v!==S.sol[k]); } if(i<0)return;
+  snap(); S.hint--; S.v[i]=S.sol[i]; S.n[i]=0; S.sel=i; S.arm=0; PE[i].forEach(j=>{ S.n[j]&=~(1<<S.sol[i]); }); S.hist=[]; play('drop',.8); vib(20); AWE.act(); paint(); done(i); persist(); }
+function stars(){ const k=S.err+(3-S.hint); return k===0?3:k<=3?2:1; }
+function win(){ S.over=true; S.sel=-1; S.arm=0; const l=S.lvl,t=Math.round(S.t),st=stars(),rec=!SV.best[l]||t<SV.best[l],was=SV.done[l]>0; SV.done[l]++; SV.stars[l]=Math.max(SV.stars[l],st); if(rec)SV.best[l]=t; persist(); paint(); wave(new Set(cells.keys()),40); play('win',.8); DECOR.add(26); vib([20,40,20,40,60]); msg('');
+  setTimeout(()=>K.ending({title:'Grille terminée',big:K.time(t),rec:'<div class="st" role="img" aria-label="'+st+' étoiles sur 3">'+'★'.repeat(st)+'<span>'+'★'.repeat(3-st)+'</span></div>'+(rec&&was?'Nouveau record':''),rows:[['Niveau',NM[l]],['Erreurs',S.err],['Indices utilisés',3-S.hint],['Meilleur temps',K.time(SV.best[l])]],btns:[['Grille suivante',()=>fresh(l)]].concat(l<3?[['Passer en '+NM[l+1].toLowerCase(),()=>{ SV.lvl=l+1; fresh(l+1); }]]:[])}),K.RM?200:1500); }
+
+/* ---------- déroulé ---------- */
+let ck=''; const clock=t=>{ if(t===ck)return; ck=t; $('clock').innerHTML=[...t].map(c=>c===':'?'<i class="s">:</i>':'<i>'+c+'</i>').join(''); }; const shown=()=>K.time(Math.min(5999,S.t));
+let last=0,air=9; setInterval(()=>{ const n=performance.now(),d=Math.min(1,(n-last)/1000); last=n; if(live()&&!document.hidden){ S.t+=d; clock(shown()); if((air-=d)<0){ air=14+Math.random()*12; DECOR.add(1); } } },250);
+function fresh(l){ const g=draw(l); Object.assign(S,{lvl:l,giv:g,sol:solve(g),v:g.slice(),n:Array(81).fill(0),sel:-1,arm:0,note:false,err:0,hint:3,t:0,hist:[],over:false}); enter(); }
+function resume(){ const r=SV.run; Object.assign(S,r,{sel:-1,arm:0,note:false,over:false}); enter(); }
+function enter(){ S.mode='play'; K.show('title',false); clock(shown()); cells.forEach(c=>{ c.k=''; }); quiet=true; paint(); quiet=false; persist(); K.duck(.5,.6); play('place',.6,.9); msg(S.t<1?'Touche une case, puis un chiffre':'',5000); K.fit(); AWE.first(); }
+function title(){ persist(); S.mode='title'; K.hush(); const r=SV.run; levels(); $('bGo').classList.toggle('gone',!r); if(r)$('bGo').firstChild.innerHTML='Reprendre<small>'+NM[r.lvl]+' · '+K.time(r.t)+'</small>'; $('bPlay').firstChild.textContent=r?'Nouvelle grille':'Jouer'; $('bGo').className='btn'+(r?' v xl':' gone'); $('bPlay').className='btn'+(r?'':' v xl'); if(r)$('bGo').after($('bPlay')); K.show('title',true); garden2(); }
+function levels(){ K.radio($('lv'),NM.map((n,i)=>[i,n,SV.done[i]?'★'.repeat(SV.stars[i])+' '+K.time(SV.best[i]):'À découvrir']),()=>SV.lvl,v=>{ SV.lvl=v; K.save(KEY,SV); }); }
+$('bPlay').onclick=()=>{ K.audio(); play('key',.8); fresh(SV.lvl); }; $('bGo').onclick=()=>{ K.audio(); play('key',.8); resume(); };
+$('bUndo').onclick=undo; $('bHint').onclick=hint; $('bNote').onclick=()=>{ if(!live())return; S.note=!S.note; play('note',.6,S.note?1.15:.9); msg(S.note?'Notes : tes chiffres s\'écrivent en petit':'',2400); paint(); };
+addEventListener('keydown',e=>{ if(!live()||e.ctrlKey||e.metaKey)return; const k=e.key,m={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k]; if(m){ e.preventDefault(); S.arm=0; const s=S.sel<0?40:S.sel,r=s/9|0,c=s%9; S.sel=Math.abs(m)===1?r*9+(c+m+9)%9:((r+m/9+9)%9)*9+c; paint(); } else if(/^[1-9]$/.test(k))digit(+k); else if(k==='Backspace'||k==='Delete'||k==='0')erase(); else if(k==='n')$('bNote').click(); });
+K.init({id:'sudoku',sfx:['key','place','place2','note','wrong','undo','drop','good','win'],music:['m1','m2','m3'],name:'Sudoku',sv:SV,layout,persist,title,idle:60,playing:live,isTitle:()=>S.mode!=='play',restart:()=>{ play('key',.7); S.hist=[]; Object.assign(S,{v:S.giv.slice(),n:Array(81).fill(0),sel:-1,arm:0,err:0,hint:3,t:0,over:false}); enter(); },
+ settings:[{type:'toggle',label:'Signaler les erreurs',get:()=>SV.check,set:v=>{ SV.check=v; persist(); if(S.mode==='play')paint(); }}],
+ rules:['Remplis la grille avec les chiffres de <b>1 à 9</b>.','Un chiffre n\'apparaît qu\'<b>une seule fois</b> par ligne, par colonne et par bloc de 3 × 3.','Touche une case puis un chiffre. Ou touche d\'abord le chiffre, puis toutes ses cases.','<b>Notes</b> écrit tes hypothèses en petit. Sans erreur ni indice, tu gagnes 3 étoiles.'],
+ tips:['Commence par le chiffre le plus présent : ses dernières places sont faciles à trouver.','Regarde les lignes, colonnes et blocs où il ne manque que deux ou trois chiffres.','Pour un chiffre, cherche les blocs où une seule case reste possible.','Active « Notes » pour écrire les chiffres possibles dans les cases difficiles.','Bloqué ? « Indice » remplit la case la plus facile à déduire.'],
+ theme:{bg:'#f6eedb',fg:'#18231f',ac:'#b02f1a',on:'#fff6e8',line:'#c3b088',r:'14px',top:74},
+ panel:{loadBg:'#cdb585',veil:'rgba(30,28,16,.58)',fg:'#18231f',ac:'#b8331c',track:'#a8936a',tr:'6px',thr:'50%',thumb:'radial-gradient(circle at 34% 24%,#fffdf6,#e3d8bf 55%,#ad9c78)',thb:'0',card:'padding:22px 20px 20px;background:url(grain.png),linear-gradient(160deg,#eadcb9,#d3bd8d);border-radius:22px 26px 20px 25px;box-shadow:0 22px 50px rgba(20,14,4,.55),inset 0 1px 0 rgba(255,250,230,.8)',title:'font-size:30px;font-weight:800;color:#18231f',bm:'12px',b1:'zb1',b2:'zb2'}});
+addEventListener('resize',()=>{ if(S.mode==='title')garden2(); }); if(document.fonts)document.fonts.ready.then(()=>{ if(S.mode==='title')garden2(); });
+title(); if(window.__KTEST)window.__s={S,SV,fresh,solve,draw,PE,UN,paint,put,persist};
+</script>
+</body>
+</html>
