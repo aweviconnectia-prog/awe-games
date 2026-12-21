@@ -12,6 +12,7 @@
 2. Proposer 2 ou 3 univers par jeu en QCM, avec une recommandation, puis coder.
 3. Univers déjà pris : machine 70s, jardin zen, mercerie, métro, cahier d'école, verre et néon, néon synthwave, pâte et poterie, alchimie, cinéma lofi, base lunaire, jouet 3D, flipper.
 4. Jouable d'abord en artefact, mise en ligne après son accord.
+5. **Affiches Higgsfield : toutes ensemble, à la toute fin**, une fois les jeux terminés. D'ici là, affiche provisoire composée avec le décor du jeu.
 
 ## Technique
 - Un dossier par jeu, `awe-base.js` puis `kit/kit.js` et `kit/kit.css` (mécanique sans habillage : sauvegarde, son, vibrations, choix, mise en page, écran de fin). Modèle le plus complet : `motscroises/`.
@@ -21,9 +22,8 @@
 - Avant chaque mise en ligne : branche `sauvegarde-AAAA-MM-JJ-…`.
 
 ## À reprendre
-- Affiches Higgsfield (Nano Banana Pro, illimité, 2K, 3:4) pour 2048, Sudoku, Morpion et Mots croisés : les actuelles sont provisoires.
+- À la fin seulement : affiches Higgsfield (Nano Banana Pro, illimité, 2K, 3:4, 4 générations à la fois au maximum) pour tous les jeux classiques.
 - Passer les sons des quatre jeux des aperçus 128 kb/s aux fichiers HD.
-- Copie de sauvegarde datée sur le Mac (Bureau › CarteMentale › Sauvegardes application › AWE Games).
 - Accueil : prévoir des rayons par famille quand le nombre de jeux augmentera, à caler avec Kolibri.
 
 ## Lot Quiz : points d'attention
