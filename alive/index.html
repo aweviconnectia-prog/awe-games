@@ -872,6 +872,17 @@ body #tabs:before{border-radius:32px}
 #vHome #stage{overflow:visible}
 #vHome #gi .gn,#vHome #gi .gg{pointer-events:none}
 #helloK .kFigure{isolation:isolate}
+html.night body #tabs,html.night body.home #tabs,html.night body:not(.home) #tabs{background:#1b263beb;box-shadow:inset 0 0 0 1px #e1eaff29,0 9px 26px #050b1855}
+html.night #tabs button:not([aria-selected=true]){color:#c6d1e5}
+html.night #tabs button[aria-selected=true]{color:white}
+@media(min-width:950px) and (min-height:620px){
+#vHome #galleryK{overflow:visible;clip-path:inset(-32px 0 -95px 0)}
+#titleK em{margin-top:-.04em}
+}
+@media(max-height:500px) and (orientation:landscape){#galleryK #buddyK{bottom:0}}
+@media(max-width:365px){#hd .logo{font-size:16px}#hd .orbit3{width:24px;margin-right:4px}#helloK .brandK{font-size:16px}#helloK .modeK{padding:0 9px}}
+dialog.k{overflow-x:hidden}
+#hours3+button~#sonNote{display:block;line-height:1.45}
 </style></head>
 <body class="home">
 <button id="testbar" type="button" style="position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);padding:5px 12px;border:0;border-radius:99px;background:#E8442A;color:#fff;font:800 11px -apple-system,sans-serif;letter-spacing:.1em;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap" onclick="try{sessionStorage.removeItem('awe.hub')}catch(e){} location.href='index.html'">KOLIBRI · quitter</button>
@@ -984,7 +995,7 @@ body #tabs:before{border-radius:32px}
     <div class="h2">Par jeu</div>
     <div id="games"></div>
 
-    <div class="h2">Ambiance</div><div id="hours3" role="group" aria-label="Lumière de l’interface"><button style="--paint:linear-gradient(120deg,#ffdfac 45%,#344568 55%)" data-t="auto">Auto</button><button style="--paint:#ffcfc0" data-t="rose">Aube</button><button style="--paint:#fffaf0" data-t="ivory">Ivoire</button><button style="--paint:#ffae67" data-t="gold">Soir</button><button style="--paint:#222e49" data-t="night">Nuit</button></div><button id="buzz3" class="modeK">Vibrations de navigation</button><button id="son26" class="modeK" type="button" aria-pressed="false">Sons de navigation</button><small id="sonNote"></small><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
+    <div class="h2">Ambiance</div><div id="hours3" role="group" aria-label="Lumière de l’interface"><button style="--paint:linear-gradient(120deg,#ffdfac 45%,#344568 55%)" data-t="auto">Auto</button><button style="--paint:#ffcfc0" data-t="rose">Aube</button><button style="--paint:#fffaf0" data-t="ivory">Ivoire</button><button style="--paint:#ffae67" data-t="gold">Soir</button><button style="--paint:#222e49" data-t="night">Nuit</button></div><button id="buzz3" class="modeK">Vibrations de navigation</button><button id="son26" class="modeK" type="button" aria-pressed="false">Sons de navigation</button><small id="sonNote"></small>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
     <footer id="ver">AWE.GAMES · ALIVE 3.7</footer>
   </main>
@@ -1371,7 +1382,7 @@ toast(X.fresh); if(X.fresh.length) X.markSeen();
 
 /* ---------- lancement d'un jeu : l'affiche grandit jusqu'à occuper tout l'écran ---------- */
 let going=false;
-function go(k,el){ if(going||!G[k])return; going=true;note26([392,523,659]); try{ localStorage.setItem('awe.last',k); sessionStorage.setItem('awe','1'); sessionStorage.setItem('awe.back',k); }catch(e){}
+function go(k,el){ if(going||!G[k])return; going=true;note26([392,523,659]); try{ localStorage.setItem('awe.last',k); sessionStorage.setItem('awe','1'); sessionStorage.setItem('awe.back',k);sessionStorage.setItem('alive.before',JSON.stringify({k,stars:X.R[k].stars||0})); }catch(e){}
   const from=(el&&el.getBoundingClientRect&&el.offsetWidth)?el.getBoundingClientRect():{left:innerWidth*.2,top:innerHeight*.2,width:innerWidth*.6,height:innerHeight*.5};
   const z=document.createElement('div'); z.id='zoom'; z.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px;border-radius:26px';
   z.innerHTML='<img alt="" src="'+poster(k)+'">'; document.body.appendChild(z); document.body.classList.add('launching');
@@ -1853,7 +1864,13 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
    if(!REDUCE)suit.style.rotate=(x-.5)*8+'deg'
  });
  for(const evt of ['pointerup','pointercancel','pointerleave'])suit.addEventListener(evt,()=>suit.style.rotate='');
- if(X.fresh.length){feelK('heart',2100);react3(1)}
+ let improved=false;
+ try{
+   const last=JSON.parse(sessionStorage.getItem('alive.before')||'null');
+   sessionStorage.removeItem('alive.before');
+   improved=last&&ALL.includes(last.k)&&(X.R[last.k].stars||0)>last.stars;
+ }catch{}
+ if(X.fresh.length||improved){feelK('heart',2100);react3(1);note26([523,659,784,1047])}
  else feelK('arc',950);
 
 })();
