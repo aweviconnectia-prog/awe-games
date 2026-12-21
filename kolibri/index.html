@@ -17,7 +17,7 @@
 <link rel="icon" href="img/icon2-192.png">
 <link rel="apple-touch-icon" href="img/icon2-180.png">
 <script>
-document.documentElement.dataset.theme='dark';
+try{if(localStorage.getItem('kolibri.night')==='1'){document.documentElement.classList.add('night');document.getElementById('tc').content='#101828'}}catch{}
 </script>
 <style>
 :root{--red:#E8442A;--r:22px;--gap:12px;
@@ -637,13 +637,75 @@ body:not(.home) #tabs{background:#fffcf4dd}
 #wardrobeK{margin-top:19px}
 #wardrobeK canvas{width:78px}
 @media(max-width:365px){#wardrobeK canvas{width:68px}#wardrobeK{margin-top:8px}}
+
+/* Kolibri 2.3 — Nuit paisible */
+#hd .modeK{margin-left:auto;margin-right:8px}
+#miniK{right:calc(max(5vw,env(safe-area-inset-left)) + 96px)}
+@media(max-width:370px){#hd .logo:after{display:none}}
+.modeK{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border-radius:26px;cursor:pointer;background:#ffffff8c;color:inherit;border:1px solid #2221;font:550 13px var(--font);letter-spacing:-.02em}
+.modeK svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.modeK .sunK,.night .modeK .moonK{display:none}
+.night .modeK .sunK{display:block}
+#helloK .modeK{padding:0 14px}
+#vProfil .modeK{width:100%;margin-top:8px}
+#vProfil .modeK:after{content:"";width:32px;height:18px;border-radius:20px;background:radial-gradient(circle at 9px 50%,white 6px,transparent 7px),#8889}
+.night #vProfil .modeK:after{background:radial-gradient(circle at 23px 50%,#182339 6px,transparent 7px),#b3c9f8}
+#hd .logo:after{vertical-align:middle}
+body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%)}
+#tabs:before{background:linear-gradient(145deg,#fff,#fff9);box-shadow:inset 0 1px 0 #fff,0 3px 12px #291b1012;transition:transform .44s cubic-bezier(.22,1.05,.34,1)}
+#tabs button svg{transition:transform .38s cubic-bezier(.2,1.4,.4,1)}
+#tabs button[aria-selected=true] svg{transform:translateY(-1px) scale(1.09)}
+#tabs button:not([aria-selected=true]){color:#5d5851}
+.night{--sky:#101828;--glow:#b8cdf6;--veil:#dae7ff0e;--edge:#dce7ff1c;--paper:#121c30;--coal:#f6f1e7;--hot:#ff9c88;background:#101828}
+.night body,.night dialog.k{--ink:#f6f1e7;--bg:#111a2b;--sub:#bcc6d9;--line:#c7daff21;--red:#ffa18f;--tile:#23304a;--glass:#1f2c42ee;--track:#dae7ff2b;color-scheme:dark;color:var(--ink);background:radial-gradient(ellipse at 86% 0%,#34436199,transparent 56%),radial-gradient(ellipse at 8% 85%,#2836576b,transparent 55%),linear-gradient(153deg,#151f33,#0d1423 76%)}
+.night body:before,.night dialog.k:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 12% 21%,#ffe8bd90 .7px,transparent 1.4px),radial-gradient(circle at 62% 72%,#ccddff88 .7px,transparent 1.3px),radial-gradient(circle at 88% 42%,#edf6ff88 .6px,transparent 1.1px),radial-gradient(circle at 41% 48%,#dae5ff40 1px,transparent 1.6px);background-size:218px 246px,154px 185px,263px 182px,319px 264px;opacity:.62}
+.night .kInner{position:relative}
+.night .kFigure{background:radial-gradient(closest-side,#8ca4da33,transparent)}
+.night .kFigure:before{background:radial-gradient(ellipse,#0008,transparent 69%)}
+.night .robotK{filter:brightness(.88) drop-shadow(0 6px 12px #080f1c52)}
+.night #hd{background:transparent}
+.night body:not(.home) #hd{background:#121c30de}
+.night #hd .logo:after{color:#cfdbf7}
+.night #me,.night .modeK,.night #closeK,.night #gsCloseK,.night #app .btn.ghost,.night #rkGroup button,.night #avs button,.night #app input:not(#pName),.night #libF button,.night #rkTabs button,.night #wardrobeK,.night #looksK,.night #gsk div{background:var(--veil);border-color:var(--edge);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+.night .modeK svg{color:#ffdcac}
+.night #app input::placeholder,.night #footK #defiL,.night #gsc p{color:var(--sub)}
+.night #app input:focus,.night #app input:not(#pName):focus,.night #enterK:focus-visible,.night #stage:focus-visible .cf[aria-selected=true]{outline-color:var(--glow)}
+.night #app .card{background:linear-gradient(136deg,#ffffff10,#b3c9fe09);box-shadow:inset 0 0 0 1px var(--edge),0 10px 24px #02091615}
+.night #app #pHead{background:linear-gradient(135deg,#313e58,#1a2539)}
+.night #app .bd.on .ico,.night #rkIntro .big{background:#ffab8c19;color:var(--red)}
+.night #rkHow li i{background:#c9dcff1c;color:var(--glow)}
+.night #rkPod span{background:linear-gradient(125deg,#394a68,#2a364d);color:var(--ink);box-shadow:inset 0 1px 0 var(--edge)}
+.night #rkPod .p1 span{background:linear-gradient(135deg,#becfec,#879bc4);color:#152035}
+.night #app .rk.me{box-shadow:inset 0 0 0 2px var(--glow)}
+.night #gsc{background:#182337f5}
+.night #gsc .grab,.night #footK #dots i{background:#dae4ff45}
+.night #footK #dots i.on{background:var(--glow)}
+.night #footK #defiL b,.night #looksK button{color:var(--ink)}
+.night #looksK button[aria-pressed=true]{border-color:var(--glow);background:#c9dfff12}
+.night .kGo,.night #app .btn:not(.ghost),.night #gsc .btn,.night #libF button[aria-pressed=true],.night #rkTabs button[aria-pressed=true],.night #acts #play{background:linear-gradient(125deg,#edf0f7,#c1d1ef);color:#111a2b;box-shadow:none}
+.night #stage .cf img,.night .pc img,.night #gsImageK{filter:brightness(.83) saturate(.9)}
+.night body #tabs{background:#1b263bd9;box-shadow:inset 0 0 0 1px #e1eaff1f,inset 0 1px 0 #fff1,0 9px 26px #050b1855}
+.night #tabs:before{background:linear-gradient(145deg,#ddeaff29,#e8edff0b);box-shadow:inset 0 1px 0 #fff2,inset 0 0 0 1px #ffffff0f}
+.night #tabs button{color:#b9c6db}
+.night #tabs button[aria-selected=true]{color:#fff7e8}
+@media(prefers-reduced-motion:no-preference){
+ .view.on{animation:arriveK .34s cubic-bezier(.2,.8,.25,1)}
+ #vHome.on{animation:arriveK .34s cubic-bezier(.2,.8,.25,1)}
+ @keyframes arriveK{from{opacity:.35;transform:translate3d(var(--entryK,0),5px,0)}to{opacity:1;transform:none}}
+ #shopK[open] .kInner{animation:arriveK .34s ease-out}
+ button:not(.cf){transition:scale .18s ease,background-color .28s,color .24s}
+ button:not(.cf):active{scale:.95}
+ #shopK #looksK button{transition:scale .2s,background .24s,border-color .24s}
+ #zoom.launchK{transition:none}
+}
+@media(prefers-reduced-motion:reduce){#tabs button svg,body,#tabs:before,.kGo,#play,.rb,.pc .ph{transition:none!important}}
 </style>
 </head>
 <body class="home">
 <button id="testbar" type="button" style="position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);padding:5px 12px;border:0;border-radius:99px;background:#E8442A;color:#fff;font:800 11px -apple-system,sans-serif;letter-spacing:.1em;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap" onclick="try{sessionStorage.removeItem('awe.hub')}catch(e){} location.href='index.html'">KOLIBRI · quitter</button>
 <script>try{sessionStorage.setItem("awe.hub","kolibri/")}catch(e){}</script>
 <div id="amb" aria-hidden="true"><div class="l"></div><div class="l"></div><div class="halo"></div><div class="fade"></div></div>
-<div id="hd"><button id="replayK" class="logo" aria-label="Revoir l’accueil">AWE.GAMES<i>.</i></button><button id="me" type="button" aria-label="Mon profil"></button></div>
+<div id="hd"><button id="replayK" class="logo" aria-label="Revoir l’accueil">AWE.GAMES<i>.</i></button><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button><button id="me" type="button" aria-label="Mon profil"></button></div>
 
 <!-- ===== ACCUEIL : cover flow ===== -->
 <main class="view on" id="vHome">
@@ -665,7 +727,7 @@ body:not(.home) #tabs{background:#fffcf4dd}
 
 <button id="miniK" aria-label="Ouvrir le vestiaire"><canvas class="robotK" width="525" height="700"></canvas></button>
 <dialog class="k" id="helloK" aria-label="Bienvenue dans AWE.GAMES"><div class="kInner">
-<div class="kTop"><span class="brandK">AWE.GAMES<i>.</i></span><small>KOLIBRI</small></div>
+<div class="kTop"><span class="brandK">AWE.GAMES<i>.</i></span><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button></div>
 <h1>Bienvenue dans<strong>AWE.GAMES</strong></h1>
 <div class="kFigure"><canvas class="robotK" width="525" height="700" aria-label="AWE te salue"></canvas></div>
 <button class="kGo" id="enterK">Entrer　↗</button></div></dialog>
@@ -748,9 +810,9 @@ body:not(.home) #tabs{background:#fffcf4dd}
     <div class="h2">Par jeu</div>
     <div id="games"></div>
 
-    <div class="h2">Appli</div>
+    <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · Kolibri 2.2</footer>
+    <footer id="ver">AWE.GAMES · Kolibri 2.3</footer>
   </main>
 </div></div>
 
@@ -821,7 +883,7 @@ const DESC={astromine:'Mine, vends, automatise : bâtis ta base lunaire et vise 
 const AMB={"astromine": "#4fb3f2", "karcher": "#f2893a", "prisme": "#6a5cf5", "elixir": "#a15cf2", "maquette": "#e8935a", "argile": "#e3975e", "ricochet": "#f24fa8", "lumen": "#32c8e8", "petitbac": "#e0a05c"};            // couleur dominante de chaque affiche (calculée à la fabrication des affiches)
 const poster=k=>'img/poster/'+k+'.jpg', ambImg=k=>'img/poster/'+k+'-amb.jpg', ambCol=k=>AMB[k]||G[k].dot||'#3a6cff';
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tick8=()=>{ try{ if(navigator.vibrate)navigator.vibrate(8); }catch(e){} };
+const tick8=()=>{ if(REDUCE||document.documentElement.classList.contains('night'))return;try{ if(navigator.vibrate)navigator.vibrate(8); }catch(e){} };
 const subOf=k=>X.R[k].prog||G[k].sub;
 
 /* favoris */
@@ -840,8 +902,8 @@ const CF=(function(){
     scale:[1,1,1,1], opacity:[1,.9,.52,0], dim:[0,.22,.46,.8],
     depth:0,                       // recul en profondeur par rang (px)
     radius:26, parallax:14,         // arrondi (px), parallaxe de l'affiche (px par rang)
-    spring:{k:210,c:26},            // ressort : raideur, amortissement
-    fling:.20,                      // inertie : part de la vitesse convertie en cartes
+    spring:{k:295,c:31},            // ressort : raideur, amortissement
+    fling:.135,                      // inertie : part de la vitesse convertie en cartes
     ambientDelay:150,               // retard cinématique de l'ambiance (ms)
     halo:.34, blurAmbient:.62 };    // intensité du halo et de l'affiche floue
   const stage=$('stage'), deck=$('deck'), N=ALL.length, cards=[];
@@ -861,7 +923,7 @@ const CF=(function(){
     $("vHome").style.setProperty("--kw",w+"px");$("vHome").style.setProperty("--kh",h+"px");
     cw=w; step=w*CFG.offset[1]; stage.style.setProperty('--cw',w.toFixed(1)+'px'); stage.style.setProperty('--ch',h.toFixed(1)+'px'); stage.style.setProperty('--rad',Math.min(CFG.radius,w*.1)+'px'); stage.style.setProperty('--persp',CFG.perspective+'px'); draw(); }
 
-  function draw(){ for(let i=0;i<N;i++){ const c=cards[i], d=wrap(i-pos), a=Math.abs(d), sg=d<0?-1:1;
+  function draw(){ if(!REDUCE){const phase=pos-Math.round(pos);$("buddyK").style.translate=(-phase*12)+"px "+(-Math.abs(phase)*10)+"px"} for(let i=0;i<N;i++){ const c=cards[i], d=wrap(i-pos), a=Math.abs(d), sg=d<0?-1:1;
       if(a>3.2){ if(c.style.visibility!=='hidden')c.style.visibility='hidden'; continue; }
       c.style.visibility='visible';
       const x=sg*lerp(CFG.offset,a)*cw, ry=-sg*lerp(CFG.tilt,a), sc=lerp(CFG.scale,a), z=-a*CFG.depth;
@@ -898,17 +960,21 @@ const CF=(function(){
 
   /* geste : le carrousel suit le doigt, puis inertie et aimantation */
   let drag=null;
-  stage.addEventListener('pointerdown',e=>{ if(e.button)return; cancelAnimationFrame(raf); raf=0; drag={id:e.pointerId,x0:e.clientX,p0:pos,x:e.clientX,t:performance.now(),v:0,moved:0,el:e.target.closest('.cf')}; vel=0; try{ stage.setPointerCapture(e.pointerId); }catch(_){} });
+  stage.addEventListener('pointerdown',e=>{ if(e.button||drag||!e.isPrimary||!step)return; const interrupted=!!raf&&Math.abs(target-pos)>.04; cancelAnimationFrame(raf); raf=0; drag={interrupted,id:e.pointerId,x0:e.clientX,p0:pos,x:e.clientX,t:performance.now(),v:0,moved:0,el:e.target.closest('.cf')}; vel=0; try{ stage.setPointerCapture(e.pointerId); }catch(_){} });
   stage.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id)return; const now=performance.now(), dx=e.clientX-drag.x, dt=Math.max(1,now-drag.t);
     drag.moved=Math.max(drag.moved,Math.abs(e.clientX-drag.x0)); if(drag.moved>6)stage.classList.add('drag');
-    const inst=-(dx/step)/(dt/1000); drag.v=drag.v*.7+inst*.3; drag.x=e.clientX; drag.t=now;
+    const inst=Math.max(-7,Math.min(7,-1000*dx/(step*dt)));drag.v+=(inst-drag.v)*(1-Math.exp(-dt/36)); drag.x=e.clientX; drag.t=now;
     pos=drag.p0-(e.clientX-drag.x0)/step; target=pos; draw(); });
   const up=e=>{ if(!drag||e.pointerId!==drag.id)return; const d=drag; drag=null; stage.classList.remove('drag'); try{ stage.releasePointerCapture(e.pointerId); }catch(_){}
+    if(e.type!=='pointerup'||(d.interrupted&&d.moved<8)){vel=0;goTo(Math.round(pos));return}
     if(d.moved<8){ target=Math.round(pos); if(d.el){ const k=d.el.dataset.k; if(ALL[sel]===k&&e.type==='pointerup') go(k,d.el); else toKey(k); } else animate(); return; }
     if(performance.now()-d.t>90)d.v=0;
-    let t=Math.round(pos+d.v*CFG.fling); const base=Math.round(d.p0); t=Math.max(base-3,Math.min(base+3,t)); if(t===Math.round(d.p0)&&Math.abs(pos-d.p0)>.18)t=d.p0+(pos>d.p0?1:-1);
-    vel=d.v; goTo(t); };
-  stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
+    const base=Math.round(d.p0),shift=pos-d.p0;
+    let t=Math.round(pos+d.v*CFG.fling);
+    if(t===base&&Math.abs(shift)>.17&&shift*d.v>=0)t=base+Math.sign(shift);
+    t=Math.max(Math.floor(pos),Math.min(Math.ceil(pos),t));
+    vel=(t-pos)*d.v>0?d.v:0; goTo(t); };
+  stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);stage.addEventListener('lostpointercapture',up);
   stage.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){ by(1); e.preventDefault(); } else if(e.key==='ArrowLeft'){ by(-1); e.preventDefault(); } else if(e.key==='Enter'||e.key===' '){ go(ALL[sel],cards[sel]); e.preventDefault(); } });
   let wheelT=0; stage.addEventListener('wheel',e=>{ const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; if(Math.abs(d)<12)return; e.preventDefault(); const n=performance.now(); if(n-wheelT<220)return; wheelT=n; by(d>0?1:-1); },{passive:false});
   addEventListener('resize',layout); addEventListener('orientationchange',()=>setTimeout(layout,200));
@@ -976,7 +1042,13 @@ $('me').onclick=()=>show('vProfil');
 
 /* ---------- onglets ---------- */
 const TABS=[...document.querySelectorAll('#tabs button')];
-function show(v,noScroll){ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v)); TABS.forEach((b,n)=>{ const on=b.dataset.v===v; b.setAttribute('aria-selected',on?'true':'false'); if(on)$('tabs').style.setProperty('--ti',n); });
+function show(v,noScroll){
+  const prev=TABS.findIndex(b=>b.getAttribute('aria-selected')==='true'),next=TABS.findIndex(b=>b.dataset.v===v);
+  if(prev!==next&&!noScroll){
+    $(v).style.setProperty('--entryK',next>prev?'18px':'-18px');
+    if(!REDUCE&&next>=0)TABS[next].animate([{translate:'0 2px'},{translate:'0 -2px',offset:.43},{translate:'0 0'}],{duration:340,easing:'ease-out'});
+  }
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v)); TABS.forEach((b,n)=>{ const on=b.dataset.v===v; b.setAttribute('aria-selected',on?'true':'false'); if(on)$('tabs').style.setProperty('--ti',n); });
   document.body.classList.toggle('home',v==='vHome');
   if(!noScroll) $('sc').scrollTop=0; try{ sessionStorage.setItem('awe.tab',v); }catch(e){}
   if(v==='vProfil'){ renderProfil(); X.markSeen(); $('pDot').classList.remove('on'); $('me').classList.remove('new'); }
@@ -1055,7 +1127,15 @@ function go(k,el){ if(going||!G[k])return; going=true; try{ localStorage.setItem
   const z=document.createElement('div'); z.id='zoom'; z.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px;border-radius:26px';
   z.innerHTML='<img alt="" src="'+poster(k)+'">'; document.body.appendChild(z); document.body.classList.add('launching');
   const end=()=>{ location.href=G[k].url; };
-  if(REDUCE){ setTimeout(end,60); return; }
+  if(REDUCE){ end(); return; }
+  if(z.animate&&from.width>0&&from.height>0){
+    z.className='launchK';Object.assign(z.style,{left:'0',top:'0',width:'100vw',height:'100dvh',borderRadius:'0'});
+    const clip='inset('+[from.top,innerWidth-from.right,innerHeight-from.bottom,from.left].map(p=>Math.max(0,p||0)+'px').join(' ')+' round 24px)';
+    z.animate([{clipPath:clip},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:500,easing:'cubic-bezier(.25,.8,.2,1)',fill:'both'});
+    const travel='translate('+(from.left+from.width/2-innerWidth/2)+'px,'+(from.top+from.height/2-innerHeight/2)+'px) scale('+Math.max(from.width/innerWidth,from.height/innerHeight)+')';
+    z.firstElementChild.animate([{transform:travel},{transform:'scale(1.05)'}],{duration:560,easing:'cubic-bezier(.25,.8,.2,1)',fill:'both'});
+    setTimeout(end,510);return;
+  }
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ z.style.left='0px'; z.style.top='0px'; z.style.width='100vw'; z.style.height='100vh'; z.style.borderRadius='0px'; }));
   setTimeout(end,560); }
 function unzoom(k){ const c=CF.cardOf(k); if(!c||REDUCE)return; const z=document.createElement('div'); z.id='zoom'; z.style.cssText='left:0;top:0;width:100vw;height:100vh;border-radius:0';
@@ -1091,6 +1171,23 @@ let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&
 sync();
 
 ;(()=>{
+ const rootK=document.documentElement,modes=[...document.querySelectorAll('.modeK')];
+ function setNight(on,save){
+   rootK.classList.toggle('night',on);
+   $('tc').content=on?'#101828':'#f6f3ed';
+   modes.forEach(b=>{
+     b.setAttribute('aria-pressed',String(on));b.title=on?'Revenir au mode ivoire':'Activer Nuit paisible';
+     if(b.closest('#helloK')){b.querySelector('span').textContent=on?'Mode ivoire':'Nuit paisible';b.setAttribute('aria-label',b.title);b.removeAttribute('aria-pressed')}
+   });
+   if(save){
+     try{localStorage.setItem('kolibri.night',on?'1':'0')}catch{}
+     const shell=document.querySelector('dialog[open] .kInner')||document.querySelector('.view.on');
+     if(!REDUCE&&shell) shell.animate([{opacity:.7},{opacity:1}],{duration:340,easing:'ease-out'});
+   }
+ }
+ modes.forEach(b=>b.onclick=()=>setNight(!rootK.classList.contains('night'),true));
+ setNight(rootK.classList.contains('night'),false);
+ addEventListener('storage',e=>{if(e.key==='kolibri.night')setNight(e.newValue==='1',false)});
  const hello=$('helloK'), shop=$('shopK'), buddy=$('buddyK'), looks=$('looksK');
  const img=new Image(), cache=new Map();
  let worn=0, choice=0;
@@ -1130,7 +1227,8 @@ sync();
    const b=document.createElement('button');
    b.innerHTML='<svg viewBox="0 0 80 74" aria-hidden="true"><path fill="'+['#e7dfd4','#df3623','#343439'][i]+'" stroke="#0002" d="M22 22 Q20 3 40 3 Q60 3 58 22 L69 29 78 57 66 62 58 44 59 70H21L22 44 14 62 2 57 11 29Z"/><path d="M24 21Q40 30 56 21Q40 -3 24 21" fill="#0004"/><path d="M37 24v16m6-16v16M30 48h20l5 12H25Z" fill="none" stroke="#0004"/></svg>'+label;b.onclick=()=>pick(i);looks.appendChild(b)
  });
- function openShop(){pick(worn);shop.showModal()}
+ function openShop(){pick(worn);shop.showModal();$('tabs').style.setProperty('--ti',3)}
+ shop.addEventListener('close',()=>$('tabs').style.setProperty('--ti',TABS.findIndex(b=>b.getAttribute('aria-selected')==='true')));
  $('wardrobeK').onclick=$('shopBtnK').onclick=$('miniK').onclick=openShop;
  $('closeK').onclick=()=>shop.close();
  $('wearK').onclick=()=>{worn=choice;refresh();try{localStorage.setItem('kolibri.look',worn)}catch{}shop.close()};
