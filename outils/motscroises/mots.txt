@@ -1,0 +1,473 @@
+#1
+AIL:Il éloigne les vampires et parfume l'haleine
+SEL:Une pincée suffit
+RIZ:Base du risotto
+THE:Il infuse à cinq heures
+VIN:Rouge, blanc ou rosé
+JUS:Orange pressée
+MIEL:Travail d'abeilles
+OEUF:Dur, mollet ou à la coque
+PAIN:Le boulanger le pétrit
+LAIT:La vache le donne
+NOIX:Casse-tête de l'écureuil
+KIWI:Fruit ou oiseau néo-zélandais
+FOUR:Il chauffe les gratins
+BOL:Récipient du petit déjeuner
+PATE:On l'étale avant de garnir la tarte
+SUCRE:Doux en poudre ou en morceaux
+CREME:Elle se fouette pour devenir chantilly
+TARTE:Tatin, par exemple
+SOUPE:Elle fait grandir, dit-on
+SALADE:Verte ou niçoise
+BEURRE:Doux en ville, salé en Bretagne
+FARINE:Poudre de meunier
+CITRON:Agrume qui fait grimacer
+POIVRE:Compagnon du sel
+CAROTTE:Elle rendrait aimable
+FROMAGE:Le camembert en est un
+RADIS:Petit rose croqué au sel
+MELON:Fruit d'été ou chapeau rond
+POIRE:Belle-Hélène au dessert
+PRUNE:Reine-claude ou quetsche
+FRAISE:Fruit rouge ou outil de dentiste
+CERISE:Celle du gâteau vient en dernier
+OLIVE:On la presse pour son huile
+TOMATE:Fruit rouge cuisiné en légume
+OIGNON:Il fait pleurer le cuisinier
+POIREAU:Légume long à tête chevelue
+NAVET:Légume blanc ou mauvais film
+RAISIN:Fruit des vendanges
+GAUFRE:Quadrillée et belge
+CREPE:Elle saute à la Chandeleur
+BISCUIT:Petit gâteau sec
+BRIOCHE:Pain moelleux du dimanche
+GLACE:En cornet ou en pot
+SIROP:De menthe ou contre la toux
+EPICE:Cannelle ou cumin
+CURRY:Mélange jaune venu d'Inde
+BASILIC:Herbe du pesto
+PERSIL:Il accompagne l'ail et l'escargot
+MENTHE:Herbe fraîche du thé marocain
+LOUCHE:Grande cuillère à soupe ou pas nette
+POELE:Elle saisit le steak
+ASSIETTE:Plate, creuse ou à dessert
+VERRE:On le lève pour trinquer
+CARAFE:Elle sert l'eau à table
+COUTEAU:Il coupe et fait la paire avec la fourchette
+SAUCE:Béarnaise ou hollandaise
+RAGOUT:Plat mijoté en morceaux
+STEAK:Bleu, saignant ou à point
+JAMBON:Partenaire du beurre dans le sandwich
+POULET:Volaille du dimanche
+CANARD:Il finit confit ou laqué
+DINDE:Volaille de Noël
+MOULE:Elle va avec les frites
+HUITRE:Coquillage qui peut cacher une perle
+CREVETTE:Petit crustacé rose
+TRUFFE:Champignon de luxe ou nez de chien
+CEPE:Champignon des sous-bois
+LARD:Gras du cochon
+PUREE:Pommes de terre écrasées
+FRITE:L'avoir, c'est être en pleine forme
+NOUGAT:Spécialité de Montélimar
+CARAMEL:Sucre cuit au beurre salé
+VANILLE:Gousse des desserts
+CACAO:Fève du chocolat
+APERO:Il précède le repas entre amis
+DESSERT:Il arrive à la fin du repas
+MENU:Liste de plats au restaurant
+CHEF:Il porte la toque
+#2
+ANE:Il a de longues oreilles et du caractère
+OIE:Son jeu compte 63 cases
+RAT:Rongeur mal-aimé des égouts
+COQ:Il réveille la ferme
+LAC:Étendue d'eau douce
+MER:Elle monte et descend
+LOUP:Il hurle à la lune
+OURS:Il hiberne dans sa tanière
+LION:Roi de la savane
+CERF:Porteur de bois en forêt
+CHAT:Il retombe sur ses pattes
+CHIEN:Meilleur ami de l'homme
+VACHE:Elle regarde passer les trains
+CHEVRE:Monsieur Seguin en avait une
+MOUTON:On le compte pour s'endormir
+LAPIN:On le pose à un rendez-vous
+RENARD:Il flatta le corbeau
+HIBOU:Oiseau de nuit à aigrettes
+AIGLE:Rapace à la vue perçante
+CYGNE:Oiseau blanc du lac
+CORBEAU:Il lâcha son fromage
+MERLE:Oiseau noir, parfois moqueur
+PIE:Voleuse à plumes
+ABEILLE:Elle fait le miel
+FOURMI:Elle n'est pas prêteuse
+CIGALE:Elle chanta tout l'été
+MOUCHE:Insecte qui se fait prendre au vinaigre
+PAPILLON:Ancienne chenille
+ARAIGNEE:Elle tisse au plafond
+ESCARGOT:Il porte sa maison sur le dos
+TORTUE:Elle battit le lièvre
+LEZARD:Il se dore au soleil
+SERPENT:Il siffle sans avoir de pattes
+BALEINE:Géante des océans
+DAUPHIN:Nageur joueur, ou héritier du roi
+REQUIN:Aileron redouté des baigneurs
+CRABE:Il marche de côté
+SINGE:Il fait des grimaces
+GIRAFE:Elle a un très long cou
+ZEBRE:Il est rayé de noir et blanc
+TIGRE:Félin rayé
+PANDA:Mangeur de bambou
+CASTOR:Bâtisseur de barrages
+FORET:On y croise des arbres et des champignons
+ARBRE:Il a des racines et des branches
+CHENE:Il donne des glands
+SAPIN:On le décore en décembre
+ROSE:Fleur à épines
+TULIPE:Fleur des champs hollandais
+LILAS:Fleur parfumée du printemps
+IRIS:Fleur ou partie de l'oeil
+MOUSSE:Elle pousse au pied des arbres
+HERBE:Elle est toujours plus verte ailleurs
+FEUILLE:Elle tombe en automne
+GRAINE:On la sème
+RACINE:Elle nourrit la plante sous terre
+MONTAGNE:Elle attire les skieurs
+VOLCAN:Il crache de la lave
+RIVIERE:Elle se jette dans un fleuve
+FLEUVE:La Loire en est un
+PLAGE:Bande de sable au bord de l'eau
+VAGUE:Le surfeur l'attend
+NUAGE:Il cache le soleil
+ORAGE:Il gronde en été
+PLUIE:Elle tombe quand il fait mauvais
+NEIGE:Elle tombe en flocons
+SOLEIL:Il brille pour tout le monde
+LUNE:Elle est pleine une fois par mois
+ETOILE:Elle brille la nuit
+VENT:Il décoiffe
+GIVRE:Fine glace du matin
+SABLE:On en fait des châteaux
+CHAMP:Terre du laboureur
+NID:Maison de branchettes
+#3
+CAR:Autobus de voyage
+BUS:Il s'arrête à l'arrêt
+QUAI:On y attend le train
+GARE:Terminus des trains
+RAIL:Le train roule dessus
+AVION:Il décolle
+TRAIN:Il entre en gare
+BATEAU:Il vogue sur l'eau
+VELO:La petite reine
+MOTO:Deux-roues à moteur
+METRO:Il roule sous la ville
+TAXI:On le hèle dans la rue
+TRAM:Il glisse sur ses rails en ville
+VALISE:On la boucle avant le départ
+BILLET:Il faut le présenter au contrôleur
+CARTE:Plan du voyageur, ou pièce du jeu de belote
+HOTEL:On y dort en voyage
+TENTE:Toile du campeur
+ROUTE:Ruban d'asphalte
+PONT:Il enjambe la rivière
+PORT:Les bateaux s'y abritent
+PHARE:Il éclaire les marins
+ILE:Terre entourée d'eau
+CAP:Pointe de terre, ou direction du marin
+PARIS:Capitale de la France
+LYON:Capitale des Gaules
+NICE:Sa promenade est des Anglais
+LILLE:Ville de la grande braderie
+NANTES:Ville des Machines de l'île
+BREST:Port du bout de la Bretagne
+ROME:Tous les chemins y mènent
+VENISE:Ville des gondoles
+MILAN:Ville italienne de la mode
+LONDRES:Ville de Big Ben
+MADRID:Capitale espagnole
+LISBONNE:Capitale du fado
+BERLIN:Son mur est tombé en 1989
+VIENNE:Capitale de la valse
+ATHENES:Ville du Parthénon
+OSLO:Capitale norvégienne
+DUBLIN:Capitale irlandaise
+TOKYO:Capitale du Japon
+RABAT:Capitale du Maroc
+TUNIS:Capitale voisine de Carthage
+CAIRE:Capitale égyptienne, avec Le
+PEROU:Pays du Machu Picchu
+CHINE:Pays de la Grande Muraille
+INDE:Pays du Taj Mahal
+ITALIE:Pays en forme de botte
+SUISSE:Pays des coucous et du chocolat
+CORSE:Île de Beauté
+SICILE:Île de l'Etna
+CUBA:Île des cigares
+NIL:Fleuve des pharaons
+SEINE:Elle coule à Paris
+RHONE:Fleuve qui traverse Lyon
+LOIRE:Fleuve des châteaux
+ALPES:Le mont Blanc y culmine
+DESERT:Le Sahara en est un
+OASIS:Palmiers et eau au milieu du sable
+SAFARI:Expédition photo en Afrique
+DOUANE:Elle fouille les bagages
+VISA:Tampon sur le passeport
+ESCALE:Pause entre deux vols
+PILOTE:Il est aux commandes
+MARIN:Son bonnet porte un pompon rouge
+VOILE:Le vent la gonfle
+ANCRE:On la jette pour s'arrêter
+RADEAU:Celui de la Méduse est au Louvre
+CANOE:On y pagaie
+BOUSSOLE:Elle indique le nord
+NORD:Il fait face au sud
+SUD:On y va chercher le soleil
+EST:Le soleil s'y lève
+OUEST:Le soleil s'y couche
+MONDE:On rêve d'en faire le tour
+PAYS:Il a un drapeau
+VILLE:Grande agglomération
+MUSEE:Le Louvre en est un
+#4
+DO:x
+AIR:Mélodie que l'on fredonne
+SON:Le micro le capte
+DUO:Chanson à deux voix
+TRIO:Groupe de trois musiciens
+SOLO:Le guitariste l'attend toute la soirée
+RAP:Musique de MC Solaar
+JAZZ:Musique de La Nouvelle-Orléans
+ROCK:Musique d'Elvis
+VALSE:Danse à trois temps
+TANGO:Danse de Buenos Aires
+SALSA:Danse cubaine, ou sauce
+DISCO:Musique des boules à facettes
+OPERA:Carmen en est un
+PIANO:Il a des touches noires et blanches
+VIOLON:Instrument à cordes et archet
+GUITARE:Instrument à six cordes
+HARPE:Grand instrument à cordes pincées
+FLUTE:Instrument à vent ou verre à champagne
+TAMBOUR:On le bat
+BATTERIE:Fûts et cymbales
+TROMPETTE:Instrument de Miles Davis
+ORGUE:Géant musical des églises
+TUBA:Gros cuivre grave, ou tube du plongeur
+CHANT:Art de la voix
+CHOEUR:Groupe de chanteurs
+REFRAIN:Il revient entre les couplets
+COUPLET:Il précède le refrain
+RYTHME:On tape du pied pour le suivre
+TEMPO:Vitesse d'un morceau
+NOTE:Do, ré ou mi
+PLATINE:Le DJ y pose ses disques
+VINYLE:Disque noir revenu à la mode
+ALBUM:Recueil de chansons ou de photos
+RADIO:On l'écoute en voiture
+MICRO:Le chanteur le tient
+SCENE:Les artistes y montent
+CONCERT:On y va écouter un groupe
+FESTIVAL:Celui de Cannes a lieu en mai
+CINEMA:Septième art
+FILM:Il passe sur grand écran
+ACTEUR:Il joue un rôle
+ACTRICE:Elle joue la comédie
+CAMERA:Elle tourne sur le plateau
+ECRAN:On y projette le film
+CLAP:Il annonce le début de la prise
+STAR:Vedette du tapis rouge
+OSCAR:Statuette d'Hollywood
+CESAR:Récompense du cinéma français
+PALME:Elle est d'or à Cannes
+ROLE:L'acteur l'apprend
+DECOR:Il plante l'ambiance de la scène
+COSTUME:Tenue de scène ou de cadre
+MASQUE:Zorro le porte
+CIRQUE:On y voit des clowns
+CLOWN:Il a le nez rouge
+MAGIE:Art du lapin dans le chapeau
+THEATRE:Molière y est mort, ou presque
+RIDEAU:Il se lève avant la pièce
+BALLET:Le Lac des cygnes en est un
+DANSE:Art du tutu et du hip-hop
+PEINTRE:Monet l'était
+TOILE:Support du tableau
+TABLEAU:La Joconde en est un
+PINCEAU:Outil à poils de l'artiste
+CADRE:Il entoure le tableau
+STATUE:Celle de la Liberté est à New York
+PHOTO:On sourit pour la prendre
+FLASH:Éclair du photographe
+LIVRE:On le dévore sans le manger
+ROMAN:Long récit imaginaire
+POEME:Il rime souvent
+CONTE:Il était une fois
+BD:x
+BULLE:On y lit les paroles d'Astérix
+HEROS:Personnage principal
+SERIE:On en regarde un épisode de trop
+JEU:Il a ses règles
+#5
+OS:x
+NEZ:Cyrano en avait un grand
+DOS:On y porte son sac
+CIL:Poil de paupière
+OEIL:Il se ferme pour dormir
+MAIN:Elle a cinq doigts
+PIED:On le met dans la chaussure
+BRAS:Il va de l'épaule au poignet
+JAMBE:Elle marche avec sa voisine
+GENOU:Articulation au milieu de la jambe
+COUDE:Articulation du bras
+EPAULE:On y pose sa tête pour pleurer
+CHEVILLE:Elle se foule facilement
+TETE:On la perd par amour
+BOUCHE:Elle embrasse et mange
+DENT:La petite souris l'échange
+LANGUE:Organe du goût, ou français
+OREILLE:Elle entend
+COEUR:Il bat dans la poitrine
+SANG:Il coule dans les veines
+VEINE:Vaisseau bleuté, ou chance
+MUSCLE:Le biceps en est un
+CERVEAU:Il pense sous le crâne
+CRANE:Boîte à cerveau
+PEAU:Elle bronze ou frissonne
+ONGLE:On le vernit ou on le ronge
+CHEVEU:On le coupe en quatre
+BARBE:Le Père Noël l'a blanche
+POUCE:Doigt levé pour dire oui
+DOIGT:Il porte l'alliance
+POUMON:Il se remplit d'air
+FOIE:Organe qui craint l'alcool
+REIN:Il filtre le sang
+ATOME:Infime partie de la matière
+OXYGENE:Gaz que l'on respire
+CARBONE:Le diamant en est fait
+FER:Métal qui rouille
+CUIVRE:Métal rouge des fils électriques
+ACIER:Alliage de Superman
+ARGENT:Métal de la deuxième place
+OR:x
+PLOMB:Métal très lourd
+GAZ:Ni solide ni liquide
+METAL:L'aluminium en est un
+AIMANT:Il attire le fer
+LASER:Rayon lumineux très précis
+ROBOT:Machine qui imite l'homme
+FUSEE:Elle décolle pour l'espace
+ORBITE:Trajet du satellite
+PLANETE:La Terre en est une
+MARS:Planète rouge
+VENUS:Planète voisine, ou déesse de l'amour
+SATURNE:Planète aux anneaux
+TERRE:Planète bleue
+COMETE:Astre à longue queue
+ESPACE:Lieu de travail de Thomas Pesquet
+GENE:Fragment d'ADN
+VIRUS:Il infecte l'homme et l'ordinateur
+VACCIN:Pasteur en mit un au point contre la rage
+CELLULE:Unité du vivant ou pièce de prison
+LOUPE:Verre grossissant du détective
+CALCUL:Addition ou division
+CHIFFRE:Neuf est le plus grand
+ZERO:Il ne vaut rien tout seul
+CENT:Dix fois dix
+MILLE:Dix fois cent
+CUBE:Il a six faces
+CERCLE:Figure bien ronde
+CARRE:Figure à quatre côtés égaux
+TRIANGLE:Il a trois côtés
+ANGLE:Il peut être droit
+SOMME:Résultat d'une addition ou petite sieste
+VOLT:Unité électrique
+PILE:Elle alimente la télécommande
+CODE:Il déverrouille le téléphone
+SOURIS:Rongeur posé près du clavier
+CLAVIER:On tape dessus toute la journée
+#6
+LIT:On le fait le matin
+CLE:Elle ouvre la porte
+MUR:Il a parfois des oreilles
+TOIT:Il couvre la maison
+PORTE:On y frappe avant d'entrer
+TABLE:On se met autour pour manger
+CHAISE:Siège à dossier
+CANAPE:Siège du salon ou bouchée d'apéritif
+LAMPE:Aladin en frotta une
+TAPIS:Il est parfois volant
+MIROIR:Il réfléchit sans penser
+BALAI:Véhicule de sorcière
+SAVON:Il mousse sous la douche
+DOUCHE:Plus rapide qu'un bain
+BAIN:Archimède y cria Eurêka
+SERVIETTE:Elle sèche ou protège la chemise
+BROSSE:À dents ou à cheveux
+PEIGNE:Il a des dents mais ne mord pas
+RASOIR:Il coupe la barbe
+REVEIL:Il sonne trop tôt
+MONTRE:Elle donne l'heure au poignet
+HORLOGE:Elle fait tic-tac au mur
+CHEMISE:Vêtement à col et boutons
+PULL:Il tient chaud en hiver
+JUPE:Vêtement qui peut être plissé
+ROBE:Vêtement de la mariée
+VESTE:On la prend en cas d'échec
+MANTEAU:On l'enfile avant de sortir l'hiver
+ECHARPE:Elle entoure le cou
+GANT:Il va à la main
+BONNET:Il couvre la tête en hiver
+CHAPEAU:On le tire pour saluer
+BOTTE:Celle du Chat fait sept lieues
+CHAUSSURE:Elle se lace
+LACET:Il se défait toujours au mauvais moment
+CEINTURE:Elle tient le pantalon
+POCHE:On y met ses clés
+BOUTON:On le coud ou on l'appuie
+AIGUILLE:Introuvable dans une botte de foin
+FIL:Il passe dans le chas
+CISEAUX:Ils battent la feuille
+STYLO:Il écrit à l'encre
+CRAYON:Il se taille
+GOMME:Elle efface
+CAHIER:L'écolier y écrit
+LETTRE:Le facteur l'apporte
+FACTEUR:Il craint les chiens
+TIMBRE:On le colle sur l'enveloppe
+COLIS:Paquet à livrer
+ECOLE:On y apprend à lire
+BUREAU:Meuble ou lieu de travail
+VOISIN:Il habite à côté
+AMI:On peut compter sur lui
+BEBE:Il dort dans un berceau
+ENFANT:Il n'est pas encore grand
+FRERE:Fils des mêmes parents
+SOEUR:Fille des mêmes parents
+TANTE:Soeur de maman
+ONCLE:Frère de papa
+MAMAN:Elle a sa fête en mai ou juin
+PAPA:Il a sa fête en juin
+MARIAGE:On y dit oui
+CADEAU:On le déballe avec joie
+BOUGIE:On la souffle à son anniversaire
+FETE:Elle finit souvent tard
+JARDIN:On y cultive des fleurs
+PELLE:Outil pour creuser
+RATEAU:Il ramasse les feuilles
+MARTEAU:Il enfonce les clous
+CLOU:On tape dessus pour accrocher un cadre
+VIS:Elle se serre dans un sens et se desserre dans l'autre
+SCIE:Elle coupe le bois
+ECHELLE:On y grimpe barreau par barreau
+SEAU:On le remplit d'eau ou de sable
+EPONGE:Elle absorbe
+PANIER:On y met ses courses ou un ballon
+MARCHE:On y achète ses légumes le dimanche
+SIESTE:Petit repos d'après-midi
+CUISINE:Pièce des casseroles
+SALON:Pièce du canapé
+GARAGE:La voiture y dort
