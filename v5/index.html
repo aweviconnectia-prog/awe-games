@@ -1511,7 +1511,7 @@ $('me').onclick=()=>show('vProfil');
 
 /* ---------- onglets ---------- */
 const TABS=[...document.querySelectorAll('#tabs button')];
-function show(v,noScroll){if(v!=='vHome')$('vHome').classList.remove('cinema');
+function show(v,noScroll){if(v!=='vHome'){$('vHome').classList.remove('cinema');$('cinema5').setAttribute('aria-pressed','false');$('cinema5').setAttribute('aria-label','Mode cinéma')}
   const prev=TABS.findIndex(b=>b.getAttribute('aria-selected')==='true'),next=TABS.findIndex(b=>b.dataset.v===v);
   if(prev!==next&&!noScroll){
     $(v).style.setProperty('--entryK',next>prev?'18px':'-18px');
@@ -2328,7 +2328,7 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
     draw44(context,group===1?'shoe':group===4?'coat':'hat',group===1?(j-4)*2:j,5,7,160,134,true);return
    }
    const o=group===11?packs42[j].slice():Array(11).fill(0);
-   if(group!==8)o[group]=j;
+   if(group!==11)o[group]=j;
    if(group===3||group===7)o[0]=2;
    paint(temp,0,o);
    const [x,y,w,h]=crops[group],r=Math.min(170/w,148/h);
