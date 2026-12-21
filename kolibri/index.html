@@ -562,6 +562,78 @@ dialog.k::backdrop{background:var(--paper)}
 #footK{position:relative;justify-content:flex-start}
 #footK #defiL{position:absolute;left:0;top:calc(50% + 13px);white-space:nowrap;line-height:20px}
 @media(min-height:701px){#footK{margin-bottom:14px}}
+
+/* Kolibri 2.2 — collection, profil, classement et fiches */
+body{--ink:#191816;--bg:#f6f3ed;--tile:#fff9;--line:#24180817;--sub:#625e59;--red:#cf301c;--glass:#fff9;--track:#2218081c;color-scheme:light}
+body:not(.home){background:radial-gradient(ellipse at 70% 8%,#fffdfa,transparent 58%),linear-gradient(148deg,#ece8e1,#f8f6f0 56%,#eae5dd);color:var(--ink)}
+#amb{display:none}
+body:not(.home) #hd{background:#f7f4eeee;backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px)}
+body:not(.home) #tabs{background:#fffcf4dd}
+#app{padding-top:calc(82px + env(safe-area-inset-top));max-width:620px}
+#app .ptitle{margin:0 0 22px}
+.ptitle b{font-size:clamp(34px,10.8vw,56px);font-weight:680;letter-spacing:-.068em;line-height:1.07}
+.ptitle span{font-size:14px;letter-spacing:-.02em;font-weight:450;margin-top:6px}
+#vLib .ptitle{display:flex;align-items:baseline;justify-content:space-between}
+#libC{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .h2{font-size:20px;letter-spacing:-.045em;text-transform:none;color:var(--ink);font-weight:650;margin:24px 0 12px}
+#app .card,#gsk div{background:#ffffffa8;border-radius:22px;box-shadow:inset 0 0 0 1px #fffd,0 6px 25px -14px #48352025;backdrop-filter:none}
+#app .btn,#gsc .btn,#libF button[aria-pressed=true],#rkTabs button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:none}
+#app .btn.ghost,#rkGroup button,#avs button{background:#edeae4;color:var(--ink);box-shadow:none}
+#app .btn,#gsc .btn{font-weight:600;letter-spacing:-.02em;min-height:46px}
+#app input:not(#pName){background:#fff9;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);border-radius:24px}
+#app input::placeholder{color:#69655f;opacity:1}
+#app input:focus,#app input:not(#pName):focus{outline:2px solid #25221f;outline-offset:1px}
+#libQ{padding:14px 20px}
+#libF button,#rkTabs button{background:#ffffffb3;color:var(--ink);box-shadow:inset 0 0 0 1px #201c140d;min-height:38px;font-weight:550}
+#libG{gap:20px 14px}
+#libG .pc{min-width:0}
+.pc .ph{box-shadow:0 9px 16px -11px #24170955;border-radius:19px}
+#libG .pn{font-size:18px;letter-spacing:-.045em}
+#libG .ps{font-size:13px}
+.pc .pb i{background:var(--hot)}
+.pc .fv{width:38px;height:38px}
+#libE{padding:40px 10px}
+#libClearK{margin:15px auto;width:auto;padding:12px 22px}
+#rkIntro .big{background:#ffede5;color:var(--red)}
+#rkIntro h3,#rkName h3{font-size:26px;letter-spacing:-.055em;font-weight:670}
+#rkIntro.pod #rkPod{gap:5px;margin:0 auto 20px;border:0;max-width:320px}
+#rkPod div{gap:0}
+#rkPod .robotK{width:78%;margin-bottom:-4%;z-index:1}
+#rkPod .p1 .robotK{width:100%}
+#rkPod .p2 .robotK{transform:scaleX(-1);animation:none}
+#rkPod span{border-radius:14px 14px 5px 5px;padding-top:6px;background:linear-gradient(120deg,#f3f0e9,#ded9d1);color:#4a4741;box-shadow:inset 0 1px 2px #fff9;font-size:20px}
+#rkPod .p1 span{background:linear-gradient(130deg,#ff563b,#d3260e);color:white}
+#rkGroup{flex-wrap:wrap}
+#rkHow li{padding:14px 0}
+#rkHow li i{background:var(--ink);color:white;font-weight:500}
+#app #pHead{background:linear-gradient(120deg,#fffdfa,#e5ddd1);padding:17px 15px;flex-wrap:wrap;border-radius:26px;gap:14px 12px}
+#pName{font-size:22px;font-weight:680;letter-spacing:-.045em}
+#pAva .ava{width:64px;height:64px}
+#pXp{height:5px}
+#wardrobeK{flex:0 0 100%;position:relative;text-align:left;background:#fff9;border:1px solid #fff9;border-radius:17px;font:600 16px var(--font);letter-spacing:-.03em;color:var(--ink);padding:16px 14px;cursor:pointer;margin-top:10px}
+#wardrobeK small{display:block;color:var(--sub);font:500 13px var(--font);margin-top:4px}
+#wardrobeK canvas{position:absolute;width:86px;right:9px;bottom:-6px}
+#app .kpi{padding:14px 10px;border-radius:17px}
+#app .kpi b{font-size:clamp(16px,5vw,24px);letter-spacing:-.05em}
+#app .kpi span{font-size:11px}
+#app .bd{border-radius:18px}
+#app .bd:not(.on){opacity:.82}
+#app .bd.on .ico{background:#ffe5da;color:var(--red)}
+#app #avs button[aria-pressed=true]{outline:2px solid var(--red)}
+#app #ver{margin:24px auto;text-align:center;color:var(--sub);font:500 12px var(--font)}
+#gs{background:#241c154d;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#gsc{position:relative;background:#faf8f3fa;color:var(--ink);max-height:90dvh;overflow:auto;box-shadow:0 -10px 60px #2c20151a}
+#gsc .grab{background:#d6d3ce}
+#gsc h3{font-size:34px;letter-spacing:-.055em;padding-right:42px}
+#gsc p{color:#413e38}
+#gsCloseK{width:40px;height:40px;background:#fff;border:1px solid #17171718;border-radius:50%;font-size:24px;position:absolute;right:20px;top:24px;color:var(--ink);cursor:pointer}
+#gsImageK{width:100%;height:clamp(100px,23vh,250px);object-fit:cover;border-radius:18px;display:block;margin:18px 0 12px}
+#gsk div{border-radius:14px;background:#ece9e2}
+#toast{--sub:#f9f6f0}
+@media(min-width:740px){#app:has(#vLib.on){max-width:1040px}#libG{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}#libR .pc{width:17%}}
+@media(max-width:365px){#app{padding-inline:14px}#libF,#rkTabs,#libR{margin-inline:-14px;padding-inline:14px}#app .kpis{gap:6px}#libC{font-size:11px}#rkIntro{padding-inline:13px}#pAva .ava{width:50px;height:50px}}
+
+#libClearK[hidden]{display:none}
 </style>
 </head>
 <body class="home">
@@ -606,14 +678,14 @@ dialog.k::backdrop{background:var(--paper)}
     <div id="libRW"><div class="h2">Récents</div><div id="libR"></div></div>
     <div class="h2" id="libH">Tous les jeux</div>
     <div id="libG"></div>
-    <div class="empty" id="libE" hidden>Aucun jeu ne correspond.</div>
+    <div class="empty" id="libE" hidden>Aucun jeu ne correspond.</div><button type="button" class="btn" id="libClearK" hidden>Voir tous les jeux</button>
   </main>
 
   <!-- ===== CLASSEMENT ===== -->
   <main class="view" id="vRank">
     <div class="ptitle"><b>Classement</b><span>Entre potes, jeu par jeu</span></div>
     <div class="card" id="rkIntro">
-      <div class="big"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><div id="rkPod" aria-hidden="true"></div>
+      <div class="big"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><div id="rkPod" aria-hidden="true"><div class="p2"><canvas class="robotK" width="525" height="700" data-rank="2"></canvas><span>2</span></div><div class="p1"><canvas class="robotK" width="525" height="700" data-rank="1"></canvas><span>1</span></div><div class="p3"><canvas class="robotK" width="525" height="700" data-rank="3"></canvas><span>3</span></div></div>
       <h3 id="rkH">Défie tes potes</h3>
       <p id="rkP">Comparez vos étoiles AWE, au total et jeu par jeu.</p>
       <div id="rkActions">
@@ -653,7 +725,7 @@ dialog.k::backdrop{background:var(--paper)}
         <div id="pTitle">Niveau 1 · Débutant</div>
         <div id="pXp"><i></i></div>
         <div id="pXpT"></div>
-      </div>
+      </div><button id="wardrobeK" type="button">Mon AWE<small>Changer de tenue ↗</small><canvas class="robotK" width="525" height="700"></canvas></button>
     </div>
     <div id="avs" role="group" aria-label="Avatars"></div>
 
@@ -675,7 +747,7 @@ dialog.k::backdrop{background:var(--paper)}
 
     <div class="h2">Appli</div>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE Games · v9.0 test</footer>
+    <footer id="ver">AWE.GAMES · Kolibri 2.2</footer>
   </main>
 </div></div>
 
@@ -688,7 +760,7 @@ dialog.k::backdrop{background:var(--paper)}
 
 <div id="gs" role="dialog" aria-modal="true" aria-labelledby="gsN"><div id="gsc">
   <div class="grab"></div>
-  <h3 id="gsN"></h3><div class="gg" id="gsG"></div><p id="gsD"></p>
+  <h3 id="gsN"></h3><div class="gg" id="gsG"></div><button id="gsCloseK" aria-label="Fermer la fiche" type="button">×</button><img id="gsImageK" alt=""><p id="gsD"></p>
   <div id="gsk"><div><b id="gsS">0</b><span>étoiles</span></div><div><b id="gsT">—</b><span>temps de jeu</span></div><div><b id="gsB">—</b><span id="gsBL">progression</span></div></div>
   <button class="btn" id="gsP" type="button">Jouer</button>
 </div></div>
@@ -859,13 +931,18 @@ tick(); setInterval(tick,30000); $('defiL').onclick=()=>CF.toKey(dk);
 
 /* fiche d'un jeu */
 let gsK=null;
-function sheet(k){ gsK=k; const r=X.R[k]; $('gsN').textContent=G[k].title; $('gsG').textContent=G[k].genre; $('gsD').textContent=DESC[k]||G[k].sub;
+let sheetOrigin;
+function closeSheetK(){ $('gs').classList.remove('on');if(sheetOrigin?.isConnected)sheetOrigin.focus({preventScroll:true}) }
+$('gsCloseK').onclick=closeSheetK;
+function sheet(k){ sheetOrigin=document.activeElement; $('gsImageK').src=poster(k);gsK=k; const r=X.R[k]; $('gsN').textContent=G[k].title; $('gsG').textContent=G[k].genre; $('gsD').textContent=DESC[k]||G[k].sub;
   $('gsS').textContent=r.stars+(r.max?' / '+r.max:''); $('gsT').textContent=r.time?dur(r.time):'—';
   $('gsB').textContent=r.prog?r.prog.replace(/^(Record|Niveau|Mission|Fiole|Commande|Quartier|Partie en cours)\s*(n°|·)?\s*/,'')||'—':'—'; $('gsBL').textContent=r.prog?r.prog.split(/[ ·]/)[0].toLowerCase():'progression';
-  $('gsP').textContent=r.prog||r.started?'Reprendre':'Jouer'; $('gs').classList.add('on'); }
-$('gs').onclick=e=>{ if(e.target.id==='gs')$('gs').classList.remove('on'); };
+  $('gsP').textContent=r.prog||r.started?'Reprendre':'Jouer'; $('gs').classList.add('on');$('gsc').scrollTop=0;$('gsCloseK').focus({preventScroll:true}); }
+$('gs').onclick=e=>{ if(e.target.id==='gs')closeSheetK(); };
 $('gsP').onclick=()=>{ const k=gsK; $('gs').classList.remove('on'); if(document.body.classList.contains('home')){ CF.jump(k); go(k,CF.cardOf(k)); } else go(k,document.querySelector('#libG .pc[data-k="'+k+'"] .ph')); };
-addEventListener('keydown',e=>{ if(e.key==='Escape')$('gs').classList.remove('on'); });
+addEventListener('keydown',e=>{ if(!$('gs').classList.contains('on'))return;
+ if(e.key==='Escape')closeSheetK();
+ if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('gsP')?$('gsCloseK'):$('gsP')).focus()} });
 
 /* ---------- BIBLIOTHÈQUE ---------- */
 let libF='all', libQ='';
@@ -881,10 +958,12 @@ function renderLib(){ X=C.snapshot();
   const q=norm(libQ.trim()), list=ALL.filter(k=>(libF==='all'||(libF==='fav'?isFav(k):G[k].genre===libF))&&(!q||norm(G[k].title+' '+G[k].genre+' '+G[k].sub).includes(q)));
   const rec=ALL.filter(k=>X.R[k].last>0).sort((a,b)=>X.R[b].last-X.R[a].last).slice(0,4);
   $('libRW').hidden=!rec.length||libF!=='all'||!!q; $('libR').innerHTML=rec.map(pcard).join('');
-  $('libC').textContent=ALL.length+' jeux'; $('libH').textContent=libF==='all'?'Tous les jeux':libF==='fav'?'Favoris':libF;
+  $('libClearK').hidden=!!list.length;
+  $('libC').textContent=list.length+(list.length===1?' jeu':' jeux'); $('libH').textContent=libF==='all'?'Tous les jeux':libF==='fav'?'Favoris':libF;
   $('libG').innerHTML=list.map(pcard).join(''); $('libE').hidden=!!list.length; $('libE').textContent=libF==='fav'&&!q?'Touche le cœur d\'un jeu pour le retrouver ici.':'Aucun jeu ne correspond.';
   document.querySelectorAll('#vLib .pc').forEach(e=>{ e.onclick=ev=>{ const k=e.dataset.k; if(ev.target.closest('.fv')){ toggleFav(k); renderLib(); return; } sheet(k); };
     e.onkeydown=ev=>{ if(ev.key==='Enter')sheet(e.dataset.k); }; }); }
+$('libClearK').onclick=()=>{libF='all';libQ=$('libQ').value='';renderLib();$('libF').scrollLeft=0};
 $('libQ').addEventListener('input',()=>{ libQ=$('libQ').value; renderLib(); $('libQ').focus(); });
 
 /* bouton profil */
@@ -931,9 +1010,8 @@ $('pName').addEventListener('keydown',e=>{ if(e.key==='Enter')$('pName').blur();
 let rkGame='total';
 function sync(){ if(!C.cloud.on()||!P.group||!P.name) return Promise.resolve(); return C.cloud.push(C.snapshot()).catch(()=>{}); }
 function renderRank(){ const on=C.cloud.on(); $('rkErr').textContent='';
-  $('rkPod').innerHTML=[[2,(P.avatar+1)%C.AVATARS.length],[1,P.avatar],[3,(P.avatar+2)%C.AVATARS.length]].map(a=>'<div class="p'+a[0]+'">'+C.avatarSVG(a[1],a[0]===1?48:40)+'<span>'+a[0]+'</span></div>').join('');
   $('rkName').hidden=true;
-  if(!on){ $('rkIntro').classList.remove('pod'); $('rkIntro').hidden=false; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return; }
+  if(!on){ $('rkIntro').classList.add('pod'); $('rkIntro').hidden=false; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return; }
   $('rkActions').hidden=false; $('rkIntro').classList.add('pod');
   if(!P.group){ $('rkIntro').hidden=false; $('rkHelp').hidden=false; $('rkBoard').hidden=true; return; }
   if(!P.name||!P.name.trim()){ $('rkIntro').hidden=true; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkName').hidden=false; $('rkNameH').textContent='Rejoindre le groupe '+P.group; return; }
@@ -1042,7 +1120,7 @@ sync();
    }
    const ctx=canvas.getContext('2d');ctx.clearRect(0,0,525,700);ctx.drawImage(cache.get(key),0,0);
  }
- function refresh(){document.querySelectorAll('canvas.robotK').forEach(c=>paint(c,c.id==='tryK'?choice:worn))}
+ function refresh(){document.querySelectorAll('canvas.robotK').forEach(c=>paint(c,c.id==='tryK'?choice:c.dataset.rank==='2'?(worn+1)%3:c.dataset.rank==='3'?(worn+2)%3:worn))}
  img.onload=refresh;img.src='kolibri/awe.png';
  function pick(i){choice=i;paint($('tryK'),i);[...looks.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('wearK').textContent=i===worn?'Porté · Retour':'Équiper'}
  ;['Ivoire','Vermillon','Graphite'].forEach((label,i)=>{
@@ -1050,7 +1128,7 @@ sync();
    b.innerHTML='<svg viewBox="0 0 80 74" aria-hidden="true"><path fill="'+['#e7dfd4','#df3623','#343439'][i]+'" stroke="#0002" d="M22 22 Q20 3 40 3 Q60 3 58 22 L69 29 78 57 66 62 58 44 59 70H21L22 44 14 62 2 57 11 29Z"/><path d="M24 21Q40 30 56 21Q40 -3 24 21" fill="#0004"/><path d="M37 24v16m6-16v16M30 48h20l5 12H25Z" fill="none" stroke="#0004"/></svg>'+label;b.onclick=()=>pick(i);looks.appendChild(b)
  });
  function openShop(){pick(worn);shop.showModal()}
- $('shopBtnK').onclick=$('miniK').onclick=openShop;
+ $('wardrobeK').onclick=$('shopBtnK').onclick=$('miniK').onclick=openShop;
  $('closeK').onclick=()=>shop.close();
  $('wearK').onclick=()=>{worn=choice;refresh();try{localStorage.setItem('kolibri.look',worn)}catch{}shop.close()};
  $('replayK').onclick=()=>hello.showModal();
