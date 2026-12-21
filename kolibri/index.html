@@ -781,6 +781,16 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
 #tasks27 button:disabled{background:var(--line);color:var(--sub);cursor:default}
 #looksK:has(button:nth-child(6)){overflow:auto;scrollbar-width:none}
 #looksK:has(button:nth-child(6)) button{min-width:49px}
+
+#link28,#invite28{padding:14px;border:1px solid var(--line);border-radius:18px;font-size:14px;background:var(--tile);margin:10px 0}
+#url28{display:block;color:var(--ink);font:500 16px var(--font);width:100%;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:10px;margin:10px 0}
+.secondary28{background:transparent;color:var(--ink);font:600 14px var(--font);padding:11px 15px;border:1px solid var(--line);border-radius:25px;cursor:pointer}
+#send28{margin-top:8px;width:100%}
+#status28{display:block;margin-top:6px;color:var(--sub)}
+#challenge28{margin-bottom:14px}
+#challenge28 p{font-size:14px;margin:8px 0;color:var(--sub)}
+#challenge28 button{margin:4px 5px 0 0}
+#link28[hidden],#challenge28[hidden],#invite28[hidden],#native28[hidden],#send28[hidden]{display:none}
 </style>
 </head>
 <body class="home">
@@ -831,7 +841,7 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
   <!-- ===== CLASSEMENT ===== -->
   <main class="view" id="vRank">
     <div class="ptitle"><b>Classement</b><span>Entre potes, jeu par jeu</span></div>
-    <div class="card" id="rkIntro">
+    <div class="card" id="challenge28" hidden></div><div class="card" id="rkIntro">
       <div class="big"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><div id="rkPod" aria-hidden="true"><div class="p2"><canvas class="robotK" width="525" height="700" data-rank="2"></canvas><span>2</span></div><div class="p1"><canvas class="robotK" width="525" height="700" data-rank="1"></canvas><span>1</span></div><div class="p3"><canvas class="robotK" width="525" height="700" data-rank="3"></canvas><span>3</span></div></div>
       <h3 id="rkH">Défie tes potes</h3>
       <p id="rkP">Comparez vos étoiles AWE, au total et jeu par jeu.</p>
@@ -896,7 +906,7 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
 
     <div class="h2">Ambiance</div><button id="son26" class="modeK" type="button" aria-pressed="false">Sons de navigation</button><small id="sonNote"></small><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · Kolibri 2.7</footer>
+    <footer id="ver">AWE.GAMES · Kolibri 2.8</footer>
   </main>
 </div></div>
 
@@ -911,7 +921,9 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
   <div class="grab"></div>
   <h3 id="gsN"></h3><div class="gg" id="gsG"></div><button id="gsCloseK" aria-label="Fermer la fiche" type="button">×</button><div id="preview26"><img id="gsImageK" alt=""><div id="motif26" aria-hidden="true"></div><button id="demo26" type="button" aria-pressed="false">▶ Aperçu</button></div><p id="gsD"></p>
   <div id="gsk"><div><b id="gsS">0</b><span>étoiles</span></div><div><b id="gsT">—</b><span>temps de jeu</span></div><div><b id="gsB">—</b><span id="gsBL">progression</span></div></div>
-  <button class="btn" id="gsP" type="button">Jouer</button>
+  <div id="invite28" hidden></div><button class="btn" id="gsP" type="button">Jouer</button>
+  <button type="button" class="secondary28" id="send28">Défier un ami ↗</button>
+  <div id="link28" hidden><label for="url28" id="goal28"></label><input id="url28" readonly><button type="button" class="secondary28" id="copy28">Copier le lien</button><button type="button" id="native28" class="secondary28">Partager</button><small role="status" id="status28"></small></div>
 </div></div>
 
 <div id="toast" role="status" aria-live="polite"><div class="ico"></div><div><small>Succès débloqué</small><b></b><em></em></div></div>
@@ -1128,7 +1140,7 @@ $('demo26').onclick=()=>preview26(!$('preview26').classList.contains('demo'));
 let sheetOrigin;
 function closeSheetK(){preview26(false); $('gs').classList.remove('on');if(sheetOrigin?.isConnected)sheetOrigin.focus({preventScroll:true}) }
 $('gsCloseK').onclick=closeSheetK;
-function sheet(k){preview26(false); sheetOrigin=document.activeElement; $('gsImageK').src=poster(k);gsK=k; const r=X.R[k]; $('gsN').textContent=G[k].title; $('gsG').textContent=G[k].genre; $('gsD').textContent=DESC[k]||G[k].sub;
+function sheet(k){preview26(false);X=C.snapshot();$('link28').hidden=true;$('invite28').hidden=true;$('send28').hidden=false;$('send28').textContent='Défier un ami ↗';$('status28').textContent=''; sheetOrigin=document.activeElement; $('gsImageK').src=poster(k);gsK=k; const r=X.R[k]; $('gsN').textContent=G[k].title; $('gsG').textContent=G[k].genre; $('gsD').textContent=DESC[k]||G[k].sub;
   $('gsS').textContent=r.stars+(r.max?' / '+r.max:''); $('gsT').textContent=r.time?dur(r.time):'—';
   $('gsB').textContent=r.prog?r.prog.replace(/^(Record|Niveau|Mission|Fiole|Commande|Quartier|Partie en cours)\s*(n°|·)?\s*/,'')||'—':'—'; $('gsBL').textContent=r.prog?r.prog.split(/[ ·]/)[0].toLowerCase():'progression';
   $('gsP').textContent=r.prog||r.started?'Reprendre':'Jouer'; $('gs').classList.add('on');$('gsc').scrollTop=0;$('gsCloseK').focus({preventScroll:true}); }
@@ -1243,7 +1255,7 @@ $('pName').addEventListener('keydown',e=>{ if(e.key==='Enter')$('pName').blur();
 /* ---------- CLASSEMENT ---------- */
 let rkGame='total';
 function sync(){ if(!C.cloud.on()||!P.group||!P.name) return Promise.resolve(); return C.cloud.push(C.snapshot()).catch(()=>{}); }
-function renderRank(){ const on=C.cloud.on(); $('rkErr').textContent='';
+function renderRank(){board28(); const on=C.cloud.on(); $('rkErr').textContent='';
   $('rkName').hidden=true;
   if(!on){ $('rkIntro').classList.add('pod'); $('rkIntro').hidden=false; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return; }
   $('rkActions').hidden=false; $('rkIntro').classList.add('pod');
@@ -1323,6 +1335,40 @@ let inv=null; try{ inv=(new URLSearchParams(location.search).get('g')||'').toUpp
 if(inv&&/^[A-Z0-9]{5}$/.test(inv)&&C.cloud.on()){
   if(P.group&&P.group!==inv&&!confirm('Tu es déjà dans le groupe '+P.group+'. Le quitter pour rejoindre '+inv+' ?')) inv=null;
   if(inv){ P.group=inv; C.saveProfile(P); try{ sessionStorage.setItem('awe.tab','vRank'); }catch(e){} }
+}
+
+const key28='kolibri.challenge';
+function valid28(k,n){return ALL.includes(k)&&Number.isInteger(n)&&n>=0&&n<=9999}
+function goal28(k,n){return n?'Atteins '+n+' étoile'+(n>1?'s':'')+' sur '+G[k].title+'.':'Lance une partie de '+G[k].title+'.'}
+function load28(){try{const d=JSON.parse(localStorage.getItem(key28));return d&&valid28(d.k,d.n)&&Number.isFinite(d.start)?d:null}catch{return null}}
+function board28(){
+ const box=$('challenge28'),d=load28();box.replaceChildren();box.hidden=!d;if(!d)return;
+ const r=C.snapshot().R[d.k],done=d.n?r.stars>=d.n:r.last>d.start;
+ const h=document.createElement('b'),p=document.createElement('p');h.textContent=done?'Défi réussi ✓':'Défi en cours';p.textContent=goal28(d.k,d.n)+(d.n?' · '+r.stars+' / '+d.n:'');box.append(h,p);
+ for(const label of ['Voir le jeu','Retirer']){
+   const b=document.createElement('button');b.type='button';b.className='secondary28';b.textContent=label;b.onclick=()=>{
+    if(label==='Voir le jeu')sheet(d.k);else try{localStorage.removeItem(key28);board28()}catch{p.textContent='Stockage indisponible.'}
+   };box.appendChild(b)
+ }
+}
+$('send28').onclick=()=>{
+ const panel=$('link28');panel.hidden=!panel.hidden;$('send28').textContent=panel.hidden?'Défier un ami ↗':'Masquer le lien';
+ if(panel.hidden)return;
+ const n=Math.max(0,Math.floor(X.R[gsK].stars||0)),u=new URL(location.pathname,location.origin);
+ u.searchParams.set('defi',gsK);u.searchParams.set('etoiles',String(n));
+ $('goal28').textContent=goal28(gsK,n);$('url28').value=u.href;
+ $('native28').hidden=!navigator.share;panel.scrollIntoView({block:'nearest'});
+};
+$('url28').onclick=()=>$('url28').select();
+$('copy28').onclick=async()=>{try{await navigator.clipboard.writeText($('url28').value);$('status28').textContent='Lien copié ✓'}catch{$('url28').select();$('status28').textContent='Copie le lien sélectionné.'}};
+$('native28').onclick=async()=>{try{await navigator.share({title:'Défi AWE.GAMES',text:$('goal28').textContent,url:$('url28').value})}catch(e){if(e.name!=='AbortError')$('status28').textContent='Utilise le lien à copier.'}};
+function incoming28(){
+ const q=new URLSearchParams(location.search),k=q.get('defi'),n=Number(q.get('etoiles'));if(!valid28(k,n))return;
+ show('vHome');CF.jump(k);sheet(k);
+ $('send28').hidden=true;const box=$('invite28');box.hidden=false;box.textContent=goal28(k,n);
+ const save=document.createElement('button');save.className='secondary28';save.textContent=load28()?'Remplacer mon défi':'Accepter le défi';save.type='button';save.style.display='block';save.style.marginTop='8px';
+ save.onclick=()=>{try{localStorage.setItem(key28,JSON.stringify({k,n,start:Date.now()}));box.textContent='Défi enregistré dans Classement ✓'}catch{box.textContent='Stockage indisponible sur cet appareil.'}};box.append(save);
+ history.replaceState(null,'',location.pathname);
 }
 /* onglet gardé au retour d'un jeu */
 let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&$(tab)&&tab!=='vJeux'?tab:'vHome',true);
@@ -1652,9 +1698,10 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
  hello.onclose=()=>{try{sessionStorage.setItem('kolibri.entered','1')}catch{}};
  if(document.body.classList.contains('home')&&!location.search.includes('group=')){
    let seen=false;try{seen=sessionStorage.getItem('kolibri.entered')}catch{}
-   if(!seen)hello.showModal()
+   if(!seen&&!ALL.includes(new URLSearchParams(location.search).get('defi')))hello.showModal()
  }
 })();
+incoming28();
 /* ---------- hors ligne ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){ try{
   const had=!!navigator.serviceWorker.controller; let done=false;
