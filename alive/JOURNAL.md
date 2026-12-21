@@ -1,7 +1,7 @@
 # AWE.GAMES ALIVE · 3.7
 [Aperçu](https://aweviconnectia-prog.github.io/awe-games/alive/?v=3.7) · [Kolibri 2.9](https://aweviconnectia-prog.github.io/awe-games/kolibri/?v=2.9)
 
-La branche AWE.GAMES.alive contient le prototype autonome dans alive/index.html. Deux commits de développement regroupent les chantiers 3.0 à 3.7. Publication du seul fichier alive/index.html sur main, dernière révision 3886f3fd08f8e278212530d76379614fba61ac8e. Le serveur doit servir la racine du dépôt. Le HTML dépend de la base relative ../, de awe-core.js, des affiches, de kolibri/awe.png, des jeux et de sw.js. Ne pas déplacer le fichier seul à la racine.
+La branche AWE.GAMES.alive contient le prototype autonome dans alive/index.html. Trois commits de développement regroupent les chantiers 3.0 à 3.7. Publication du seul fichier alive/index.html sur main, dernière révision 3e9a2d1bf65a6ad24d35dd14e6e4060e0d9b6389. Le serveur doit servir la racine du dépôt. Le HTML dépend de la base relative ../, de awe-core.js, des affiches, de kolibri/awe.png, des jeux et de sw.js. Ne pas déplacer le fichier seul à la racine.
 
 - 3.0 et 3.1 — identité orbitale, titres mixtes, lumière contextuelle, perspective et ressort. Sur ordinateur, les flèches complètent le clavier et le glissement.
 - 3.2 — réactions du compagnon aux gestes, à la sélection et à la progression en étoiles. AWE utilise le dessin existant sur canvas. Une rotation intégrale nécessitera un modèle 3D.
