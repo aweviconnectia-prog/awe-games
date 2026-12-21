@@ -1278,6 +1278,11 @@ sync();
    if(shoe||eye){
     const data=g.getImageData(0,0,525,700),a=data.data;
     const lens=colors25[eye].slice(1).match(/../g).map(h=>parseInt(h,16)/255);
+    // Yeux : uniquement à l'intérieur de la visière (sinon un sweat rouge prend la couleur des yeux).
+    let visor=null;
+    if(eye){const m=document.createElement('canvas');m.width=525;m.height=700;const mg=m.getContext('2d');mg.scale(525/768,700/1024);
+     mg.fill(new Path2D(seated?'M261 303 Q279 163 339 146 C395 116 499 195 493 292 C488 383 439 436 366 408 Q247 376 261 303Z':'M201 249 C186 147 283 91 387 93 C460 95 508 228 491 284 Q483 349 302 377 Q212 387 201 249Z'));
+     visor=mg.getImageData(0,0,525,700).data}
     const tint=[[1,1,1],[1,.98,.93],[.33,.42,1],[.98,.22,.28],[.15,.59,.48]][shoe];
     for(let y=100;y<700;y++){
      if(y===270)y=526;
@@ -1285,7 +1290,7 @@ sync();
       const i=4*(525*y+x);if(!a[i+3])continue;
       const r=a[i],b=a[i+2],green=a[i+1];
       if(y<270){
-       if(!eye||x<167||x>328)continue;
+       if(!eye||x<167||x>328||visor[i+3]<128)continue;
        const low=Math.min(b,green),red=r-Math.max(green,b);
        if(red<12)continue;
        for(let ch=0;ch<3;ch++)a[i+ch]=low+(r-low)*lens[ch];
