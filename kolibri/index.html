@@ -767,6 +767,20 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
 @media(prefers-reduced-motion:no-preference){#preview26.demo img{animation:drift26 6s ease infinite alternate}@keyframes drift26{to{transform:scale(1.13) translateX(2%)}}}
 #stage{-webkit-touch-callout:none;user-select:none}
 #stage .cf img{-webkit-touch-callout:none}
+
+#total27{float:right;font-size:14px;letter-spacing:0;color:var(--red);margin-top:4px}
+#tasks27>div{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+#tasks27>div:first-child{padding-top:0}
+#tasks27>div>div{flex:1}
+#tasks27 small,#hint27{display:block;color:var(--sub);font-size:12px;margin:6px 0}
+#hint27{margin:12px 0 0}
+#tasks27 progress{display:block;appearance:none;width:100%;height:5px;border:0;border-radius:8px;overflow:hidden;background:var(--line);accent-color:var(--red)}
+#tasks27 progress::-webkit-progress-bar{background:transparent}
+#tasks27 progress::-webkit-progress-value{background:var(--red)}
+#tasks27 button{color:var(--bg);background:var(--ink);border:0;border-radius:24px;padding:12px;font:600 12px var(--font);cursor:pointer}
+#tasks27 button:disabled{background:var(--line);color:var(--sub);cursor:default}
+#looksK:has(button:nth-child(6)){overflow:auto;scrollbar-width:none}
+#looksK:has(button:nth-child(6)) button{min-width:49px}
 </style>
 </head>
 <body class="home">
@@ -862,7 +876,9 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
     </div>
     <div id="avs" role="group" aria-label="Avatars"></div>
 
-    <div class="h2">Série</div>
+    <div class="h2">Missions <span id="total27"></span></div>
+<section class="card" id="missions27"><div id="tasks27"></div><small id="hint27" role="status"></small></section>
+<div class="h2">Série</div>
     <div class="card"><div id="streak"><div class="fl"><svg viewBox="0 0 24 24"><use href="#i-flame"/></svg></div><div class="t"><b id="skN">0 jour</b><span id="skS"></span></div></div><div id="week"></div></div>
 
     <div class="h2">Statistiques</div>
@@ -880,7 +896,7 @@ body #tabs{backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blu
 
     <div class="h2">Ambiance</div><button id="son26" class="modeK" type="button" aria-pressed="false">Sons de navigation</button><small id="sonNote"></small><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · Kolibri 2.6</footer>
+    <footer id="ver">AWE.GAMES · Kolibri 2.7</footer>
   </main>
 </div></div>
 
@@ -1168,7 +1184,41 @@ TABS.filter(b=>b.dataset.v).forEach(b=>b.onclick=()=>{ tick8();note26([440,554])
 if(X.fresh.length) $('pDot').classList.add('on');
 
 /* ---------- PROFIL ---------- */
-function renderProfil(){ X=C.snapshot(); P=X.profile; const L=X.level,S=X.streak;
+
+// Rewards are derived from local play time. One receipt per calendar period.
+function goals27(x,now=new Date()){
+ const today=C.dayKey(now),mon=new Date(now);mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
+ const week=C.dayKey(mon),days=x.st.days;
+ const visits=Object.keys(days).filter(k=>k>=week&&k<=today&&Number(days[k])>=60).length;
+ return [
+  ['d'+today,'Joue 2 min aujourd’hui',Math.min(120,Math.floor(+days[today]||0)),120,10,'s'],
+  ['w'+week,'Joue 1 min sur 3 jours cette semaine',Math.min(3,visits),3,30,'j'],
+  ['collection','Essaie 3 jeux différents',Math.min(x.started,3),3,20,'']
+ ]
+}
+const ledger27='kolibri.receipts.1';
+function read27(){
+ try{const a=JSON.parse(localStorage.getItem(ledger27)||'[]');if(!Array.isArray(a))return null;return [...new Set(a.filter(k=>typeof k==='string'&&/^(collection|[dw]\d{4}-\d\d-\d\d)$/.test(k)))]}catch{return null}
+}
+function balance27(){return (read27()||[]).reduce((sum,k)=>sum+(k==='collection'?20:k[0]==='d'?10:30),0)}
+function missions27(){
+ const receipts=read27(),points=balance27();
+ $('total27').textContent=points+' éclats';
+ $('hint27').textContent=receipts===null?'Historique indisponible sur cet appareil.':points>=20?'Écusson Nova débloqué dans le vestiaire.':'Encore '+(20-points)+' éclats pour l’écusson Nova.';
+ $('tasks27').replaceChildren();
+ for(const [key,title,n,max,amount,unit] of goals27(X)){
+  const row=document.createElement('div'),owned=receipts?.includes(key);
+  row.innerHTML='<div><b>'+title+'</b><small>'+n+' / '+max+' '+unit+' · +'+amount+' éclats</small><progress max="'+max+'" value="'+n+'" aria-label="'+title+'"></progress></div><button type="button"></button>';
+  const b=row.querySelector('button');b.textContent=owned?'Reçu ✓':n>=max?'Recevoir':'En cours';b.disabled=owned||!receipts||n<max;
+  b.onclick=()=>{
+    X=C.snapshot();const fresh=read27();
+    if(fresh&&!fresh.includes(key)&&goals27(X).some(g=>g[0]===key&&g[2]>=g[3])){
+      try{localStorage.setItem(ledger27,JSON.stringify([...fresh,key]));note26([523,659,784])}catch{$('hint27').textContent='Stockage indisponible. Réessaie plus tard.';return}
+    }missions27()
+  };$('tasks27').appendChild(row)
+ }
+}
+function renderProfil(){ X=C.snapshot(); missions27(); P=X.profile; const L=X.level,S=X.streak;
   $('pAvaS').innerHTML=C.avatarSVG(P.avatar,76); if(document.activeElement!==$('pName')) $('pName').value=P.name||'';
   $('pTitle').textContent='Niveau '+L.n+' · '+L.title; $('pXp').style.setProperty('--p',(L.into/L.need*100)+'%');
   $('pXpT').textContent=(L.need-L.into)+' étoile'+(L.need-L.into>1?'s':'')+' avant le niveau '+(L.n+1);
@@ -1307,7 +1357,7 @@ sync();
   [['Ivoire','#e7dfd4'],['Vermillon','#df3623'],['Graphite','#343439'],['Cobalt','#3159ce'],['Sauge','#82a58d']],
   [['Original','#28272b'],['Neige','#f0ece4'],['Indigo','#464faa'],['Cerise','#bd343e'],['Forêt','#226459']],
   [['Rouge','#ff4536'],['Glacier','#56dfff'],['Miel','#ffba41'],['Lilas','#ce92ff'],['Menthe','#5cf0ae']],
-  [['Aucun','#a3a099'],['AWE','#f84a32'],['Lune','#a8c9ff'],['Étoile','#ffbd40'],['Prisme','#b18afa']]
+  [['Aucun','#a3a099'],['AWE','#f84a32'],['Lune','#a8c9ff'],['Étoile','#ffbd40'],['Prisme','#b18afa'],['Nova','#8af1cb']]
  ];
  const names25=['Sweats','Baskets','Yeux','Écussons'],store25='kolibri.outfits.v1';
  let equipped25=0,saved25=[[worn,0,0,0],[3,1,1,2],[2,3,2,1]],slot25=0,group25=0,trial25=saved25[0].slice();
@@ -1319,12 +1369,12 @@ sync();
  }catch{}
  worn=choice=saved25[equipped25][0];
  function lock25(i){
-  if(i<3)return '';
+  if(i<3)return '';if(i===5)return balance27()>=20?'':'Gagne 20 éclats dans Profil → Missions.';
   const r=C.snapshot().R;
   return i===3&&!ALL.some(k=>r[k]?.started)?'Joue à un jeu pour gagner l’étoile.':i===4&&!r.prisme?.started?'Joue à Prisme pour gagner cet écusson.':''
  }
  const colors25=['#ff4536','#56dfff','#ffba41','#ce92ff','#5cf0ae'];
- const shape25=['','M-12 10 L-3 -11 H3 L12 10 H5 L0 -3 L-5 10Z','M7 -10 A12 12 0 1 0 10 8 A11 11 0 0 1 7 -10Z','M0 -13 L4 -4 13 -4 6 3 8 12 0 7 -8 12 -6 3 -13 -4 -4 -4Z','M0 -13 L12 0 0 13 -12 0Z'];
+ const shape25=['','M-12 10 L-3 -11 H3 L12 10 H5 L0 -3 L-5 10Z','M7 -10 A12 12 0 1 0 10 8 A11 11 0 0 1 7 -10Z','M0 -13 L4 -4 13 -4 6 3 8 12 0 7 -8 12 -6 3 -13 -4 -4 -4Z','M0 -13 L12 0 0 13 -12 0Z','M0 -14Q1 -1 14 0Q1 1 0 14Q-1 1 -14 0Q-1 -1 0 -14Z'];
  function decorate25(g,seated,outfit){
    const [,shoe,eye,pin]=outfit;
    if(shoe||eye){
