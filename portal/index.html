@@ -5,8 +5,8 @@
 <base href="../">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AWE.GAMES · PORTAL 4.0</title>
-<meta name="description:kolibri" content="PORTAL 4.0 · galerie de jeux, vestiaire, missions locales et défis entre amis">
+<title>AWE.GAMES · PORTAL 4.1</title>
+<meta name="description:kolibri" content="PORTAL 4.1 · galerie de jeux, vestiaire, missions locales et défis entre amis">
 <meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
 <meta name="theme-color" content="#f6f3ed" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -927,6 +927,49 @@ dialog.k{overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){#galleryK #buddyK{transition:none}}
 #vProfil #motion4[aria-pressed=true]:after{background:radial-gradient(circle at 23px 50%,white 6px,transparent 7px),#448168}
 #vProfil #motion4[aria-pressed=false]:after{background:radial-gradient(circle at 9px 50%,white 6px,transparent 7px),#8889}
+/* Vestiaire intégré au dock */
+body.fitting41 #sc,body.fitting41 #miniK{display:none}
+body.fitting41 #hd{background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#shopK.view{position:fixed;inset:calc(68px + env(safe-area-inset-top)) 0 calc(90px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;z-index:3;color:var(--ink);scrollbar-width:thin}
+#shopK.view .kInner{padding-block:5px 8px;min-height:530px;padding-inline:clamp(14px,4.6vw,32px)}
+#shopK.view .kFigure{margin-block:12px 0;box-shadow:inset 0 3px 8px #23160612,inset 0 0 0 1px #8882,0 1px 1px #fff5;border-radius:32px;min-height:165px}
+#shopK.view #tryK{height:94%;top:1%}
+#shopK.view .kFigure:before{width:53%;left:23.5%;bottom:3%;height:13%;border-radius:50%;filter:none;background:radial-gradient(ellipse,#19131945,transparent 58%),linear-gradient(170deg,#fffc,#fff3);box-shadow:0 3px 0 #fff8,0 10px 16px -6px #19132655}
+.night #shopK.view .kFigure:before{background:radial-gradient(ellipse,#050817ae,transparent 58%),linear-gradient(180deg,#78859b,#24334f);box-shadow:0 2px 0 #a2b3d2,0 6px 12px #07102888}
+#shopK.view .ring3{inset:7% 9%;transform:rotate(-21deg) scaleY(.63)}
+#shopK.view #parts25{margin:4px 0 8px}
+#shopK.view #wearK:disabled{background:#8881;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);opacity:1;font-size:15px}
+#shopK.view #wearK{height:clamp(44px,6.2dvh,54px);flex-shrink:0}
+#shopK.view #msg25{min-height:32px}
+#shopK.view #slots25 .isWorn:after{background:var(--solar)}
+#shopK.view #looksK button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+#shopK.view #parts25 button[aria-pressed=true]:after{background:var(--solar);border-radius:3px;height:3px}
+#shopK.view #looksK button:focus-visible,#shopK.view button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+@media(min-width:730px),(max-height:510px) and (orientation:landscape){
+ #shopK.view .kInner{min-height:370px;grid-template-rows:auto auto auto auto auto auto;gap:0 4%}
+ #shopK.view .kFigure{grid-area:1/1/7/2;height:100%;margin:0}
+ #shopK.view #parts25{margin-top:16px}
+}
+@media(max-height:710px) and (max-width:729px) and (orientation:portrait){
+ #shopK.view .kInner{min-height:460px;padding-block:0 3px}
+ #shopK.view h2{font-size:30px}
+ #shopK.view #slots25{margin-top:4px}
+ #shopK.view .kFigure{margin-top:6px;min-height:142px}
+ #shopK.view #parts25{margin:0 0 4px}
+ #shopK.view #looksK button{padding:3px 0 4px}
+ #shopK.view #looksK button svg{height:32px}
+ #shopK.view #slots25 button,#shopK.view #parts25 button{min-height:35px}
+ #shopK.view #msg25{min-height:28px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #shopK.view{top:calc(54px + env(safe-area-inset-top));bottom:calc(78px + env(safe-area-inset-bottom))}
+ #shopK.view .kInner{min-height:256px}
+ #shopK.view #parts25{margin:0}
+ #shopK.view #msg25{min-height:23px}
+ #shopK.view #wearK{height:36px}
+ #shopK.view #slots25{margin:2px 0}
+ #shopK.view #looksK button svg{height:25px}
+}
 </style></head>
 <body class="home">
 <button id="testbar" type="button" style="position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);padding:5px 12px;border:0;border-radius:99px;background:#E8442A;color:#fff;font:800 11px -apple-system,sans-serif;letter-spacing:.1em;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap" onclick="try{sessionStorage.removeItem('awe.hub')}catch(e){} location.href='index.html'">KOLIBRI · quitter</button>
@@ -958,10 +1001,8 @@ dialog.k{overflow-x:hidden}
 <h1>Bienvenue dans<strong>AWE.GAMES</strong></h1>
 <div class="kFigure"><canvas class="robotK" width="525" height="700" aria-label="AWE te salue"></canvas></div>
 <button class="kGo" id="enterK">Entrer　↗</button></div></dialog>
-<dialog class="k" id="shopK" aria-label="Vestiaire"><div class="kInner">
-<div class="kTop"><span class="brandK"><svg class="orbit3" aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6"><ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(42 18 18)"/><ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(-42 18 18)"/><circle cx="18" cy="18" r="2" fill="currentColor"/></svg>AWE.GAMES<i>.</i></span><button id="closeK" aria-label="Fermer">×</button></div>
-<div class="row25"><h2>Vestiaire</h2><button id="undo25" type="button">Annuler ↶</button></div><div id="slots25" role="group" aria-label="Mes tenues"></div><div class="kFigure"><canvas id="tryK" class="robotK" width="525" height="700"></canvas><span class="ring3"></span><div id="lights3" role="group" aria-label="Lumière du studio"><button aria-label="Perle" style="--t:white" data-c="#ffffff85"></button><button aria-label="Abricot" style="--t:#ffbb81" data-c="#ffac6299"></button><button aria-label="Glacier" style="--t:#98cfff" data-c="#76b9ff99"></button></div></div>
-<div id="parts25" role="group" aria-label="Catégories"></div><div id="looksK" role="group" aria-label="Options"></div><div id="msg25" role="status"></div><button class="kGo" id="wearK">Équiper</button></div></dialog><div id="sc"><div id="app">
+<main class="view k" id="shopK" aria-label="Vestiaire"><div class="kInner"><div class="row25"><h2>Vestiaire</h2><button id="undo25" type="button">Annuler ↶</button></div><div id="slots25" role="group" aria-label="Mes tenues"></div><div class="kFigure"><canvas id="tryK" class="robotK" width="525" height="700"></canvas><span class="ring3"></span><div id="lights3" role="group" aria-label="Lumière du studio"><button aria-label="Perle" style="--t:white" data-c="#ffffff85"></button><button aria-label="Abricot" style="--t:#ffbb81" data-c="#ffac6299"></button><button aria-label="Glacier" style="--t:#98cfff" data-c="#76b9ff99"></button></div></div>
+<div id="parts25" role="group" aria-label="Catégories"></div><div id="looksK" role="group" aria-label="Options"></div><div id="msg25" role="status"></div><button class="kGo" id="wearK">Équiper</button></div></main><div id="sc"><div id="app">
   <!-- ===== BIBLIOTHÈQUE ===== -->
   <main class="view" id="vLib">
     <div class="ptitle"><b>Bibliothèque</b><span id="libC"></span></div>
@@ -1041,7 +1082,7 @@ dialog.k{overflow-x:hidden}
 
     <div class="h2">Ambiance</div><div id="hours3" role="group" aria-label="Lumière de l’interface"><button style="--paint:linear-gradient(120deg,#ffdfac 45%,#344568 55%)" data-t="auto">Auto</button><button style="--paint:#ffcfc0" data-t="rose">Aube</button><button style="--paint:#fffaf0" data-t="ivory">Ivoire</button><button style="--paint:#ffae67" data-t="gold">Soir</button><button style="--paint:#222e49" data-t="night">Nuit</button></div><button class="modeK" id="motion4">Transition en pixels</button><button id="buzz3" class="modeK">Vibrations de navigation</button><button id="son26" class="modeK" type="button" aria-pressed="false">Sons de navigation</button><small id="sonNote"></small>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · PORTAL 4.0</footer>
+    <footer id="ver">AWE.GAMES · PORTAL 4.1</footer>
   </main>
 </div></div>
 
@@ -1049,7 +1090,7 @@ dialog.k{overflow-x:hidden}
   <button type="button" role="tab" data-v="vHome" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.300 3.300a1 1 0 0 1 1.400 0l7.700 7.300a1 1 0 0 1 .3.700V19a2 2 0 0 1-2 2h-3.500v-5.500a1 1 0 0 0-1-1h-4.400a1 1 0 0 0-1 1V21H5.300a2 2 0 0 1-2-2v-7.700a1 1 0 0 1 .3-.7z"/></svg>Accueil</button>
   <button type="button" role="tab" data-v="vLib" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.500" y="4" width="7.200" height="9.600" rx="2"/><rect x="13.300" y="4" width="7.200" height="9.600" rx="2"/><rect x="3.500" y="15.600" width="17" height="4.400" rx="2"/></svg>Bibliothèque</button>
   <button type="button" role="tab" data-v="vRank" aria-selected="false"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg>Classement</button>
-  <button type="button" id="shopBtnK" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l2 13H3Z M9 10V6a3 3 0 016 0v4"/></svg>Vestiaire</button><button type="button" role="tab" data-v="vProfil" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.200" r="4.200"/><path d="M3.800 20.200c.9-4 4.200-6.200 8.200-6.200s7.300 2.200 8.200 6.200a1 1 0 0 1-1 1.200H4.800a1 1 0 0 1-1-1.200z"/></svg>Profil<span class="dot" id="pDot"></span></button>
+  <button type="button" id="shopBtnK" role="tab" data-v="shopK" aria-controls="shopK" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l2 13H3Z M9 10V6a3 3 0 016 0v4"/></svg>Vestiaire</button><button type="button" role="tab" data-v="vProfil" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.200" r="4.200"/><path d="M3.800 20.200c.9-4 4.200-6.200 8.200-6.200s7.300 2.200 8.200 6.200a1 1 0 0 1-1 1.200H4.800a1 1 0 0 1-1-1.200z"/></svg>Profil<span class="dot" id="pDot"></span></button>
 </nav>
 
 <div id="gs" role="dialog" aria-modal="true" aria-labelledby="gsN"><div id="gsc">
@@ -1336,6 +1377,8 @@ function show(v,noScroll){
   }
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v)); TABS.forEach((b,n)=>{ const on=b.dataset.v===v; b.setAttribute('aria-selected',on?'true':'false'); if(on)$('tabs').style.setProperty('--ti',n); });
   document.body.classList.toggle('home',v==='vHome');
+  document.body.classList.toggle('fitting41',v==='shopK');
+  if(v==='shopK')$('shopK').dispatchEvent(new Event('fitting41'));
   if(!noScroll) $('sc').scrollTop=0; try{ sessionStorage.setItem('awe.tab',v); }catch(e){}
   if(v==='vProfil'){ renderProfil(); X.markSeen(); $('pDot').classList.remove('on'); $('me').classList.remove('new'); }
   if(v==='vRank') renderRank();
@@ -1759,7 +1802,7 @@ function stirK(){
  if(dozeK){dozeK=false;feelK('arc',650);nextBlinkK=now+1800}
  lastInputK=now
 }
-function activeK(){return shop.open?$('tryK'):hello.open?hello.querySelector('canvas'):document.body.classList.contains('home')?buddy.querySelector('canvas'):null}
+function activeK(){return hello.open?hello.querySelector('canvas'):shop.classList.contains('on')?$('tryK'):document.body.classList.contains('home')?buddy.querySelector('canvas'):null}
 function gazeK(e){
  stirK();const c=activeK();if(!c)return;
  const r=c.getBoundingClientRect();txK=Math.tanh((e.clientX-r.left-r.width*.5)/95);tyK=Math.tanh((e.clientY-r.top-r.height*.32)/100);holdK=lastInputK+1050;
@@ -1877,9 +1920,9 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
  }
  function state25(){
    const locked=lock25(trial25[3]),same=trial25.join()===saved25[slot25].join(),active=slot25===equipped25;
-   $('msg25').textContent=locked||(same?(active?'Tenue portée':'Tenue enregistrée'):'Essayage · Les changements restent en aperçu');
-   $('wearK').disabled=!!locked;
-   $('wearK').textContent=locked?'Écusson verrouillé':same?(active?'Porté · Retour':'Équiper'):'Enregistrer et équiper';
+   $('msg25').textContent=locked||(same?(active?trial25.map((i,g)=>items25[g][i][0]).slice(0,3).join(' · '):'Tenue enregistrée'):'Aperçu · Modifications non enregistrées');
+   $('wearK').disabled=!!locked||(same&&active);
+   $('wearK').textContent=locked?'Écusson verrouillé':same?(active?'✓  Tenue équipée':'Équiper'):'Enregistrer et équiper';
    $('undo25').disabled=same;
    $('tryK').setAttribute('aria-label','AWE • '+trial25.map((i,g)=>items25[g][i][0]).join(', '));
    [...$('slots25').children].forEach((b,j)=>{b.setAttribute('aria-pressed',j===slot25);b.classList.toggle('isWorn',j===equipped25)});
@@ -1888,7 +1931,7 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
  }
  function preview25(){
   choice=trial25[0];paint($('tryK'),choice);state25();
-  if(shop.open)feelK('arc',480)
+  if(shop.classList.contains('on'))feelK('arc',480)
  }
  function options25(){
    looks.replaceChildren();
@@ -1913,10 +1956,13 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
   })
  }
  $('undo25').onclick=()=>chooseSlot25(slot25);
- function openShop(){group25=0;drafts25=saved25.map(s=>s.slice());slot25=equipped25;chooseSlot25(equipped25);options25();shop.showModal();feelK("wink",780);shop.scrollTop=0;$('tabs').style.setProperty('--ti',3)}
- shop.addEventListener('close',()=>$('tabs').style.setProperty('--ti',TABS.findIndex(b=>b.getAttribute('aria-selected')==='true')));
- $('wardrobeK').onclick=$('shopBtnK').onclick=$('miniK').onclick=openShop;
- $('closeK').onclick=()=>shop.close();
+ function enter41(){
+   if(!drafts25){drafts25=saved25.map(s=>s.slice());slot25=equipped25;trial25=drafts25[slot25].slice();options25()}
+   preview25();feelK('wink',720)
+ }
+ shop.addEventListener('fitting41',enter41);
+ if(shop.classList.contains('on'))enter41();
+ $('wardrobeK').onclick=$('miniK').onclick=()=>show('shopK');
  $('wearK').onclick=()=>{
   if(lock25(trial25[3]))return;
   const sets=saved25.map((set,j)=>j===slot25?trial25.slice():set);
@@ -1926,7 +1972,7 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
    saved25=sets;equipped25=slot25;worn=choice=trial25[0];refresh();
    try{localStorage.setItem('kolibri.look',String(worn))}catch{}
   }
-  shop.close();feelK('heart',1250)
+  drafts25[slot25]=trial25.slice();state25();feelK('heart',1250);tick8();note26([523,659,784])
  };
  $('replayK').onclick=()=>hello.showModal();
  $('enterK').onclick=()=>{
