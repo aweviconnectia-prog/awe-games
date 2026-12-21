@@ -8,7 +8,7 @@
 <title>AWE.GAMES · Kolibri</title>
 <meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil, avec un profil joueur (pseudo, avatar, niveau, étoiles, série de jours, succès) et un classement entre amis. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Chaque jeu affiche son genre (survie, casse-tête, adresse…). Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet, Lumen et Petit Bac.">
 <meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
-<meta name="theme-color" content="#07080B" id="tc">
+<meta name="theme-color" content="#f6f3ed" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="sbs">
@@ -470,17 +470,94 @@ body.home #amb .fade{background:linear-gradient(180deg,rgba(7,8,11,.48),rgba(7,8
   #amb .l,#amb .halo,#dots i,#gi,#tabs:before{transition:none}
   #gi.out{opacity:1;transform:none}
 }
+
+/* Kolibri — galerie ivoire */
+:root{--paper:#f6f3ed;--coal:#181715;--hot:#ef3422}
+body.home,dialog.k{color:var(--coal);background:radial-gradient(ellipse at 75% 30%,#fffcf8,transparent 68%),linear-gradient(145deg,#ede9e2,#faf7f1 54%,#eae5dc)}
+body.home #amb{display:none}
+#hd .logo,.brandK{font:900 20px/1 Arial,sans-serif;letter-spacing:-1.3px;background:none;border:none;padding:0;color:inherit;cursor:pointer}
+#hd .logo i,.brandK i{color:var(--hot);font-style:normal}
+#testbar{display:none}
+#hd .logo:after{content:"KOLIBRI";font:600 9px Arial;letter-spacing:1.6px;vertical-align:middle;margin-left:12px;opacity:.65}
+#hd{padding-inline:max(5vw,env(safe-area-inset-left))}
+#me{background:#fff7}
+#vHome.on{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(65px + env(safe-area-inset-top)) 0 calc(100px + env(safe-area-inset-bottom))}
+#galleryK{position:relative;width:100%;height:min(134vw,790px);flex:0 1 auto;min-height:0}
+#stage{width:100%;height:100%;max-height:none;overflow:visible}
+#titleK,#footK{display:flex;align-items:baseline;justify-content:space-between;width:var(--kw,80vw);flex:none}
+#titleK{font-size:clamp(34px,min(12vw,6.6vh),72px);line-height:1;font-weight:700;letter-spacing:-.075em;margin:0 0 2vh}
+#countK{font:500 15px Arial;letter-spacing:-.5px}
+#footK{align-items:center;height:56px}
+#footK #dots{margin:0;gap:4px}
+#footK #dots i{width:clamp(6px,2vw,14px);height:3px;background:#19151126}
+#footK #dots i.on{width:26px;background:#181715}
+#footK #defiL{color:#504c46;margin:0;padding:0;text-align:left}
+#footK #defiL b{color:#181715}
+#stage .cf{box-shadow:0 10px 24px -16px #301b1244}
+#stage .cf[aria-selected=true]{box-shadow:0 18px 34px -22px #301b1255}
+#stage .cf:before{background:linear-gradient(0deg,#090909ce,transparent 47%);box-shadow:none}
+#gi{position:absolute;inset:50% auto auto 50%;width:var(--kw);height:var(--kh);translate:-50% -50%;padding:0;text-align:left;pointer-events:none;color:white;z-index:3;container-type:inline-size}
+#gi .gn{position:absolute;bottom:18%;left:6%;font-size:min(11cqw,55px);font-weight:550;letter-spacing:-.06em;max-width:70%;line-height:1.08;text-shadow:0 1px 8px #0005}
+#gi .gg,#gi .gp,#gi .gd{display:none}
+#acts{position:absolute;inset:0;display:block;margin:0}
+#acts button{pointer-events:auto;position:absolute}
+#acts #play{bottom:5%;left:6%;height:clamp(40px,14cqw,58px);background:white;min-width:42%;padding:0 15px;font-size:clamp(14px,5cqw,20px)}
+#acts .rb{top:12px;width:42px;height:42px;background:#17171955;color:white}
+#acts #bInfo{left:12px}
+#acts #bFav{right:12px}
+#acts #bFav[aria-pressed=true]{color:#ff5742}
+#buddyK{position:absolute;z-index:4;right:calc(50% - var(--kw)*.57);bottom:calc(50% - var(--kh)*.5 - var(--kw)*.14);width:calc(var(--kw)*.48);pointer-events:none;transition:rotate .35s}
+#stage.drag~#buddyK{rotate:-6deg}
+body.home #tabs,#tabs{grid-template-columns:repeat(5,1fr);background:#ffffffa8;color:#161616;box-shadow:inset 0 0 0 1px #fff,0 8px 26px #3a281414;border-radius:26px}
+body:not(.home) #tabs{background:#fffffff0}
+#tabs:before{width:calc((100% - 12px)/5);background:#ffffffaa;box-shadow:none}
+#tabs button,#tabs button[aria-selected=true]{color:#181715;font-weight:500;font-size:clamp(8px,2.4vw,11px);letter-spacing:-.03em}
+#tabs button[aria-selected=true]:after{content:"";position:absolute;bottom:0;background:var(--hot);width:5px;height:5px;border-radius:50%;left:calc(50% - 2.5px)}
+#tabs button{position:relative}
+#miniK{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 2px);right:calc(5vw + 46px);width:52px;background:none;padding:0;border:0;cursor:pointer}
+.home #miniK{display:none}
+.robotK{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 9px 5px #27180420);transform-origin:50% 94%;animation:idleK 4s ease-in-out infinite}
+@keyframes idleK{50%{transform:translateY(-3px) rotate(1.6deg) scale(1.006)}}
+dialog.k{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:none;overflow:auto}
+dialog.k::backdrop{background:var(--paper)}
+.kInner{width:min(100%,560px);margin:auto;height:100%;min-height:475px;padding:calc(22px + env(safe-area-inset-top)) 5% calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.kTop{display:flex;align-items:center;justify-content:space-between;min-height:38px;margin-bottom:clamp(15px,5vh,68px)}
+.kTop small{font-size:10px;letter-spacing:2px}
+.k h1,.k h2{margin:0;font:500 min(8vw,42px)/1 Arial;letter-spacing:-.065em}
+.k h1 strong,.k h2{display:block;font:900 min(15vw,80px)/1 Arial;letter-spacing:-.08em}
+.kFigure{flex:1;min-height:0;position:relative;margin:0 0 2vh}
+.kFigure:before{content:"";position:absolute;bottom:1%;left:14%;width:72%;height:5%;background:radial-gradient(ellipse,#4c382845,transparent 69%);filter:blur(4px)}
+.kFigure .robotK{height:100%;position:absolute}
+.kGo{background:#151412;color:white;border:0;border-radius:50px;height:clamp(48px,7vh,66px);font:600 19px Arial;cursor:pointer;flex:none;width:100%}
+.kGo:active{scale:.98}
+#closeK{border:1px solid #0002;background:#fff7;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer;color:#111}
+#looksK{display:flex;gap:8px;padding:8px;background:#fff7;box-shadow:inset 0 0 0 1px #fff;border-radius:23px;margin-bottom:12px}
+#looksK button{flex:1;border:1px solid transparent;border-radius:16px;background:none;color:#141310;font:500 13px Arial;padding:8px 0;cursor:pointer}
+#looksK button[aria-pressed=true]{border-color:#171616;background:#fff9}
+#looksK svg{display:block;height:clamp(30px,7vh,78px);margin:0 auto 6px}
+@media(min-width:560px){.kInner{padding-inline:26px}}
+@media(max-height:650px){#footK{height:38px}#titleK{margin-bottom:7px;font-size:32px}#vHome.on{padding-top:calc(56px + env(safe-area-inset-top));padding-bottom:calc(84px + env(safe-area-inset-bottom))}#gi .gn{bottom:23%}#footK #defiL{display:none}}
+@media(max-height:500px) and (orientation:landscape){
+ #vHome.on{display:grid;grid-template-columns:35% 65%;grid-template-rows:1fr 1fr;padding:54px 0 78px}
+ #galleryK{grid-area:1/2/3/3;height:100%;overflow:clip}
+ #titleK,#footK{width:auto;margin-left:10vw;flex-direction:column;gap:10px}
+ #titleK{align-self:end}#footK{align-self:start;align-items:start}
+ #gi .gn{bottom:27%}#acts .rb{width:32px;height:32px}#acts #play{height:34px;padding:0 8px}
+ .kInner{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;min-height:300px;width:96%;padding:12px;gap:8px}
+ .kTop{margin:0}.kFigure{grid-area:1/2/5/3}.k h1,.k h2{font-size:26px}.k h1 strong{font-size:36px}
+}
+@media(prefers-reduced-motion:reduce){.robotK{animation:none}#buddyK{transition:none}}
 </style>
 </head>
 <body class="home">
 <button id="testbar" type="button" style="position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);padding:5px 12px;border:0;border-radius:99px;background:#E8442A;color:#fff;font:800 11px -apple-system,sans-serif;letter-spacing:.1em;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap" onclick="try{sessionStorage.removeItem('awe.hub')}catch(e){} location.href='index.html'">KOLIBRI · quitter</button>
 <script>try{sessionStorage.setItem("awe.hub","kolibri/")}catch(e){}</script>
 <div id="amb" aria-hidden="true"><div class="l"></div><div class="l"></div><div class="halo"></div><div class="fade"></div></div>
-<div id="hd"><div class="logo">AWE<i>.</i>GAMES</div><button id="me" type="button" aria-label="Mon profil"></button></div>
+<div id="hd"><button id="replayK" class="logo" aria-label="Revoir l’accueil">AWE.GAMES<i>.</i></button><button id="me" type="button" aria-label="Mon profil"></button></div>
 
 <!-- ===== ACCUEIL : cover flow ===== -->
 <main class="view on" id="vHome">
-  <div id="stage" tabindex="0" role="listbox" aria-label="Jeux" aria-orientation="horizontal"><div id="deck"></div></div>
+  <div id="titleK">Les jeux<span id="countK"></span></div><div id="galleryK"><div id="stage" tabindex="0" role="listbox" aria-label="Jeux" aria-orientation="horizontal"><div id="deck"></div></div>
   <div id="gi" aria-live="polite">
     <div class="gn" id="gN"></div>
     <div class="gg" id="gG"></div>
@@ -491,12 +568,21 @@ body.home #amb .fade{background:linear-gradient(180deg,rgba(7,8,11,.48),rgba(7,8
       <button id="play" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg><span id="playT">Jouer</span></button>
       <button class="rb" id="bFav" type="button" aria-label="Ajouter aux favoris" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20.3s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.6c0 5.500-7.500 10.100-7.500 10.100z"/></svg></button>
     </div>
-    <div id="dots" aria-hidden="true"></div>
+    </div><div id="buddyK"><canvas class="robotK" width="525" height="700"></canvas></div></div><div id="footK"><div id="dots" aria-hidden="true"></div>
     <button id="defiL" type="button"></button>
   </div>
 </main>
 
-<div id="sc"><div id="app">
+<button id="miniK" aria-label="Ouvrir le vestiaire"><canvas class="robotK" width="525" height="700"></canvas></button>
+<dialog class="k" id="helloK" aria-label="Bienvenue dans AWE.GAMES"><div class="kInner">
+<div class="kTop"><span class="brandK">AWE.GAMES<i>.</i></span><small>KOLIBRI</small></div>
+<h1>Bienvenue dans<strong>AWE.GAMES</strong></h1>
+<div class="kFigure"><canvas class="robotK" width="525" height="700" aria-label="AWE te salue"></canvas></div>
+<button class="kGo" id="enterK">Entrer　↗</button></div></dialog>
+<dialog class="k" id="shopK" aria-label="Vestiaire"><div class="kInner">
+<div class="kTop"><span class="brandK">AWE.GAMES<i>.</i></span><button id="closeK" aria-label="Fermer">×</button></div>
+<h2>Vestiaire</h2><div class="kFigure"><canvas id="tryK" class="robotK" width="525" height="700"></canvas></div>
+<div id="looksK"></div><button class="kGo" id="wearK">Équiper</button></div></dialog><div id="sc"><div id="app">
   <!-- ===== BIBLIOTHÈQUE ===== -->
   <main class="view" id="vLib">
     <div class="ptitle"><b>Bibliothèque</b><span id="libC"></span></div>
@@ -582,7 +668,7 @@ body.home #amb .fade{background:linear-gradient(180deg,rgba(7,8,11,.48),rgba(7,8
   <button type="button" role="tab" data-v="vHome" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.300 3.300a1 1 0 0 1 1.400 0l7.700 7.300a1 1 0 0 1 .3.700V19a2 2 0 0 1-2 2h-3.500v-5.500a1 1 0 0 0-1-1h-4.400a1 1 0 0 0-1 1V21H5.300a2 2 0 0 1-2-2v-7.700a1 1 0 0 1 .3-.7z"/></svg>Accueil</button>
   <button type="button" role="tab" data-v="vLib" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.500" y="4" width="7.200" height="9.600" rx="2"/><rect x="13.300" y="4" width="7.200" height="9.600" rx="2"/><rect x="3.500" y="15.600" width="17" height="4.400" rx="2"/></svg>Bibliothèque</button>
   <button type="button" role="tab" data-v="vRank" aria-selected="false"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg>Classement</button>
-  <button type="button" role="tab" data-v="vProfil" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.200" r="4.200"/><path d="M3.800 20.200c.9-4 4.200-6.200 8.200-6.200s7.300 2.200 8.200 6.200a1 1 0 0 1-1 1.200H4.800a1 1 0 0 1-1-1.200z"/></svg>Profil<span class="dot" id="pDot"></span></button>
+  <button type="button" id="shopBtnK" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l2 13H3Z M9 10V6a3 3 0 016 0v4"/></svg>Vestiaire</button><button type="button" role="tab" data-v="vProfil" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.200" r="4.200"/><path d="M3.800 20.200c.9-4 4.200-6.200 8.200-6.200s7.300 2.200 8.200 6.200a1 1 0 0 1-1 1.200H4.800a1 1 0 0 1-1-1.200z"/></svg>Profil<span class="dot" id="pDot"></span></button>
 </nav>
 
 <div id="gs" role="dialog" aria-modal="true" aria-labelledby="gsN"><div id="gsc">
@@ -657,12 +743,12 @@ function toggleFav(k){ const i=FAV.indexOf(k); if(i>=0)FAV.splice(i,1); else FAV
 const CF=(function(){
   // Réglages centralisés : tout le rendu du carrousel se pilote d'ici.
   const CFG={ ratio:3/4,            // format des affiches
-    heightVh:.56, maxWidthVw:.68,   // taille de la carte active (part de la hauteur / largeur d'écran)
+    heightVh:.75, maxWidthVw:.84,   // taille de la carte active (part de la hauteur / largeur d'écran)
     perspective:1050,               // px
-    offset:[0,.66,1.08,1.34],       // décalage horizontal des cartes 0,1,2,3 (en largeurs de carte)
-    tilt:[0,28,42,50],              // inclinaison rotateY (degrés)
-    scale:[1,.85,.72,.62], opacity:[1,.9,.52,0], dim:[0,.22,.46,.8],
-    depth:60,                       // recul en profondeur par rang (px)
+    offset:[0,1.045,2.09,3.14],       // décalage horizontal des cartes 0,1,2,3 (en largeurs de carte)
+    tilt:[0,0,0,0],              // inclinaison rotateY (degrés)
+    scale:[1,1,1,1], opacity:[1,.9,.52,0], dim:[0,.22,.46,.8],
+    depth:0,                       // recul en profondeur par rang (px)
     radius:26, parallax:14,         // arrondi (px), parallaxe de l'affiche (px par rang)
     spring:{k:210,c:26},            // ressort : raideur, amortissement
     fling:.20,                      // inertie : part de la vitesse convertie en cartes
@@ -680,8 +766,9 @@ const CF=(function(){
   const dots=[...$('dots').children];
   ALL.forEach(k=>{ const im=new Image(); im.src=ambImg(k); });   // préchargement des ambiances
 
-  function layout(){ const r=stage.getBoundingClientRect(); let h=Math.min(Math.max(0,r.height-Math.min(32,r.height*.08)),innerHeight*CFG.heightVh), w=h*CFG.ratio; const mw=Math.min(r.width*CFG.maxWidthVw,530); if(w>mw){ w=mw; h=w/CFG.ratio; }
+  function layout(){ const r=stage.getBoundingClientRect(); let h=Math.min(r.height,innerHeight*CFG.heightVh), w=h*CFG.ratio; const mw=Math.min(r.width*CFG.maxWidthVw,530); if(w>mw){ w=mw; h=w/CFG.ratio; }
     if(!w && sel>=0)return;
+    $("vHome").style.setProperty("--kw",w+"px");$("vHome").style.setProperty("--kh",h+"px");
     cw=w; step=w*CFG.offset[1]; stage.style.setProperty('--cw',w.toFixed(1)+'px'); stage.style.setProperty('--ch',h.toFixed(1)+'px'); stage.style.setProperty('--rad',Math.min(CFG.radius,w*.1)+'px'); stage.style.setProperty('--persp',CFG.perspective+'px'); draw(); }
 
   function draw(){ for(let i=0;i<N;i++){ const c=cards[i], d=wrap(i-pos), a=Math.abs(d), sg=d<0?-1:1;
@@ -693,7 +780,7 @@ const CF=(function(){
       c.style.setProperty('--dim',lerp(CFG.dim,a).toFixed(3)); c.style.setProperty('--px',(REDUCE?0:-d*CFG.parallax).toFixed(1)+'px'); }
     const s=mod(Math.round(pos),N); if(s!==sel) select(s); }
 
-  function select(s){ const first=sel<0; sel=s; dots.forEach((d,i)=>d.classList.toggle('on',i===s)); cards.forEach((c,i)=>c.setAttribute('aria-selected',i===s?'true':'false'));
+  function select(s){ const first=sel<0; sel=s; $("countK").textContent=String(s+1).padStart(2,"0")+" / "+String(N).padStart(2,"0"); dots.forEach((d,i)=>d.classList.toggle('on',i===s)); cards.forEach((c,i)=>c.setAttribute('aria-selected',i===s?'true':'false'));
     if(!first) tick8();
     clearTimeout(infoT); const gi=$('gi'); if(first||REDUCE){ fill(ALL[s]); } else { gi.classList.add('out'); infoT=setTimeout(()=>{ fill(ALL[s]); gi.classList.remove('out'); },170); }
     clearTimeout(ambT); ambT=setTimeout(()=>ambient(ALL[s]),first?0:CFG.ambientDelay);
@@ -799,7 +886,7 @@ function show(v,noScroll){ document.querySelectorAll('.view').forEach(e=>e.class
   if(v==='vRank') renderRank();
   if(v==='vLib') renderLib();
   if(v==='vHome') CF.resume(); else CF.pause(); }
-TABS.forEach(b=>b.onclick=()=>{ tick8(); show(b.dataset.v); });
+TABS.filter(b=>b.dataset.v).forEach(b=>b.onclick=()=>{ tick8(); show(b.dataset.v); });
 if(X.fresh.length) $('pDot').classList.add('on');
 
 /* ---------- PROFIL ---------- */
@@ -907,6 +994,59 @@ let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&
 { let k=null; try{ k=sessionStorage.getItem('awe.back'); sessionStorage.removeItem('awe.back'); }catch(e){} if(k&&document.body.classList.contains('home'))unzoom(k); }
 sync();
 
+;(()=>{
+ const hello=$('helloK'), shop=$('shopK'), buddy=$('buddyK'), looks=$('looksK');
+ const img=new Image(), cache=new Map();
+ let worn=0, choice=0;
+ try{worn=Number(localStorage.getItem('kolibri.look'))||0}catch{}
+ if(![0,1,2].includes(worn))worn=0;
+ // Preserve knit luminance, visor, sneakers and skin of the metallic hands.
+ function paint(canvas,n){
+   if(!img.naturalWidth)return;
+   const seated=canvas.parentElement===buddy,key=Number(seated)*3+n;
+   if(!cache.has(key)){
+    const c=document.createElement('canvas'); c.width=525;c.height=700;
+    const g=c.getContext('2d'); g.drawImage(img,seated?525:0,0,525,700,0,0,525,700);
+    if(n){
+      const pix=g.getImageData(0,0,525,700), a=pix.data;
+      for(let i=0;i<a.length;i+=4){
+        if(!a[i+3])continue;
+        const x=i/4%525*768/525,y=Math.floor(i/4/525)*1024/700;
+        if(seated?(y>750||y>690&&(x<224||x>552)):(y>696||y>640&&x<264||x>515&&y<290))continue;
+        const l=(a[i]+a[i+1]+a[i+2])/3;
+        const f=Math.min(1,Math.max(0,(l-110)/55),Math.max(0,(65-Math.abs(a[i]-a[i+2]))/30));
+        const hi=Math.max(0,l-227)*1.6;
+        const rgb=n===1?[l*.98+hi,l*.18+hi,l*.092+hi]:[l*.21+hi,l*.21+hi,l*.23+hi];
+        for(let j=0;j<3;j++)a[i+j]+=(rgb[j]-a[i+j])*f;
+      } g.putImageData(pix,0,0);
+    }cache.set(key,c);
+   }
+   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,525,700);ctx.drawImage(cache.get(key),0,0);
+ }
+ function refresh(){document.querySelectorAll('canvas.robotK').forEach(c=>paint(c,c.id==='tryK'?choice:worn))}
+ img.onload=refresh;img.src='kolibri/awe.png';
+ function pick(i){choice=i;paint($('tryK'),i);[...looks.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('wearK').textContent=i===worn?'Porté · Retour':'Équiper'}
+ ;['Ivoire','Vermillon','Graphite'].forEach((label,i)=>{
+   const b=document.createElement('button');
+   b.innerHTML='<svg viewBox="0 0 80 74" aria-hidden="true"><path fill="'+['#e7dfd4','#df3623','#343439'][i]+'" stroke="#0002" d="M22 22 Q20 3 40 3 Q60 3 58 22 L69 29 78 57 66 62 58 44 59 70H21L22 44 14 62 2 57 11 29Z"/><path d="M24 21Q40 30 56 21Q40 -3 24 21" fill="#0004"/><path d="M37 24v16m6-16v16M30 48h20l5 12H25Z" fill="none" stroke="#0004"/></svg>'+label;b.onclick=()=>pick(i);looks.appendChild(b)
+ });
+ function openShop(){pick(worn);shop.showModal()}
+ $('shopBtnK').onclick=$('miniK').onclick=openShop;
+ $('closeK').onclick=()=>shop.close();
+ $('wearK').onclick=()=>{worn=choice;refresh();try{localStorage.setItem('kolibri.look',worn)}catch{}shop.close()};
+ $('replayK').onclick=()=>hello.showModal();
+ $('enterK').onclick=()=>{
+   const r=hello.querySelector('canvas').getBoundingClientRect();hello.close();show('vHome');
+   const end=buddy.getBoundingClientRect();
+   if(!REDUCE&&end.width)buddy.animate([{transform:'translate('+(r.x+r.width/2-end.x-end.width/2)+'px,'+(r.y+r.height/2-end.y-end.height/2)+'px) scale('+Math.min(3,r.height/end.height)+')'},{transform:'none'}],{duration:680,easing:'cubic-bezier(.22,.85,.25,1)'});
+   $('stage').focus({preventScroll:true})
+ };
+ hello.onclose=()=>{try{sessionStorage.setItem('kolibri.entered','1')}catch{}};
+ if(document.body.classList.contains('home')&&!location.search.includes('group=')){
+   let seen=false;try{seen=sessionStorage.getItem('kolibri.entered')}catch{}
+   if(!seen)hello.showModal()
+ }
+})();
 /* ---------- hors ligne ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){ try{
   const had=!!navigator.serviceWorker.controller; let done=false;
