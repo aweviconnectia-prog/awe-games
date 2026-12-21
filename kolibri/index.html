@@ -547,6 +547,17 @@ dialog.k::backdrop{background:var(--paper)}
  .kTop{margin:0}.kFigure{grid-area:1/2/5/3}.k h1,.k h2{font-size:26px}.k h1 strong{font-size:36px}
 }
 @media(prefers-reduced-motion:reduce){.robotK{animation:none}#buddyK{transition:none}}
+
+@media(min-height:501px),(orientation:portrait){
+ #galleryK{height:min(112vw,706px)}
+ #vHome.on{justify-content:center}
+}
+#stage:focus-visible{outline:none}
+#stage:focus-visible .cf[aria-selected=true]{outline:2px solid #141414;outline-offset:3px}
+#enterK:focus-visible{outline:2px solid #151515;outline-offset:3px}
+#miniK{width:44px;top:calc(env(safe-area-inset-top) + 6px)}
+#vHome #gi .gn{font-size:min(10.5cqw,55px)}
+@media(max-width:360px){#footK #defiL{font-size:10px}#tabs{width:calc(100% - 12px)}}
 </style>
 </head>
 <body class="home">
@@ -1014,11 +1025,15 @@ sync();
         const x=i/4%525*768/525,y=Math.floor(i/4/525)*1024/700;
         if(seated?(y>750||y>690&&(x<224||x>552)):(y>696||y>640&&x<264||x>515&&y<290))continue;
         const l=(a[i]+a[i+1]+a[i+2])/3;
-        const f=Math.min(1,Math.max(0,(l-110)/55),Math.max(0,(65-Math.abs(a[i]-a[i+2]))/30));
+        const f=Math.min(1,Math.max(0,(l-58)/35),Math.max(0,(65-Math.abs(a[i]-a[i+2]))/30));
         const hi=Math.max(0,l-227)*1.6;
         const rgb=n===1?[l*.98+hi,l*.18+hi,l*.092+hi]:[l*.21+hi,l*.21+hi,l*.23+hi];
         for(let j=0;j<3;j++)a[i+j]+=(rgb[j]-a[i+j])*f;
       } g.putImageData(pix,0,0);
+      // Restore untouched visor using the two pose outlines in source coordinates.
+      g.save();g.scale(525/768,700/1024);
+      const outline=seated?'M261 303 Q279 163 339 146 C395 116 499 195 493 292 C488 383 439 436 366 408 Q247 376 261 303Z':'M201 249 C186 147 283 91 387 93 C460 95 508 228 491 284 Q483 349 302 377 Q212 387 201 249Z';
+      g.clip(new Path2D(outline));g.drawImage(img,seated?525:0,0,525,700,0,0,768,1024);g.restore();
     }cache.set(key,c);
    }
    const ctx=canvas.getContext('2d');ctx.clearRect(0,0,525,700);ctx.drawImage(cache.get(key),0,0);
