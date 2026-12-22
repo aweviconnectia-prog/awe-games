@@ -1,6 +1,6 @@
 # Brief : sauvegarde en ligne des parties
 
-Point de départ : AWE Games v11.4 (22/12/2026). Lire aussi `docs/classiques.md`. Réponses à Clément en français simple, phrases courtes, choix en QCM.
+Point de départ : AWE Games v11.5 (22/12/2026). Lire aussi `docs/classiques.md`. Réponses à Clément en français simple, phrases courtes, choix en QCM.
 
 ## But
 Un joueur qui change de téléphone ou réinstalle l'appli retrouve toute sa progression avec un **code de récupération**.
@@ -65,3 +65,20 @@ Fini quand : une partie de chaque jeu, le Vestiaire, les jetons et le classement
 3. Accueil à découper en plusieurs fichiers, styles à regrouper.
 4. Anciens essais à retirer : `v5`, `portal`, `alive`, `atelier`. Kolibri : à trancher.
 5. Poids des sons (environ 105 Mo sur 116).
+
+## État de l'appli au 22/12/2026 (v11.5)
+- **Son** : audible en mode silencieux dans les 15 jeux, coupé quand l'appli est cachée (`awe-base.js`, bloc v11.1).
+- **Plein écran iOS 26+** (WebKit 301108) : corrigé sur l'accueil (`index.html`) et dans les jeux (`awe-base.js`, bloc v11.5). Validé par Clément sur son iPhone.
+- **Retours des joueurs** : référence `BUG-n` / `IDÉE-n` / `MSG-n`, état, version qui corrige, réponse affichée à l'ouverture de l'appli, jetons AWE, badge « Chasseur de bugs ». Code : `awe-retours.js`, `retours/boite.html`. Base : `retours.sql`, puis `groupes.sql`, `suivi.sql`, `jetons.sql`.
+- **Jetons AWE** : 50 pour un bug confirmé, 100 pour une idée retenue, donnés seulement avec « Réglé ». Dépensés au Vestiaire (`PRIX` dans `index.html`). Solde = total de la base moins les achats du téléphone (`awe.achats`) : la sauvegarde en ligne doit donc emporter `awe.achats` avec `awe.profile`, sinon les achats redeviennent gratuits.
+- **Hélios** : tables ouvertes à 500 000, 1 200 000 et 2 000 000 de points, ou 75, 150 et 250 jetons du jeu.
+
+### Traiter un nouveau retour
+Lire la boîte (Supabase, table `reports`), analyser la cause, corriger, tester, publier, puis montrer à Clément le texte de la réponse. Ne l'envoyer au joueur qu'après son accord.
+
+### En attente
+- Aucun bug ouvert.
+- IDÉE-4 (façon Geometry Dash) et IDÉE-5 (façon Block Blast) : à trancher par Clément. Conseil donné : retenir IDÉE-5 à la suite des classiques, IDÉE-4 plus tard. Trouver un nom et un univers propres.
+- Notifications push : évoquées, mises de côté.
+- Lot 2 des classiques, Quiz : voir `docs/classiques.md`.
+- Copie de sauvegarde sur le Mac de Clément : pas faite pour les versions 11.1 à 11.5 (les branches GitHub existent).
