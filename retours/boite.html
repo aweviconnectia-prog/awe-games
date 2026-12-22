@@ -24,7 +24,7 @@ details{font-size:13px;color:var(--s);margin-bottom:12px}pre{white-space:pre-wra
 <form id="k" hidden><input id="kv" type="password" autocomplete="current-password" placeholder="Clé de la boîte" aria-label="Clé de la boîte"><div class="row" style="margin-top:10px"><button class="p">Ouvrir</button></div></form>
 <div id="f" class="row" hidden></div><div class="e" id="e" role="alert"></div><div id="l"></div>
 </main>
-<script>window.__aweGuard=1;</script><script src="../awe-core.js?v=8.5"></script><script src="../awe-retours.js?v=10.1"></script>
+<script>window.__aweGuard=1;</script><script src="../awe-core.js?v=10.2"></script><script src="../awe-retours.js?v=11.2"></script>
 <script>
 var $=function(i){ return document.getElementById(i); },K='',L=[],F='nouveau',ST={nouveau:'À traiter',encours:'En cours',regle:'Réglé',ecarte:'Écarté'},KD={bug:'Bug',idee:'Idée de jeu',message:'Message'},FQ={une:'une seule fois',parfois:'parfois',toujours:'à chaque fois'};
 var pub=AWEC.cloud.config.url+'/storage/v1/object/public/retours/';
@@ -39,7 +39,12 @@ function draw(){ $('f').hidden=false; $('f').innerHTML=''; Object.keys(ST).forEa
     if(r.media.length){ var m=el('div',null,'md'); r.media.forEach(function(n){ var u=pub+n,x; if(/\.(mp4|mov|webm|3gp|mkv)$/.test(n)){ x=el('video'); x.controls=true; x.playsInline=true; x.preload='metadata'; x.src=u; } else { x=el('a'); x.href=u; x.target='_blank'; x.rel='noopener'; var i=el('img'); i.loading='lazy'; i.alt='Capture'; i.src=u; x.appendChild(i); } m.appendChild(x); }); c.appendChild(m); }
     if(r.files.length>r.media.length)c.appendChild(el('div',(r.files.length-r.media.length)+' fichier(s) annoncé(s) mais pas arrivé(s)','m'));
     var d=el('details'); d.appendChild(el('summary','Infos techniques')); d.appendChild(el('pre',JSON.stringify(r.tech,null,1))); c.appendChild(d);
-    var w=el('div',null,'row'); Object.keys(ST).forEach(function(s){ var b=el('button',ST[s]); b.setAttribute('aria-pressed',s===r.status); b.onclick=function(){ if(s===r.status)return; b.disabled=true; AWERetours.rpc('inbox_set',{p_key:K,p_id:r.id,p_status:s,p_note:null}).then(function(){ r.status=s; draw(); },function(){ b.disabled=false; $('e').textContent='Changement non enregistré, réessaie.'; }); }; w.appendChild(b); }); w.style.margin=0; c.appendChild(w); o.appendChild(c); }); }
+    var ta=el('textarea'); ta.rows=2; ta.maxLength=400; ta.value=r.reply||''; ta.placeholder='Ton mot pour '+r.name+' (facultatif)'; ta.setAttribute('aria-label','Ton mot pour '+r.name); ta.style.marginBottom='8px'; c.appendChild(ta);
+    var info=el('div','','m'),inf=function(){ info.textContent=r.replied_at?(r.seen_at&&r.seen_at>=r.replied_at?r.name+' a lu ta réponse.':'Réponse envoyée, pas encore lue.'):'« Réglé » ou « Écarté » envoie la réponse. Sans mot de ta part, il lira : « '+AWERetours.answer({kind:r.kind,status:'regle'})+' »'; }; inf(); c.appendChild(info);
+    var up=el('button','Mettre à jour le mot'); up.hidden=true; ta.oninput=function(){ up.hidden=!r.replied_at||ta.value.trim()===(r.reply||''); };
+    function send(s,b){ b.disabled=true; AWERetours.rpc('inbox_reply',{p_key:K,p_id:r.id,p_status:s,p_reply:ta.value}).then(load,function(){ b.disabled=false; $('e').textContent='Changement non enregistré, réessaie.'; }); }
+    up.onclick=function(){ send(r.status,up); };
+    var w=el('div',null,'row'); Object.keys(ST).forEach(function(s){ var b=el('button',ST[s]); b.setAttribute('aria-pressed',s===r.status); b.onclick=function(){ if(s!==r.status)send(s,b); }; w.appendChild(b); }); w.appendChild(up); w.style.margin=0; c.appendChild(w); o.appendChild(c); }); }
 $('k').onsubmit=function(e){ e.preventDefault(); K=$('kv').value.trim(); if(K)load(); };
 if(K)load(); else $('k').hidden=false;
 </script>

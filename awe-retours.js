@@ -3,7 +3,7 @@
    Base : supabase/retours.sql (table reports + dossier de fichiers « retours »). */
 (function(){
 'use strict';
-var W=window,D=document,C=W.AWEC,CL=C.cloud.config,VERSION='11.1';
+var W=window,D=document,C=W.AWEC,CL=C.cloud.config,VERSION='11.2';
 var MAX=50*1048576,NMAX=4;
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function J(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
@@ -45,6 +45,9 @@ var CSS='.rt{--k:#191816;--s:#625e59;--r:#cf301c;--c:#ffffffb8;--l:#24180817;--f
 +'.rt .fine{font-size:12.500px;line-height:1.4;color:var(--s);text-align:center;margin:12px 6px 0}'
 +'.rt .ok{text-align:center;padding:10px 0 4px}.rt .ok img{height:min(34vh,250px);display:block;margin:0 auto 10px}.night .rt .ok img{filter:brightness(.88)}.rt .ok h3{font-size:30px;letter-spacing:-.055em;line-height:1.08;margin:0 0 8px;font-weight:680}.rt .ok p{color:var(--s);font-size:15px;line-height:1.45;margin:0 auto;max-width:320px}'
 +'@media(prefers-reduced-motion:no-preference){.rt .ok img{animation:rtin .6s cubic-bezier(.2,1.3,.4,1)}@keyframes rtin{from{transform:translateY(26px) scale(.92);opacity:0}}.rt .pulse{animation:rtp 1.8s ease-in-out infinite}@keyframes rtp{50%{opacity:.25}}}'
++'.rt .mine{margin-bottom:16px}.rt .mine .it{padding:13px 0;border-top:1px solid var(--l)}.rt .mine .it:first-of-type{margin-top:8px}.rt .mine .h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:650}.rt .mine .st{flex:none;font-size:12.5px;font-weight:600;border-radius:99px;padding:4px 10px;background:var(--soft)}.rt .mine .st.regle{background:var(--k);color:var(--on)}.rt .mine p{margin:5px 0 0;font-size:14px;line-height:1.4;color:var(--s);overflow-wrap:anywhere}.rt .mine p.re{color:var(--k)}'
++'#rtNews{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:#0b0e14a6;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px)}#rtNews .sh{width:min(420px,100%);max-height:88vh;overflow:auto;background:#f6f3ed;border-radius:30px;padding:20px 20px 18px;box-shadow:0 24px 60px #0007}.night #rtNews .sh{background:#18233a}#rtNews img{display:block;height:min(24vh,170px);margin:0 auto 8px}#rtNews h3{font-size:28px;letter-spacing:-.055em;line-height:1.08;font-weight:680;margin:0 0 14px;text-align:center}#rtNews .it{background:var(--c);box-shadow:inset 0 0 0 1px var(--l);border-radius:18px;padding:13px 15px;margin-bottom:8px;font-size:15px;line-height:1.42}#rtNews .it b{display:block;font-weight:650}#rtNews .it q{display:block;color:var(--s);font-size:13.5px;margin-bottom:5px;overflow-wrap:anywhere}#rtNews .go{margin-top:12px}'
++'@media(prefers-reduced-motion:no-preference){#rtNews{animation:rtf .25s}#rtNews .sh{animation:rts .5s cubic-bezier(.2,1.15,.4,1)}@keyframes rtf{from{opacity:0}}@keyframes rts{from{transform:translateY(60px)}}}'
 +'@media(max-width:350px){.rt .kinds button{font-size:12.500px}}';
 function style(){ if(D.getElementById('rt-css'))return; var s=D.createElement('style'); s.id='rt-css'; s.textContent=CSS; D.head.appendChild(s); }
 
@@ -90,7 +93,7 @@ var LBL={bug:{q:'Que s\'est-il passé ?',ph:'Je faisais… et là…',f:'Capture
 function mount(el,o){ o=o||{}; style(); if(el._rt){ el._rt.set(o); return el._rt; }
   var dr=J('awe.retour.brouillon')||{},S={kind:o.kind||dr.kind||'bug',game:o.game||dr.game||'',freq:dr.freq||'',files:[],busy:false,id:uid(),sent:false},ios=IOS;
   el.classList.add('rt');
-  el.innerHTML='<div class="form"><div class="kinds" role="group" aria-label="Type de retour">'+[['bug','Un bug'],['idee','Une idée de jeu'],['message','Un message']].map(function(k){ return '<button type="button" data-k="'+k[0]+'">'+ic(k[0])+k[1]+'</button>'; }).join('')+'</div>'
+  el.innerHTML='<details class="box mine" hidden><summary><span class="mt"></span>'+ic('chev')+'</summary><div class="ml"></div></details><div class="form"><div class="kinds" role="group" aria-label="Type de retour">'+[['bug','Un bug'],['idee','Une idée de jeu'],['message','Un message']].map(function(k){ return '<button type="button" data-k="'+k[0]+'">'+ic(k[0])+k[1]+'</button>'; }).join('')+'</div>'
    +'<details class="box tuto"><summary>Comment signaler un bug '+ic('chev')+'</summary><div class="tt"></div></details>'
    +'<div class="gm"><div class="fl">Dans quel jeu ?</div><div class="chips gs"></div></div>'
    +'<label class="fl lq" for="rtB"></label><textarea id="rtB" maxlength="3500"></textarea>'
@@ -131,19 +134,37 @@ function mount(el,o){ o=o||{}; style(); if(el._rt){ el._rt.set(o); return el._rt
     if(!N.value.trim()){ fail('Mets ton prénom, pour savoir à qui répondre.',N); return; }
     busy(true); prog(); var bug=S.kind==='bug';
     rpc('submit_report',{p_id:S.id,p_kind:S.kind,p_game:bug?S.game:'',p_name:N.value.trim(),p_contact:CT.value.trim(),p_body:text(),p_freq:bug?S.freq:'',p_files:S.files.map(function(f){ return {n:f.file.name.slice(0,80),t:f.type,s:f.file.size}; }),p_tech:tech(bug?S.game:''),p_player:C.profile().id})
-    .then(function(){ return S.files.reduce(function(p,f,i){ return p.then(function(){ if(f.done)return; return upload(S.id+'/'+i+'.'+EXT[f.type],f.file,f.type,function(x){ f.p=x; prog(); }).then(function(){ f.done=true; prog(); }); }); },Promise.resolve()); })
+    .then(function(){ var L=J('awe.retour.ids')||[]; if(L.indexOf(S.id)<0)put('awe.retour.ids',L.concat(S.id).slice(-60)); return S.files.reduce(function(p,f,i){ return p.then(function(){ if(f.done)return; return upload(S.id+'/'+i+'.'+EXT[f.type],f.file,f.type,function(x){ f.p=x; prog(); }).then(function(){ f.done=true; prog(); }); }); },Promise.resolve()); })
     .then(done,function(e){ busy(false); var m=/trop de retours/.test(e.message)?'Tu as déjà envoyé beaucoup de retours. Réessaie dans une heure.':navigator.onLine===false?'Pas de réseau. Ton texte est gardé, réessaie quand tu es connecté.':'L\'envoi n\'a pas abouti. Ton texte et tes fichiers sont toujours là : réessaie.';
       fail(m); $('.alt').hidden=!navigator.share; }); };
   $('.alt').onclick=function(){ var d={text:'[AWE Games · '+({bug:'Bug',idee:'Idée',message:'Message'})[S.kind]+(S.kind==='bug'&&S.game?' · '+(C.G[S.game]?C.G[S.game].title:'Accueil'):'')+'] '+text()},F=S.files.map(function(f){ return f.file; }); try{ if(F.length&&navigator.canShare&&navigator.canShare({files:F}))d.files=F; }catch(e){} navigator.share(d).catch(function(){}); };
   function done(){ var k=S.kind; busy(false); put('awe.retour.vu',1); put('awe.retour.rappel',{t:Date.now(),d:5}); try{ localStorage.removeItem('awe.retour.brouillon'); }catch(e){} S.files.forEach(function(f){ URL.revokeObjectURL(f.url); });
-    $('.form').hidden=true; var ok=$('.ok'); ok.hidden=false; ok.innerHTML='<img alt="" src="'+(o.root||'')+'img/awe-merci.webp"><h3>'+(k==='bug'?'Bien reçu, merci !':k==='idee'?'Idée notée, merci !':'Message envoyé !')+'</h3><p>'+(k==='bug'?'Le bug est dans la pile. Il sera regardé et corrigé dans une prochaine version.':k==='idee'?'Elle rejoint la liste des prochains mini-jeux à étudier.':'Il est bien arrivé.')+'</p>'+(o.onClose?'<button type="button" class="go bk"><span>Reprendre ma partie</span></button>':'')+'<button type="button" class="alt ag">Envoyer un autre retour</button>';
+    list(); $('.form').hidden=true; var ok=$('.ok'); ok.hidden=false; ok.innerHTML='<img alt="" src="'+(o.root||'')+'img/awe-merci.webp"><h3>'+(k==='bug'?'Bien reçu, merci !':k==='idee'?'Idée notée, merci !':'Message envoyé !')+'</h3><p>'+(k==='bug'?'Le bug est dans la pile. Tu verras la réponse ici, à l\'ouverture de l\'appli.':k==='idee'?'Elle rejoint la liste des idées à étudier. Tu verras la réponse ici, à l\'ouverture de l\'appli.':'Il est bien arrivé.')+'</p>'+(o.onClose?'<button type="button" class="go bk"><span>Reprendre ma partie</span></button>':'')+'<button type="button" class="alt ag">Envoyer un autre retour</button>';
     var bk=$('.bk'); if(bk)bk.onclick=o.onClose; $('.ag').onclick=reset; var sc=el.closest('#sc'); if(sc)sc.scrollTop=0; else scrollTo(0,0); }
   function reset(){ S.files=[]; S.id=uid(); S.freq=''; B.value=''; thumbs(); $('.tuto').open=false; $('.ok').hidden=true; $('.form').hidden=false; ui(); }
   B.addEventListener('change',function(){ if(!S.busy)fresh(); }); // texte modifié après un échec : nouveau retour
-  ui(); var api={set:function(p){ if(S.busy)return; if(p.kind)S.kind=p.kind; if(p.game)S.game=p.game; ui(); }}; el._rt=api; return api; }
+  function list(){ mine().then(function(L){ var m=$('.mine'); m.hidden=!L.length; if(!L.length)return; $('.mt').textContent='Tes retours · '+L.length;
+    $('.ml').innerHTML=L.map(function(r){ return '<div class="it"><div class="h"><span>'+about(r)+'</span><span class="st '+esc(r.status)+'">'+(ETAT[r.status]||'Reçu')+'</span></div><p>'+esc(r.body)+'</p>'+(r.replied_at&&r.reply?'<p class="re">'+esc(r.reply)+'</p>':'')+'</div>'; }).join(''); if(L.some(function(r){ return r.neuf; })){ m.open=true; seen(); } },function(){}); }
+  list(); ui(); var api={set:function(p){ list(); if(S.busy)return; if(p.kind)S.kind=p.kind; if(p.game)S.game=p.game; ui(); }}; el._rt=api; return api; }
+
+/* ---------- suivi : ce que deviennent les retours du joueur (supabase/suivi.sql) ---------- */
+var ETAT={nouveau:'Reçu',encours:'En cours',regle:'Réglé',ecarte:'Pas retenu'};
+function who(){ var p=C.profile(); return {p_id:p.id,p_secret:p.secret,p_ids:J('awe.retour.ids')||[]}; }
+function sent(){ return !!(J('awe.retour.vu')||(J('awe.retour.ids')||[]).length); }
+function mine(){ return sent()?rpc('my_reports',who()).then(function(L){ return L||[]; }):Promise.resolve([]); }
+function seen(){ return rpc('my_reports_seen',who()).catch(function(){}); }
+function about(r){ return r.kind==='idee'?'Ton idée':r.kind==='message'?'Ton message':'Bug · '+esc(C.G[r.game]?C.G[r.game].title:'Accueil'); }
+function answer(r){ return r.reply||(r.status==='ecarte'?'On ne l\'a pas retenu cette fois, mais merci d\'y avoir pensé.':r.kind==='idee'?'Ton idée a été prise en compte.':r.kind==='bug'?'C\'est corrigé.':'C\'est pris en compte.'); }
+/* à l'ouverture de l'accueil : une seule fois par réponse. Renvoie le nombre de réponses nouvelles. */
+function news(o){ return mine().then(function(L){ var N=L.filter(function(r){ return r.neuf; }).slice(0,4); if(!N.length)return 0; style();
+  (function pop(){ if(!o.ready())return void setTimeout(pop,1500); var good=N.some(function(r){ return r.status==='regle'; }),n=(N[0].name||'').trim(),back=D.activeElement,d=D.createElement('div'); d.id='rtNews'; d.className='rt'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','rtNewsT');
+    d.innerHTML='<div class="sh"><img alt="" src="img/awe-merci.webp"><h3 id="rtNewsT">'+(good?'Merci':'Des nouvelles')+(n?(good?' ':', ')+esc(n):'')+(good?' !':'')+'</h3>'+N.map(function(r){ return '<div class="it"><q>'+esc(r.body.length>90?r.body.slice(0,88)+'…':r.body)+'</q><b>'+esc(answer(r))+'</b></div>'; }).join('')+'<button type="button" class="go"><span>'+(good?'Super':'D\'accord')+'</span></button><button type="button" class="alt">Voir mes retours</button></div>';
+    function close(){ removeEventListener('keydown',key); d.remove(); if(back&&back.focus)back.focus({preventScroll:true}); seen(); } function key(e){ if(e.key==='Escape')close(); else if(e.key==='Tab'){ var B=d.querySelectorAll('button'),i=D.activeElement===B[0]?1:0; e.preventDefault(); B[i].focus(); } }
+    d.querySelector('.go').onclick=close; d.querySelector('.alt').onclick=function(){ close(); o.open(); }; d.addEventListener('click',function(e){ if(e.target===d)close(); }); addEventListener('keydown',key); D.body.appendChild(d); d.querySelector('.go').focus({preventScroll:true}); })();
+  return N.length; }).catch(function(){ return 0; }); }
 
 /* ---------- rappel régulier sur l'accueil : au plus un tous les 3 jours, plus espacé si on le ferme ---------- */
 function due(){ var st=J('awe.stats')||{},n=0; for(var k in st.g||{})n+=(st.g[k].n||0); var r=J('awe.retour.rappel'); if(n<3)return false; return !r||Date.now()-r.t>(r.d||3)*864e5; }
 function later(d){ put('awe.retour.rappel',{t:Date.now(),d:d}); }
-W.AWERetours={mount:mount,due:due,later:later,rpc:rpc,version:VERSION};
+W.AWERetours={news:news,answer:answer,mount:mount,due:due,later:later,rpc:rpc,version:VERSION};
 })();

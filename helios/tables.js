@@ -19,7 +19,7 @@ T.helios={name:'Hélios',sub:'Fais chauffer le Soleil',gauge:'Frénésie',gaugeB
   arrows:{ramp:[[70.6,118,6,-20],[72.6,111.5,6,-20],[74.6,105,6,-20]],orbit:[[18,92,-9,-12],[82.5,103,4,-14]],bank:[[27,108,-10,0]],core:[[46,105,0,-10],[46,98.5,0,-10],[46,92,0,-10]],bump:[[34,97,2,-10],[58,97,-2,-10]],lanes:[[34,39,0,-9],[58,39,0,-9]]}};
 
 /* ---------- 2. ABYSSES : un courant dévie la bille, un monstre ouvre la gueule ---------- */
-T.abysses={name:'Abysses',sub:'Réveille le Gardien des fonds',gauge:'Grande marée',gaugeB:'Points ×2',score:3000000,jet:150,
+T.abysses={name:'Abysses',sub:'Réveille le Gardien des fonds',gauge:'Grande marée',gaugeB:'Points ×2',score:500000,jet:75,
   walls:[K.standL,K.bankR,K.guideR,K.rampL,[[41.5,59],[38.5,47],[45,37.5],[52,34.5],[59,37.5],[65.5,47],[62.5,59]]],
   extra:[{s:[42.5,60.5,61.5,60.5],o:{r:1,e:.5,k:'jaw',when:G=>!(G.jaw>0),hit(G,b){ G.jawN++; G.add(1500); G.warm(); G.emit('beast',{x:b.x,y:b.y,n:G.jawN,p:G.val(1500)}); if(G.jawN>=3){ G.jawN=0; G.jaw=22; G.emit('jaw',{o:1}); } else if(b.vy<95)b.vy=95; }}}],
   lanes:{y:21,posts:[40,48,56,64],x:[44,52,60],t:'MER'},
@@ -39,7 +39,7 @@ T.abysses={name:'Abysses',sub:'Réveille le Gardien des fonds',gauge:'Grande mar
 
 /* ---------- 3. HORLOGERIE : engrenages qui entraînent la bille, heures qui changent la table ---------- */
 const gear=(x,y,r,s)=>({k:'gear',x,y,r,kick:62,e:.55,pts:500,inc:30,tag:'bump',spin:G=>s*G.dir*(G.frenzy>0?13:7.5),on(G,b){ G.advance(5,b.x,b.y); }});
-T.horloge={name:'Horlogerie',sub:'Fais sonner minuit',gauge:'Heure folle',gaugeB:'Points ×2',score:8000000,jet:300,
+T.horloge={name:'Horlogerie',sub:'Fais sonner minuit',gauge:'Heure folle',gaugeB:'Points ×2',score:1200000,jet:150,
   walls:[K.bankL,K.standR,K.guideL,K.rampR],lanes:{y:27,posts:LANE4.posts,x:LANE4.x,t:['I','II','III','IV']},
   banks:[{drop:1,s:K.dropsL,t:'ROUE',tag:'bank',done(G){ G.advance(30,20,108); }},{s:K.stR,shield:1,pts:4000}],
   rails:[{p:[[76.5,90,0],[76.5,82,3],[76.5,72,8],[77,60,12.5],[75,44,15.5],[67,31,17],[54,24.5,17.5],[40,24.5,17],[26,31,16],[15.5,44,14.5],[9.5,62,13],[9,84,11],[9.5,104,9],[12,118,6.6],[15.4,126,5],[16,133,3.2]],box:K.boxR,mid:.3}],
@@ -56,7 +56,7 @@ T.horloge={name:'Horlogerie',sub:'Fais sonner minuit',gauge:'Heure folle',gaugeB
 /* ---------- 4. CLUB DE NUIT : tout bat sur la musique ---------- */
 const onBeat=G=>{ const f=G.beat-Math.floor(G.beat); return f<.24||f>.86; };
 const spk=(x,y,r)=>({k:'spk',x,y,r,kick:195,pts:450,inc:50,tag:'bump',boost:G=>onBeat(G)?2:1});
-T.club={name:'Club de nuit',sub:'Frappe sur le temps, lance le drop',gauge:'Drop',gaugeB:'Points ×2',score:15000000,jet:500,bpm:128,beat0:.331,
+T.club={name:'Club de nuit',sub:'Frappe sur le temps, lance le drop',gauge:'Drop',gaugeB:'Points ×2',score:2000000,jet:250,bpm:128,beat0:.331,
   walls:[K.standL,K.standR,K.rampL,K.rampR,[[33.5,51],[33.5,39],[47.5,33.5],[61.5,39],[61.5,51]]],
   lanes:{y:24,posts:[31.5,39.5,47.5,55.5,63.5],x:[35.5,43.5,51.5,59.5],t:'CLUB'},
   banks:[{drop:1,s:[0,1,2,3].map(i=>[35.4+i*6.4,51.5,40.4+i*6.4,51.5]),t:'BASS',tag:'bank',reset:24},{s:K.stR,shield:1,pts:4000},{s:K.stL,pts:9000,done(G){ G.jet+=3; G.emit('mystery',{a:'Carré VIP',b:'+3 jetons'}); }}],
