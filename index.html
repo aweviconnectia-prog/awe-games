@@ -782,15 +782,17 @@ body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 
  #shopK #slots25 button,#shopK #parts25 button{min-height:32px;font-size:12px}
 }
 
-/* v11.2 — bande noire en bas sur iPhone : appli installée, la page est plus courte que l'écran (hauteur de la barre d'état).
-   Le fond de page prend la couleur du thème, et la barre d'onglets descend puisque la bande dégage déjà le bas de l'écran. */
 /* v11.3 — jetons AWE au Vestiaire */
 #jet25{display:inline-flex;align-items:center;gap:6px;margin-left:auto;margin-right:14px;font-weight:680;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}#jet25 .coin{width:21px;height:21px}
 #shopK #looksK{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}#looksK::-webkit-scrollbar{display:none}#shopK #looksK button{flex:1 0 18%;scroll-snap-align:start}
 .px25{display:flex;align-items:center;justify-content:center;gap:3px;font-style:normal;font-weight:680;font-size:12px;margin-top:3px}#shopK #looksK .px25 .coin{width:14px;height:14px;margin:0}
 html{background:#f6f3ed}html.night{background:#101828}
-html.gapK #tabs,html.gapK body.home #tabs{bottom:8px}
-html.gapK #vHome.on{padding-bottom:88px}
+/* v11.4 — appli installée, iOS 26 et + (WebKit 301108) : l'écran est raccourci de la hauteur de la barre d'état tant que le document
+   est plus court que lui. On donne donc au document toute la hauteur ; les calques fixes descendent alors jusqu'en bas. */
+@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}}
+/* barre d'onglets plus basse, juste au-dessus du trait de l'iPhone */
+#tabs{bottom:max(12px,calc(env(safe-area-inset-bottom) - 10px))}
+@media (min-height:651px) and (orientation:portrait){#vHome.on{padding-bottom:max(90px,calc(68px + env(safe-area-inset-bottom)))}}
 </style>
 </head>
 <body class="home">
@@ -918,7 +920,7 @@ html.gapK #vHome.on{padding-bottom:88px}
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · v11.3</footer>
+    <footer id="ver">AWE.GAMES · v11.4</footer>
   </main>
 </div></div>
 
@@ -954,7 +956,7 @@ html.gapK #vHome.on{padding-bottom:88px}
   <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3a1 1 0 0 1 1 1v1.5A4.5 4.5 0 0 1 16.8 12 5 5 0 0 1 13 15v3h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-3a5 5 0 0 1-3.8-3A4.5 4.5 0 0 1 3 7.5V6a1 1 0 0 1 1-1h3zm10 4v3a2.5 2.5 0 0 0 2-2.5V7zM5 7v.5A2.5 2.5 0 0 0 7 10V7z"/></symbol>
 </svg>
 <script src="awe-core.js?v=11.3"></script>
-<script src="awe-retours.js?v=11.3"></script>
+<script src="awe-retours.js?v=11.4"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1321,7 +1323,6 @@ if(inv&&/^[A-Z0-9]{5}$/.test(inv)&&C.cloud.on()){
 let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&$(tab)&&tab!=='vJeux'?tab:'vHome',true);
 { let k=null; try{ k=sessionStorage.getItem('awe.back'); sessionStorage.removeItem('awe.back'); }catch(e){} if(k&&document.body.classList.contains('home'))unzoom(k); }
 sync();
-{ const gapK=()=>{ const g=screen.height-innerHeight; if(g>80)return; document.documentElement.classList.toggle('gapK',navigator.standalone===true&&g>=20&&innerHeight>innerWidth); }; gapK(); addEventListener('resize',gapK); } // g > 80 : clavier ouvert, on ne change rien
 /* réponses aux retours : d'abord les bonnes nouvelles, sinon le rappel habituel */
 window.AWERetours.news({ready:()=>!going&&!document.querySelector('dialog[open]')&&!$('gs').classList.contains('on'),open:()=>show('vRet'),shop:()=>window.openShopK()}).then(n=>{ if(!n)rappel(); });
 
