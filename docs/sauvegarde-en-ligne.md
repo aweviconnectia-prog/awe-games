@@ -2,12 +2,12 @@
 
 Point de départ : AWE Games v11.5 (22/12/2026). Lire aussi `docs/classiques.md`. Réponses à Clément en français simple, phrases courtes, choix en QCM.
 
-## État au 22/12/2026 au soir : v12.0 codée et testée, PAS publiée
+## État au 22/12/2026 au soir : v12.0 publiée le 22/12/2026 avec l'accord de Clément
 - **Choix de Clément** : code de 12 caractères ; deux téléphones = le joueur choisit ; code proposé après une vraie progression (15 étoiles ou 30 min), puis toujours dans Profil ; zone d'essai avec adresse ET base à part.
 - **Fait** : `supabase/sauvegardes.sql`, `awe-save.js` (liste des clés par jeu en haut du fichier), section Sauvegarde du Profil, tests (`tests/lancer.sh`), fabrique de la zone d'essai (`outils/essai.py`).
 - **Piège** : sur `github.io`, toutes les copies partagent la même mémoire et le même cache que la vraie appli (dossier `test/` compris). La zone d'essai doit donc être sur une autre adresse.
 - **Zone d'essai** : en ligne sur `awe-games-essai.netlify.app`, avec son propre projet Supabase (`ioqnasqlywulohqlcaqe`, base complète installée). Refaire : `python3 outils/essai.py DOSSIER ADRESSE CLE`, puis envoi Netlify avec `NODE_USE_ENV_PROXY=1`.
-- **Reste** : poids d'une grosse partie Astromine à mesurer (limite actuelle 1,5 Mo), essai sur deux vrais téléphones, puis base réelle et mise en ligne avec l'accord de Clément.
+- **Reste** : poids d'une grosse partie Astromine à mesurer (limite actuelle 1,5 Mo), essai sur deux vrais téléphones (Clément teste en direct).
 - **Limite connue** : fermer l'appli en plein jeu n'envoie rien ; l'envoi se fait à la prochaine ouverture de l'accueil.
 
 ## Priorités fixées par Clément (22/12/2026)

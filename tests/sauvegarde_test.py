@@ -84,6 +84,7 @@ with sync_playwright() as pw:
         b=Tel(nav); b.ouvre(); b.entre(c.lower()); b.p.wait_for_timeout(2500); x,y=a.lit(),b.lit()
         dif=[k for k in PARTIE if x.get(k)!=y.get(k)]; t('tout revient sur un téléphone vierge',not dif,dif)
         t('classement, jetons et Vestiaire suivent',json.loads(y['awe.profile'])['secret']=='s'*72 and y['awe.achats']==x['awe.achats'])
+        t('téléphone neuf : pas de « partie d\'avant » vide','awe.secours' not in y)
         t('réglages du nouveau téléphone gardés',y.get('awe.night')!='1' and b.code()==c)
         print('\n— Deux téléphones')
         joue(a,9); a.passe('cache'); t('envoi quand l\'appli passe en arrière-plan',a.etat()=='ok',a.etat())

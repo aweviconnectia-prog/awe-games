@@ -92,9 +92,10 @@ function pose(g,code,secours){
   if(!Object.keys(neuf).length)return false;
   // lien = le code auquel la partie écartée était reliée ('meme' = le même) : y revenir ne doit jamais écraser la partie d'un autre code
   var filet={at:Date.now(),meta:resume(),k:avant,lien:(S?S.code:null)===code?'meme':S};
-  try{ if(secours)localStorage.setItem('awe.secours',JSON.stringify(filet));
+  var pleine=filet.meta.games>0; // un téléphone neuf n'a rien à mettre de côté
+  try{ if(secours&&pleine)localStorage.setItem('awe.secours',JSON.stringify(filet));
     Object.keys(avant).forEach(function(k){ if(!(k in neuf))localStorage.removeItem(k); });
-    Object.keys(neuf).forEach(function(k){ localStorage.setItem(k,neuf[k]); }); ok=true;
+    Object.keys(neuf).forEach(function(k){ localStorage.setItem(k,neuf[k]); }); if(secours&&!pleine)localStorage.removeItem('awe.secours'); ok=true;
   }catch(e){ // mémoire pleine : on remet tout comme avant
     Object.keys(neuf).forEach(del); if(secours)del('awe.secours'); try{ Object.keys(avant).forEach(function(k){ localStorage.setItem(k,avant[k]); }); if(vieux&&secours)localStorage.setItem('awe.secours',vieux); }catch(x){} return false; }
   if(code){ S={code:code}; lie(g,neuf); if(g.local){ S.tout=''; garde(); } } else { S=null; garde(); }
