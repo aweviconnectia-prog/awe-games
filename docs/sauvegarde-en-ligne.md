@@ -2,6 +2,14 @@
 
 Point de départ : AWE Games v11.5 (22/12/2026). Lire aussi `docs/classiques.md`. Réponses à Clément en français simple, phrases courtes, choix en QCM.
 
+## Priorités fixées par Clément (22/12/2026)
+1. **Sauvegarde en ligne des parties** (ce brief).
+2. **Suite de l'audit** : zone d'essai et tests automatiques, licences des musiques, puis ménage de l'accueil (section « Ensuite »).
+
+Mis de côté pour l'instant : retours des joueurs, idées de jeux et lot Quiz. Ne pas les relancer sans qu'il le demande.
+
+Conseil : installer une zone d'essai simple avant de publier la sauvegarde, car elle touche aux parties des joueurs.
+
 ## But
 Un joueur qui change de téléphone ou réinstalle l'appli retrouve toute sa progression avec un **code de récupération**.
 
