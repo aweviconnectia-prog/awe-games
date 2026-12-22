@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 ICI=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=os.path.abspath(sys.argv[1]); URL,KEY=(sys.argv[2:4]+['',''])[:2] if len(sys.argv)>=4 else ('','')
 VRAIE='https://flionnmzsnhqkeluhwxn.supabase.co'; VRAIE_CLE='sb_publishable_xESQuHB_cXT9RWQjDYcltA_RHCRxAw4'
 if VRAIE in URL: sys.exit('Refusé : c\'est la vraie base.')
-HORS=('v5/','portal/','alive/','atelier/','kolibri/','test/','tests/','outils/','docs/','supabase/','README.md')
+HORS=('kolibri/','test/','tests/','outils/','docs/','supabase/','README.md')
 if os.path.exists(OUT): shutil.rmtree(OUT)
 for f in subprocess.check_output(['git','-C',ICI,'ls-files','-co','--exclude-standard','-z'],text=True).split('\0'):
     if f and not f.startswith(HORS): d=os.path.join(OUT,f); os.makedirs(os.path.dirname(d),exist_ok=True); shutil.copyfile(os.path.join(ICI,f),d)

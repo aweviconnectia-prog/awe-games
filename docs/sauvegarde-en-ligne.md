@@ -79,7 +79,7 @@ Fini quand : une partie de chaque jeu, le Vestiaire, les jetons et le classement
 1. Zone d'essai séparée et tests automatiques gardés dans le projet.
 2. Licences des musiques à vérifier avant les stores.
 3. Accueil à découper en plusieurs fichiers, styles à regrouper.
-4. Anciens essais à retirer : `v5`, `portal`, `alive`, `atelier`. Kolibri : à trancher.
+4. Anciens essais `v5`, `portal`, `alive`, `atelier` : retirés le 23/12/2026 (copie dans la branche `sauvegarde-2026-12-22-v12.0`). `kolibri` : à trancher.
 5. Poids des sons (environ 105 Mo sur 116).
 
 ## État de l'appli au 22/12/2026 (v11.5)
