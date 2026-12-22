@@ -784,6 +784,10 @@ body.home #tabs,#tabs{grid-template-columns:repeat(6,1fr);width:min(calc(100% - 
 
 /* v11.2 — bande noire en bas sur iPhone : appli installée, la page est plus courte que l'écran (hauteur de la barre d'état).
    Le fond de page prend la couleur du thème, et la barre d'onglets descend puisque la bande dégage déjà le bas de l'écran. */
+/* v11.3 — jetons AWE au Vestiaire */
+#jet25{display:inline-flex;align-items:center;gap:6px;margin-left:auto;margin-right:14px;font-weight:680;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}#jet25 .coin{width:21px;height:21px}
+#shopK #looksK{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}#looksK::-webkit-scrollbar{display:none}#shopK #looksK button{flex:1 0 18%;scroll-snap-align:start}
+.px25{display:flex;align-items:center;justify-content:center;gap:3px;font-style:normal;font-weight:680;font-size:12px;margin-top:3px}#shopK #looksK .px25 .coin{width:14px;height:14px;margin:0}
 html{background:#f6f3ed}html.night{background:#101828}
 html.gapK #tabs,html.gapK body.home #tabs{bottom:8px}
 html.gapK #vHome.on{padding-bottom:88px}
@@ -819,7 +823,7 @@ html.gapK #vHome.on{padding-bottom:88px}
 <button class="kGo" id="enterK">Entrer　↗</button></div></dialog>
 <dialog class="k" id="shopK" aria-label="Vestiaire"><div class="kInner">
 <div class="kTop"><span class="brandK">AWE.GAMES<i>.</i></span><button id="closeK" aria-label="Fermer">×</button></div>
-<div class="row25"><h2>Vestiaire</h2><button id="undo25" type="button">Annuler ↶</button></div><div id="slots25" role="group" aria-label="Mes tenues"></div><div class="kFigure"><canvas id="tryK" class="robotK" width="525" height="700"></canvas></div>
+<div class="row25"><h2>Vestiaire</h2><span id="jet25" role="img"></span><button id="undo25" type="button">Annuler ↶</button></div><div id="slots25" role="group" aria-label="Mes tenues"></div><div class="kFigure"><canvas id="tryK" class="robotK" width="525" height="700"></canvas></div>
 <div id="parts25" role="group" aria-label="Catégories"></div><div id="looksK" role="group" aria-label="Options"></div><div id="msg25" role="status"></div><button class="kGo" id="wearK">Équiper</button></div></dialog><div id="sc"><div id="app">
   <!-- ===== BIBLIOTHÈQUE ===== -->
   <main class="view" id="vLib">
@@ -914,7 +918,7 @@ html.gapK #vHome.on{padding-bottom:88px}
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · v11.2</footer>
+    <footer id="ver">AWE.GAMES · v11.3</footer>
   </main>
 </div></div>
 
@@ -949,8 +953,8 @@ html.gapK #vHome.on{padding-bottom:88px}
   <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12.4 2c1 3.6-.8 5.7-2.4 7.5C8.6 11.1 7 13 7 15.6a5 5 0 0 0 10 0c0-2.4-1-4.3-2.3-5.9.1 1.7-.5 2.9-1.7 3.5.5-3.7-.2-7.6-.6-11.2z"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3a1 1 0 0 1 1 1v1.5A4.5 4.5 0 0 1 16.8 12 5 5 0 0 1 13 15v3h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-3a5 5 0 0 1-3.8-3A4.5 4.5 0 0 1 3 7.5V6a1 1 0 0 1 1-1h3zm10 4v3a2.5 2.5 0 0 0 2-2.5V7zM5 7v.5A2.5 2.5 0 0 0 7 10V7z"/></symbol>
 </svg>
-<script src="awe-core.js?v=10.2"></script>
-<script src="awe-retours.js?v=11.2"></script>
+<script src="awe-core.js?v=11.3"></script>
+<script src="awe-retours.js?v=11.3"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -963,6 +967,7 @@ const ICO={
   star:'<use href="#i-star"/>',
   stars:'<path fill="currentColor" d="M9 3l1.9 4 4.3.5-3.2 3 .8 4.3L9 12.7l-3.8 2.1.8-4.3-3.2-3 4.3-.5zM17.5 12l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.3 1.3.4-2.6-1.9-1.8 2.7-.4z"/>',
   galaxy:'<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5 9c2-4 9-5 12-1M19 15c-2 4-9 5-12 1M7 4.5C4 7 3.5 12 6 15M17 19.5c3-2.5 3.5-7.5 1-10.5"/>',
+  bug:'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.500 7.500a3.500 3.500 0 0 1 7 0M7 10.500a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3V15a5 5 0 0 1-10 0zM12 11v9M3.500 8 7 10.500M20.500 8 17 10.500M3 14.500h4M17 14.500h4M4 20l3.300-2.500M20 20l-3.300-2.500"/>',
   flame:'<use href="#i-flame"/>',
   flame2:'<use href="#i-flame"/>',
   flame3:'<use href="#i-flame"/>',
@@ -1318,7 +1323,7 @@ let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&
 sync();
 { const gapK=()=>{ const g=screen.height-innerHeight; if(g>80)return; document.documentElement.classList.toggle('gapK',navigator.standalone===true&&g>=20&&innerHeight>innerWidth); }; gapK(); addEventListener('resize',gapK); } // g > 80 : clavier ouvert, on ne change rien
 /* réponses aux retours : d'abord les bonnes nouvelles, sinon le rappel habituel */
-window.AWERetours.news({ready:()=>!going&&!document.querySelector('dialog[open]')&&!$('gs').classList.contains('on'),open:()=>show('vRet')}).then(n=>{ if(!n)rappel(); });
+window.AWERetours.news({ready:()=>!going&&!document.querySelector('dialog[open]')&&!$('gs').classList.contains('on'),open:()=>show('vRet'),shop:()=>window.openShopK()}).then(n=>{ if(!n)rappel(); });
 
 ;(()=>{
  const rootK=document.documentElement,modes=[...document.querySelectorAll('.modeK')];
@@ -1345,10 +1350,10 @@ window.AWERetours.news({ready:()=>!going&&!document.querySelector('dialog[open]'
  if(![0,1,2].includes(worn))worn=0;
 
  const items25=[
-  [['Ivoire','#e7dfd4'],['Vermillon','#df3623'],['Graphite','#343439'],['Cobalt','#3159ce'],['Sauge','#82a58d']],
-  [['Original','#28272b'],['Neige','#f0ece4'],['Indigo','#464faa'],['Cerise','#bd343e'],['Forêt','#226459']],
-  [['Rouge','#ff4536'],['Glacier','#56dfff'],['Miel','#ffba41'],['Lilas','#ce92ff'],['Menthe','#5cf0ae']],
-  [['Aucun','#a3a099'],['AWE','#f84a32'],['Lune','#a8c9ff'],['Étoile','#ffbd40'],['Prisme','#b18afa']]
+  [['Ivoire','#e7dfd4'],['Vermillon','#df3623'],['Graphite','#343439'],['Cobalt','#3159ce'],['Sauge','#82a58d'],['Lilas','#b49ae0'],['Miel','#e0a53a']],
+  [['Original','#28272b'],['Neige','#f0ece4'],['Indigo','#464faa'],['Cerise','#bd343e'],['Forêt','#226459'],['Soleil','#eeb02c'],['Lagon','#2fa9c4']],
+  [['Rouge','#ff4536'],['Glacier','#56dfff'],['Miel','#ffba41'],['Lilas','#ce92ff'],['Menthe','#5cf0ae'],['Rose','#ff7ac2'],['Blanc','#f4f7ff']],
+  [['Aucun','#a3a099'],['AWE','#f84a32'],['Lune','#a8c9ff'],['Étoile','#ffbd40'],['Prisme','#b18afa'],['Chasseur','#7ee08a'],['Cœur','#ff6f91']]
  ];
  const names25=['Sweats','Baskets','Yeux','Écussons'],store25='awe.outfits.v1';
  let equipped25=0,saved25=[[worn,0,0,0],[3,1,1,2],[2,3,2,1]],slot25=0,group25=0,trial25=saved25[0].slice();
@@ -1360,12 +1365,21 @@ window.AWERetours.news({ready:()=>!going&&!document.querySelector('dialog[open]'
  }catch{}
  worn=choice=saved25[equipped25][0];
  function lock25(i){
-  if(i<3)return '';
+  if(i<3||i===6)return '';
+  if(i===5)return gains25().bugs>0?'':'Fais confirmer un bug pour gagner cet écusson.';
   const r=C.snapshot().R;
   return i===3&&!ALL.some(k=>r[k]?.started)?'Joue à un jeu pour gagner l’étoile.':i===4&&!r.prisme?.started?'Joue à Prisme pour gagner cet écusson.':''
  }
- const colors25=['#ff4536','#56dfff','#ffba41','#ce92ff','#5cf0ae'];
- const shape25=['','M-12 10 L-3 -11 H3 L12 10 H5 L0 -3 L-5 10Z','M7 -10 A12 12 0 1 0 10 8 A11 11 0 0 1 7 -10Z','M0 -13 L4 -4 13 -4 6 3 8 12 0 7 -8 12 -6 3 -13 -4 -4 -4Z','M0 -13 L12 0 0 13 -12 0Z'];
+ /* boutique : articles payés en jetons AWE (gagnés avec les retours). Solde = total gagné (base) − prix des articles possédés. */
+ const PRIX={'0-5':100,'0-6':100,'1-5':75,'1-6':75,'2-5':50,'2-6':50,'3-6':50};
+ let owned25=[]; try{owned25=(JSON.parse(localStorage.getItem('awe.achats'))||[]).filter(k=>PRIX[k])}catch{}
+ function gains25(){try{return JSON.parse(localStorage.getItem('awe.gains'))||{j:0,bugs:0}}catch{return {j:0,bugs:0}}}
+ const solde25=()=>Math.max(0,(gains25().j|0)-owned25.reduce((a,k)=>a+PRIX[k],0));
+ const buy25=set=>set.map((i,g)=>g+'-'+i).filter(k=>PRIX[k]&&!owned25.includes(k)),cost25=set=>buy25(set).reduce((a,k)=>a+PRIX[k],0);
+ function jet25(){const n=solde25();$('jet25').innerHTML=window.AWERetours.COIN+'<b>'+n+'</b>';$('jet25').setAttribute('aria-label',n+' jetons AWE')}
+ document.addEventListener('awe:gains',()=>{jet25();if(shop.open){options25()}});
+ const colors25=['#ff4536','#56dfff','#ffba41','#ce92ff','#5cf0ae','#ff7ac2','#f4f7ff'];
+ const shape25=['','M-12 10 L-3 -11 H3 L12 10 H5 L0 -3 L-5 10Z','M7 -10 A12 12 0 1 0 10 8 A11 11 0 0 1 7 -10Z','M0 -13 L4 -4 13 -4 6 3 8 12 0 7 -8 12 -6 3 -13 -4 -4 -4Z','M0 -13 L12 0 0 13 -12 0Z','M-3 -7 L-6 -12 L-4.500 -13 L-1 -8 H1 L4.500 -13 L6 -12 L3 -7 L6.500 -4 L11 -7 L12 -5 L7.500 -1.500 V1 H13 V3 H7.500 L7 5.500 L11.500 9 L10 10.800 L5.500 7.500 L1 11 V-4 H-1 V11 L-5.500 7.500 L-10 10.800 L-11.500 9 L-7 5.500 L-7.500 3 H-13 V1 H-7.500 V-1.500 L-12 -5 L-11 -7 L-6.500 -4Z','M0 11 C-15 1 -11 -10 -5 -9.500 C-2 -9.300 -.500 -7 0 -5.500 C.500 -7 2 -9.300 5 -9.500 C11 -10 15 1 0 11Z'];
  function decorate25(g,seated,outfit){
    const [,shoe,eye,pin]=outfit;
    if(shoe||eye){
@@ -1376,7 +1390,7 @@ window.AWERetours.news({ready:()=>!going&&!document.querySelector('dialog[open]'
     if(eye){const m=document.createElement('canvas');m.width=525;m.height=700;const mg=m.getContext('2d');mg.scale(525/768,700/1024);
      mg.fill(new Path2D(seated?'M261 303 Q279 163 339 146 C395 116 499 195 493 292 C488 383 439 436 366 408 Q247 376 261 303Z':'M201 249 C186 147 283 91 387 93 C460 95 508 228 491 284 Q483 349 302 377 Q212 387 201 249Z'));
      visor=mg.getImageData(0,0,525,700).data}
-    const tint=[[1,1,1],[1,.98,.93],[.33,.42,1],[.98,.22,.28],[.15,.59,.48]][shoe];
+    const tint=[[1,1,1],[1,.98,.93],[.33,.42,1],[.98,.22,.28],[.15,.59,.48],[1,.74,.16],[.18,.7,.82]][shoe];
     for(let y=100;y<700;y++){
      if(y===270)y=526;
      for(let x=0;x<525;x++){
@@ -1562,7 +1576,7 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
         const l=(a[i]+a[i+1]+a[i+2])/3;
         const f=Math.min(1,Math.max(0,(l-58)/35),Math.max(0,(65-Math.abs(a[i]-a[i+2]))/30));
         const hi=Math.max(0,l-227)*1.6;
-        const rgb=n===1?[l*.98+hi,l*.18+hi,l*.092+hi]:n===3?[l*.22+hi,l*.4+hi,l*.96+hi]:n===4?[l*.6+hi,l*.77+hi,l*.65+hi]:[l*.21+hi,l*.21+hi,l*.23+hi];
+        const rgb=n===1?[l*.98+hi,l*.18+hi,l*.092+hi]:n===3?[l*.22+hi,l*.4+hi,l*.96+hi]:n===4?[l*.6+hi,l*.77+hi,l*.65+hi]:n===5?[l*.76+hi,l*.65+hi,l*.95+hi]:n===6?[l*.96+hi,l*.7+hi,l*.24+hi]:[l*.21+hi,l*.21+hi,l*.23+hi];
         for(let j=0;j<3;j++)a[i+j]+=(rgb[j]-a[i+j])*f;
       } g.putImageData(pix,0,0);
       // Restore untouched visor using the two pose outlines in source coordinates.
@@ -1589,9 +1603,10 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
  }
  function state25(){
    const locked=lock25(trial25[3]),same=trial25.join()===saved25[slot25].join(),active=slot25===equipped25;
-   $('msg25').textContent=locked||(same?(active?'Tenue portée':'Tenue enregistrée'):'Essayage · Les changements restent en aperçu');
-   $('wearK').disabled=!!locked;
-   $('wearK').textContent=locked?'Écusson verrouillé':same?(active?'Porté · Retour':'Équiper'):'Enregistrer et équiper';
+   const cost=cost25(trial25),manque=cost-solde25();
+   $('msg25').textContent=locked||(cost?(manque>0?'Signale un bug ou propose une idée pour gagner des jetons.':'Il te restera '+(-manque)+' jeton'+(manque<-1?'s':'')+'.'):same?(active?'Tenue portée':'Tenue enregistrée'):'Essayage · Les changements restent en aperçu');jet25();
+   $('wearK').disabled=!!locked||manque>0&&cost>0;
+   $('wearK').textContent=locked?'Écusson verrouillé':cost?(manque>0?'Il te manque '+manque+' jeton'+(manque>1?'s':''):'Acheter et porter · '+cost+' jetons'):same?(active?'Porté · Retour':'Équiper'):'Enregistrer et équiper';
    $('undo25').disabled=same;
    $('tryK').setAttribute('aria-label','AWE • '+trial25.map((i,g)=>items25[g][i][0]).join(', '));
    [...$('slots25').children].forEach((b,j)=>{b.setAttribute('aria-pressed',j===slot25);b.classList.toggle('isWorn',j===equipped25)});
@@ -1605,11 +1620,12 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
  function options25(){
    looks.replaceChildren();
    items25[group25].forEach(([name,color],i)=>{
-    const b=document.createElement('button'),locked=group25===3&&lock25(i);
-    b.type='button';b.innerHTML=icon25(group25,i,color)+'<span>'+name+'</span>';
+    const b=document.createElement('button'),locked=group25===3&&lock25(i),price=PRIX[group25+'-'+i]&&!owned25.includes(group25+'-'+i)?PRIX[group25+'-'+i]:0;
+    b.type='button';b.innerHTML=icon25(group25,i,color)+'<span>'+name+'</span>'+(price?'<em class="px25">'+window.AWERetours.COIN+price+'</em>':'');
+    if(price)b.setAttribute('aria-label',name+' · '+price+' jetons, essayer');
     if(locked){b.classList.add('locked25');b.setAttribute('aria-label',name+' · verrouillé, essayer')}
-    b.onclick=()=>{trial25[group25]=i;preview25()};looks.appendChild(b)
-   });state25()
+    b.onclick=()=>{trial25[group25]=i;preview25();looks.scrollTo({left:b.offsetLeft-looks.offsetLeft-(looks.clientWidth-b.offsetWidth)/2,behavior:REDUCE?'auto':'smooth'})};looks.appendChild(b)
+   });looks.scrollLeft=0;const on=looks.children[trial25[group25]];if(on&&trial25[group25]>4)looks.scrollLeft=looks.scrollWidth;state25()
  }
  let drafts25;
  function chooseSlot25(i){
@@ -1627,10 +1643,12 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
  $('undo25').onclick=()=>chooseSlot25(slot25);
  function openShop(){group25=0;drafts25=saved25.map(s=>s.slice());slot25=equipped25;chooseSlot25(equipped25);options25();shop.showModal();shop.scrollTop=0;$('tabs').style.setProperty('--ti',3)}
  shop.addEventListener('close',()=>$('tabs').style.setProperty('--ti',TABS.findIndex(b=>b.getAttribute('aria-selected')==='true')));
+ window.openShopK=openShop;
  $('wardrobeK').onclick=$('shopBtnK').onclick=$('miniK').onclick=openShop;
  $('closeK').onclick=()=>shop.close();
  $('wearK').onclick=()=>{
   if(lock25(trial25[3]))return;
+  const achat=buy25(trial25); if(achat.length){ if(cost25(trial25)>solde25())return; const o=owned25.concat(achat); try{localStorage.setItem('awe.achats',JSON.stringify(o))}catch{$('msg25').textContent='Stockage indisponible. Achat annulé.';return} owned25=o; jet25(); }
   const sets=saved25.map((set,j)=>j===slot25?trial25.slice():set);
   if(slot25!==equipped25||trial25.join()!==saved25[slot25].join()){
    try{localStorage.setItem(store25,JSON.stringify({active:slot25,sets}))}

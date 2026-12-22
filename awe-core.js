@@ -98,6 +98,7 @@ var BADGES=[
   {id:'parfait',name:'Sans faute',d:'Réussir 10 niveaux parfaits',ico:'diamond',ok:function(x){ return x.perfect>=10; }},
   {id:'nuit',name:'Noctambule',d:'Jouer entre minuit et 5 h',ico:'moon',ok:function(x){ return !!x.st.night; }},
   {id:'fusee',name:'Décollage',d:'Finir toutes les missions d\'Astromine',ico:'rocket',ok:function(x){ return !!x.R.astromine.rocket; }},
+  {id:'bug',name:'Chasseur de bugs',d:'Signaler un bug qui est confirmé',ico:'bug',ok:function(x){ return (x.gains.bugs|0)>=1; }},
   {id:'bac',name:'Dictionnaire',d:'Marquer 100 points au Petit Bac',ico:'book',ok:function(x){ return (x.R.petitbac.best||0)>=100; }}];
 
 /* ---------- profil ---------- */
@@ -128,7 +129,7 @@ function avatarSVG(i,size){ var a=AVATARS[((i|0)%AVATARS.length+AVATARS.length)%
 /* ---------- vue d'ensemble ---------- */
 function snapshot(){ var R=read(),st=stats(),stars=0,perfect=0,started=0,time=0;
   ALL.forEach(function(k){ var r=R[k],g=st.g[k]; r.time=g?g.t|0:0; r.sessions=g?g.n|0:0; r.last=g?g.last:0; stars+=r.stars; perfect+=r.perfect; time+=r.time; if(r.prog||r.stars>0||r.sessions>0)started++; r.started=!!(r.prog||r.stars>0||r.sessions>0); });
-  var x={R:R,st:st,stars:stars,perfect:perfect,started:started,time:time,streak:streak(st),level:level(stars),profile:profile()};
+  var x={R:R,st:st,stars:stars,perfect:perfect,started:started,time:time,streak:streak(st),level:level(stars),profile:profile(),gains:J('awe.gains')||{j:0,bugs:0}};
   x.badges=BADGES.map(function(b){ return {id:b.id,name:b.name,d:b.d,ico:b.ico,on:!!b.ok(x)}; });
   // succès nouvellement débloqués depuis la dernière visite de l'accueil
   var seen=J('awe.badges')||[],now=x.badges.filter(function(b){ return b.on; }).map(function(b){ return b.id; });
