@@ -15,6 +15,27 @@
   arm();
 })();
 
+/* ---------- v11.1 : son audible même en mode silencieux (iPhone) ----------
+   Par défaut, iOS range le son d'un jeu web avec la sonnerie : l'interrupteur silencieux le coupe. La catégorie « playback »
+   (celle des applis de musique et de vidéo) l'en sort : seules les touches de volume et les réglages du jeu comptent.
+   Musique et effets à 0 : on repasse en « ambient », pour ne pas couper la musique d'une autre appli.
+   Contrepartie de « playback » : le son pourrait continuer hors de l'appli. On coupe donc tout quand elle est cachée, et on relance au retour. */
+(function(){ var W=window,D=document,N=W.AudioContext,ctxs=[],els=new Set(),back=[],S=navigator.audioSession,mute=false;
+  function apply(){ if(!S)return; var t=mute?'ambient':'playback'; try{ if(S.type!==t)S.type=t; }catch(e){} }
+  W.__aweSound=function(m){ mute=!!m; apply(); };
+  apply();
+  if(N){ W.AudioContext=class AudioContext extends N{ constructor(o){ super(o); ctxs.push(this); } }; }
+  var P=W.HTMLMediaElement&&HTMLMediaElement.prototype,play=P&&P.play;
+  if(play)P.play=function(){ if(!D.hidden){ els.forEach(function(e){ if(e.paused)els.delete(e); }); els.add(this); } return play.apply(this,arguments); };
+  function wake(){ ctxs.forEach(function(c){ if(c.state!=='running'&&c.state!=='closed')c.resume().catch(function(){}); }); }
+  function hide(){ els.forEach(function(e){ if(!e.paused){ if(back.indexOf(e)<0)back.push(e); e.pause(); } }); ctxs.forEach(function(c){ if(c.state==='running')c.suspend().catch(function(){}); }); }
+  function show(){ apply(); wake(); back.splice(0).forEach(function(e){ var r=e.play(); if(r&&r.catch)r.catch(function(){}); }); }
+  D.addEventListener('visibilitychange',function(){ if(D.hidden)hide(); else show(); });
+  W.addEventListener('pagehide',hide); W.addEventListener('pageshow',function(e){ if(e.persisted)show(); });
+  /* après un appel ou une alarme, iOS laisse parfois le son interrompu : le toucher suivant le relance */
+  ['touchend','click'].forEach(function(t){ W.addEventListener(t,function(){ if(!D.hidden){ apply(); wake(); } },{capture:true,passive:true}); });
+})();
+
 (function(){
 'use strict';
 var W=window,D=document,C=null,T=null,panel=null,box=null,toast=null,isOpen=false,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false;
@@ -78,7 +99,9 @@ function css(t){ var r=t.rules||{};
 }
 
 function volUI(){ if(!panel)return; [['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(function(a){ var p=Math.round(a[2]*100),i=q(a[0]); if(!i)return; i.value=p; i.style.setProperty('--p',p+'%'); q(a[1]).textContent=p+' %'; }); }
-function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); if(C&&C.onVolume)C.onVolume(gain('m'),gain('s')); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
+/* les jeux qui ont leur propre panneau de volume (noPanel) restent toujours audibles */
+function sound(){ W.__aweSound(!(C&&C.noPanel)&&VOL.m===0&&VOL.s===0); }
+function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); sound(); if(C&&C.onVolume)C.onVolume(gain('m'),gain('s')); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
 function refresh(){ if(!panel)return; var t=C.isTitle?!!C.isTitle():false; q('setk').textContent=t?'Réglages':'Pause'; q('sResume').textContent=t?'Fermer':'Reprendre'; q('sTitle').classList.toggle('gone',t||!C.onTitle); if(C.info)q('seti').innerHTML=C.info(); (C.settings||[]).forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.setAttribute('aria-checked',s.get()?'true':'false'); else if(s.type==='range'){ var v=s.get(); e.value=v; e.style.setProperty('--p',((v-(s.min||0))/((s.max||100)-(s.min||0))*100)+'%'); var o=q('awe-o'+i); if(o)o.textContent=s.format?s.format(v):v; } else if(s.type==='choice')e.textContent=s.get(); else if(s.type==='button'&&typeof s.label==='function')e.textContent=s.label(); }); }
 
 function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns='';
@@ -149,7 +172,7 @@ function track(id){ if(W.__KTEST||!id)return; var s=stats(),g=s.g[id]||(s.g[id]=
   setInterval(function(){ if(D.hidden||isOpen||rulesOpen())return; if(C.playing&&!C.playing()&&!(C.isTitle&&C.isTitle()))return; pend+=5; if(pend>=15)flush(); },5000);
   D.addEventListener('visibilitychange',function(){ if(D.hidden)flush(); }); addEventListener('pagehide',flush); }
 
-function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; var s=D.createElement('style'); s.id='awe-base-css'; s.textContent=css(T); D.head.appendChild(s); build(); preload(); updateWatch(); track(c.id);
+function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; sound(); var s=D.createElement('style'); s.id='awe-base-css'; s.textContent=css(T); D.head.appendChild(s); build(); preload(); updateWatch(); track(c.id);
   try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
   if(!W.__KTEST)setInterval(tick,1000);
   addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(rulesOpen())rulesClose(); else if(isOpen)close(); else open(); } });
