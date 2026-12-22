@@ -2,6 +2,14 @@
 
 Point de départ : AWE Games v11.5 (22/12/2026). Lire aussi `docs/classiques.md`. Réponses à Clément en français simple, phrases courtes, choix en QCM.
 
+## État au 22/12/2026 au soir : v12.0 codée et testée, PAS publiée
+- **Choix de Clément** : code de 12 caractères ; deux téléphones = le joueur choisit ; code proposé après une vraie progression (15 étoiles ou 30 min), puis toujours dans Profil ; zone d'essai avec adresse ET base à part.
+- **Fait** : `supabase/sauvegardes.sql`, `awe-save.js` (liste des clés par jeu en haut du fichier), section Sauvegarde du Profil, tests (`tests/lancer.sh`), fabrique de la zone d'essai (`outils/essai.py`).
+- **Piège** : sur `github.io`, toutes les copies partagent la même mémoire et le même cache que la vraie appli (dossier `test/` compris). La zone d'essai doit donc être sur une autre adresse.
+- **Zone d'essai** : en ligne sur `awe-games-essai.netlify.app`, avec son propre projet Supabase (`ioqnasqlywulohqlcaqe`, base complète installée). Refaire : `python3 outils/essai.py DOSSIER ADRESSE CLE`, puis envoi Netlify avec `NODE_USE_ENV_PROXY=1`.
+- **Reste** : poids d'une grosse partie Astromine à mesurer (limite actuelle 1,5 Mo), essai sur deux vrais téléphones, puis base réelle et mise en ligne avec l'accord de Clément.
+- **Limite connue** : fermer l'appli en plein jeu n'envoie rien ; l'envoi se fait à la prochaine ouverture de l'accueil.
+
 ## Priorités fixées par Clément (22/12/2026)
 1. **Sauvegarde en ligne des parties** (ce brief).
 2. **Suite de l'audit** : zone d'essai et tests automatiques, licences des musiques, puis ménage de l'accueil (section « Ensuite »).
@@ -89,4 +97,4 @@ Lire la boîte (Supabase, table `reports`), analyser la cause, corriger, tester,
 - IDÉE-4 (façon Geometry Dash) et IDÉE-5 (façon Block Blast) : à trancher par Clément. Conseil donné : retenir IDÉE-5 à la suite des classiques, IDÉE-4 plus tard. Trouver un nom et un univers propres.
 - Notifications push : évoquées, mises de côté.
 - Lot 2 des classiques, Quiz : voir `docs/classiques.md`.
-- Copie de sauvegarde sur le Mac de Clément : pas faite pour les versions 11.1 à 11.5 (les branches GitHub existent).
+- Copie de la v11.5 sur le Mac de Clément : faite le 22/12. Branche GitHub `sauvegarde-2026-12-22-v11.5` : à créer (11.1 à 11.4 existent).

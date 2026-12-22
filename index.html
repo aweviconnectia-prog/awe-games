@@ -902,6 +902,9 @@ html{background:#f6f3ed}html.night{background:#101828}
     </div>
     <div id="avs" role="group" aria-label="Avatars"></div>
 
+    <div class="h2">Sauvegarde</div>
+    <div id="save"></div>
+
     <div class="h2">Série</div>
     <div class="card"><div id="streak"><div class="fl"><svg viewBox="0 0 24 24"><use href="#i-flame"/></svg></div><div class="t"><b id="skN">0 jour</b><span id="skS"></span></div></div><div id="week"></div></div>
 
@@ -920,7 +923,7 @@ html{background:#f6f3ed}html.night{background:#101828}
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · v11.5</footer>
+    <footer id="ver">AWE.GAMES · v12.0</footer>
   </main>
 </div></div>
 
@@ -945,7 +948,7 @@ html{background:#f6f3ed}html.night{background:#101828}
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div id="card">
   <h2 id="sht">Installer AWE Games</h2>
   <ol id="steps"></ol>
-  <p>L'appli s'ouvre ensuite en plein écran, comme une vraie appli. Tes parties restent enregistrées sur ce téléphone.</p>
+  <p>L'appli s'ouvre ensuite en plein écran, comme une vraie appli. Pour emmener une partie déjà commencée, crée ton code dans Profil › Sauvegarde.</p>
   <button id="shok" type="button">Compris</button>
 </div></div>
 <div id="warp"></div>
@@ -957,6 +960,7 @@ html{background:#f6f3ed}html.night{background:#101828}
 </svg>
 <script src="awe-core.js?v=11.3"></script>
 <script src="awe-retours.js?v=11.5"></script>
+<script src="awe-save.js?v=12.0"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1324,7 +1328,9 @@ let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&
 { let k=null; try{ k=sessionStorage.getItem('awe.back'); sessionStorage.removeItem('awe.back'); }catch(e){} if(k&&document.body.classList.contains('home'))unzoom(k); }
 sync();
 /* réponses aux retours : d'abord les bonnes nouvelles, sinon le rappel habituel */
-window.AWERetours.news({ready:()=>!going&&!document.querySelector('dialog[open]')&&!$('gs').classList.contains('on'),open:()=>show('vRet'),shop:()=>window.openShopK()}).then(n=>{ if(!n)rappel(); });
+window.AWERetours.news({ready:()=>!going&&!document.querySelector('dialog[open]')&&!$('gs').classList.contains('on'),open:()=>show('vRet'),shop:()=>window.openShopK()}).then(n=>{ if(!n&&!window.AWESave.propose())rappel(); });
+/* sauvegarde en ligne (awe-save.js) */
+window.AWESave.mount($('save')); window.AWESave.start();
 
 ;(()=>{
  const rootK=document.documentElement,modes=[...document.querySelectorAll('.modeK')];

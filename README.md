@@ -26,3 +26,9 @@ Jouer : https://aweviconnectia-prog.github.io/awe-games/
 - Sudoku, Morpion et Mots croisés partagent la mécanique de **`kit/`** (`kit.js`, `kit.css`), sans aucun habillage.
 - **Règle de Clément : chaque jeu garde un univers unique** (décor, polices, sons, musique), même au sein d'une famille.
 - Les affiches de ces quatre jeux sont provisoires (composées avec les décors des jeux).
+
+## Sauvegarde en ligne (v12)
+
+- **`awe-save.js`** : code de récupération de 12 caractères, envoi, reprise, choix entre deux téléphones. **Ajouter un jeu = ajouter ses clés dans `JEUX`.**
+- **Base** : exécuter `supabase/sauvegardes.sql` une fois AVANT de publier.
+- **Tests** : `tests/lancer.sh`. **Zone d'essai** : `outils/essai.py`.
