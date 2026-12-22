@@ -3,7 +3,7 @@
    Base : supabase/retours.sql (table reports + dossier de fichiers « retours »). */
 (function(){
 'use strict';
-var W=window,D=document,C=W.AWEC,CL=C.cloud.config,VERSION='11.4';
+var W=window,D=document,C=W.AWEC,CL=C.cloud.config,VERSION='11.5';
 var MAX=50*1048576,NMAX=4;
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function J(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }

@@ -15,6 +15,15 @@
   arm();
 })();
 
+/* ---------- v11.5 : plein écran sur iOS 26 et + (WebKit 301108), même correctif que l'accueil ----------
+   Appli installée : l'écran est raccourci de la barre d'état tant que le document est plus court que lui (bande vide en bas).
+   On donne au document toute la hauteur, puis on prévient le jeu si l'écran grandit sans que « resize » soit parti. */
+(function(){ var W=window,D=document,s=D.createElement('style'),h=W.innerHeight,n=0;
+  s.textContent='@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}}'; D.head.appendChild(s);
+  W.addEventListener('resize',function(){ h=W.innerHeight; });
+  (function look(){ if(W.innerHeight!==h){ h=W.innerHeight; W.dispatchEvent(new Event('resize')); } if(++n<12)setTimeout(look,150); })();
+})();
+
 /* ---------- v11.1 : son audible même en mode silencieux (iPhone) ----------
    Par défaut, iOS range le son d'un jeu web avec la sonnerie : l'interrupteur silencieux le coupe. La catégorie « playback »
    (celle des applis de musique et de vidéo) l'en sort : seules les touches de volume et les réglages du jeu comptent.
