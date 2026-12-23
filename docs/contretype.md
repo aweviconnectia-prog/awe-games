@@ -4,7 +4,8 @@
 - `supabase/contretype.sql` : salles, rôles, votes, victoires, ménage. Relançable. `ct_config()` regroupe Copies, Blanc, pactes, points, durées.
 - `contretype/reseau.js` : appels à la base, temps réel (un signal vide), relecture de secours, selfies en mémoire vive.
 - `contretype/jeu.js` : écrans. `effets.js` : son, brûlure, selfie argentique. `tuto.js` : tutos calés sur la voix. `style.css` : habillage.
-- `contretype/essai/` : 11 paires de test (`outils/contretype_essai.py`). `contretype/banque/` : autre conversation, ne pas toucher.
+- `contretype/banque/` : la banque (images + `banque.json`), livrée par une autre conversation sur la branche `banque-contretype`. Après chaque livraison : fusionner, lancer `outils/contretype_banque.py`, exécuter le SQL produit.
+- `contretype/essai/` : 11 paires de test (`outils/contretype_essai.py`), aussi utilisées par l’accueil et les tutos.
 
 ## Choix faits en codant
 - **Dernière chance** : les 6 vignettes sont 3 paires entières. Si la photo de la Copie manquait, une Copie encore en jeu comprendrait son rôle. Le choix raté du Blanc n'est montré qu'à lui, pour la même raison.

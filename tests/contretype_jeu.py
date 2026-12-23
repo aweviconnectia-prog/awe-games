@@ -120,6 +120,7 @@ def joue():
             im=set(re.findall(r'"([tp]\d+[ab])"',o))
             if d['phase'] not in('chance','verdict') and len(im)>1: mauvais.append(im)
         t(f'{T.nom} : {len(T.recus)} réponses réseau, aucun secret des autres',not mauvais,mauvais[:3])
+    im=A.js("()=>Promise.all([PN.v.resultat.commune,PN.v.resultat.copie].map(i=>new Promise(r=>{const x=new Image();x.onload=()=>r(i+' '+x.naturalWidth);x.onerror=()=>r(i+' absente');x.src=(i[0]==='t'?'essai/':'banque/')+i+'.webp'})))"); t('les deux photos de la banque se chargent',all('absente' not in x for x in im) and (not os.path.exists(RACINE+'/supabase/contretype_banque.sql') or all(x[0]=='p' for x in im)),im)
     A.tap('#zO',1500); t('Rejouer relance tout le monde',A.js("()=>PN.v.partie")==2 and X.js("()=>Salle.voir().then(()=>PN.v.partie)")==2)
 
     print('\n— Coupures'); X.net=False; X.att(5600); t('réseau coupé : le joueur est prévenu','Connexion coupée' in X.js("()=>document.getElementById('mot').textContent")); X.net=True; X.att(3500); X.ouvre(); X.phase('photo'); t('appli rouverte : retour à la bonne étape',X.js("()=>PN.v.partie")==2); A.p.goto('about:blank'); su("update ct_joueurs set vu=clock_timestamp()-interval '50 seconds' where code=%s and num=1",code); X.js("()=>Salle.voir()"); X.att(600); t("hôte parti : un autre prend la main",X.js("()=>PN.v.hote")!=1)
