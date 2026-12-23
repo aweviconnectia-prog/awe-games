@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2a1f5c">
-<title>Mega Jump</title>
-<meta name="claude:search" content="Mega Jump (AWE Games) : jeu mobile de saut vertical infini en 3D façon jouet : un petit monstre lilas monte du sol jusqu'à l'espace en attrapant des rangées de pièces. Bonus fusée, aimant et bulle, nuages d'orage et oursins à éviter, boutique d'améliorations et de créatures. Dans l'esprit de Doodle Jump et Mega Jump.">
+<title>Plein Ciel</title>
+<meta name="claude:search" content="Plein Ciel (AWE Games) : jeu mobile de saut vertical infini en 3D façon jouet : un petit monstre lilas monte du sol jusqu'à l'espace en attrapant des rangées de pièces. Bonus fusée, aimant et bulle, nuages d'orage et oursins à éviter, boutique d'améliorations et de créatures. Dans l'esprit de Doodle Jump et Mega Jump.">
 <style>@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(../fonts/fredoka-latin-500-normal.woff2) format("woff2")}@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(../fonts/fredoka-latin-600-normal.woff2) format("woff2")}@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(../fonts/fredoka-latin-700-normal.woff2) format("woff2")}html{touch-action:manipulation}</style>
 <style>
 :root{
@@ -132,7 +132,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
     <!-- TITLE -->
     <section class="screen on" id="sTitle">
-      <div class="logo"><span class="l1">MEGA</span><span class="l2">JUMP</span><em>DU SOL AUX ÉTOILES</em></div>
+      <div class="logo"><span class="l1">PLEIN</span><span class="l2">CIEL</span><em>DU SOL AUX ÉTOILES</em></div>
       <div class="wallet"><div class="pill"><i class="coin"></i><span class="wCoins">0</span></div><div class="pill"><i class="alt">★</i><span class="wBest">0 m</span></div></div>
       <div class="grow"></div>
       <button class="btn primary" id="bPlay">JOUER</button>
@@ -145,7 +145,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
         <button class="btn ghost" id="bRules1">Comment jouer</button>
         <button class="btn ghost" id="bAwe1">← AWE Games</button>
       </div>
-      <div class="ver">Mega Jump v0.7</div>
+      <div class="ver">Plein Ciel v0.8</div>
     </section>
 
     <!-- PAUSE -->
@@ -154,10 +154,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="card"><h2>Pause</h2>
         <div class="stack" style="margin-top:4px">
           <button class="btn primary" id="bResume" style="width:100%">REPRENDRE</button>
+          <button class="btn sec" id="bRe2">Recommencer</button>
           <button class="btn sec" id="bSet2">⚙︎ Réglages</button>
           <button class="btn sec" id="bRules2">Comment jouer</button>
           <button class="btn sec" id="bBug">Signaler un bug</button>
-          <button class="btn sec" id="bQuit">Menu du jeu</button>
+          <button class="btn sec" id="bQuit">Menu principal</button>
           <button class="btn sec" id="bAwe2" style="background:linear-gradient(#ff8a7a,#ff5a4e);box-shadow:0 6px 0 #b8322a,inset 0 2px 0 rgba(255,255,255,.45)">← AWE Games</button>
         </div>
       </div>
@@ -192,11 +193,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <section class="screen dim" id="sSet" style="overflow:auto;touch-action:pan-y;justify-content:flex-start">
       <div class="topbar"><button class="iconbtn" data-back aria-label="Retour">←</button><h2>Réglages</h2><div style="width:46px"></div></div>
       <div class="card">
+        <div class="set"><span>Général</span><input type="range" min="0" max="100" id="vGen"></div>
         <div class="set"><span>Musique</span><input type="range" min="0" max="100" id="vMus"></div>
         <div class="set"><span>Effets</span><input type="range" min="0" max="100" id="vSfx"></div>
         <div class="set"><span>Contrôle</span><div class="seg" id="ctrlSeg"><button data-v="tilt">Inclinaison</button><button data-v="drag">Glisser</button></div></div>
         <div class="set"><span>Sensibilité</span><input type="range" min="40" max="160" id="vSens"></div>
-        <div class="set"><span>Vibrations</span><div class="seg" id="hapSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
+        <div class="set" id="hapRow"><span>Vibrations</span><div class="seg" id="hapSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
       </div>
       <div class="card" style="margin-top:14px">
         <h2 style="font-size:20px;margin-bottom:4px">Volume de chaque son</h2>
@@ -513,7 +515,7 @@ function audioInit(){
   if(AC) return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   buildGraph(AC);applyVol();loadAudio();
 }
-function applyVol(){if(!AC)return;mGain.gain.value=Math.pow(save.set.mus/100,2)*.62;sGain.gain.value=Math.pow(save.set.sfx/100,1.6)}
+function applyVol(){if(!AC)return;const g=window.AWE?AWE.vol.g*AWE.vol.g:1;mGain.gain.value=Math.pow(save.set.mus/100,2)*.62*g;sGain.gain.value=Math.pow(save.set.sfx/100,1.6)*g}
 function edges(b){const d=b.getChannelData(0),th=.0008;let s=0,e=d.length-1;while(s<d.length&&Math.abs(d[s])<th)s++;while(e>s&&Math.abs(d[e])<th)e--;return[s/b.sampleRate,(e+1)/b.sampleRate]}
 async function loadOne(name,file){
   try{const r=await fetch(AUDIO_DIR+file+'.mp3');if(!r.ok)throw 0;const ab=await r.arrayBuffer();
@@ -613,7 +615,7 @@ const sfx={
   count(i){sfx.ui([1,1.122,1.26][i]||1.5)},
 };
 function musicTick(){}
-const haptic=ms=>{if(save.set.hap&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+const haptic=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 
 /* ========== GAME STATE ========== */
 const G={state:'title',y:0,x:0,vx:0,vy:0,camY:0,maxY:0,coins:0,genY:0,boost:{rocket:0,magnet:0,shield:0},hitStop:0,shake:0,zone:0,t:0,squash:1,lastCoinT:0,struggle:0};
@@ -688,11 +690,13 @@ tap('#bShop',()=>{sfx.ui();openShop()});tap('#bShop2',()=>{sfx.ui();openShop()})
 tap('#bSet1',()=>{sfx.ui();openSet()});tap('#bSet2',()=>{sfx.ui();openSet()});
 tap('#bRules1',()=>{sfx.ui();show('sRules')});tap('#bRules2',()=>{sfx.ui();show('sRules')});
 tap('#bPause',()=>pause());tap('#bResume',()=>resume());
+/* recommencer : deux touchers, la montée en cours est perdue */
+{let sur=0;const b=$('#bRe2'),raz=()=>{sur=0;b.textContent='Recommencer'};tap('#bRe2',()=>{if(!sur){sur=1;sfx.ui();b.textContent='Toucher encore';setTimeout(raz,3500);return}raz();musicMuffle(false);startRun()});}
 tap('#bQuit',()=>{sfx.ui();toTitle()});tap('#bMenu2',()=>{sfx.ui();toTitle()});
 const toAwe=()=>{sfx.ui();try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){};let h=null;try{h=sessionStorage.getItem('awe.hub')}catch(e){};location.replace(h==='test/'?'../test/':'../index.html')};
 {let hub=false;try{hub=/\/megajump\/(index\.html)?$/.test(location.pathname)||location.hash==='#awe'||sessionStorage.getItem('awe')==='1'}catch(e){};if(!hub){$('#bAwe1').style.display='none';$('#bAwe2').style.display='none';$('#bBug').style.display='none'}else window.AWEHUB=1}
 /* socle commun AWE : temps de jeu, jours joués, bandeau de mise à jour (Mega Jump garde ses propres menus et réglages de son) */
-if(window.AWE)AWE.init({retours:!!window.AWEHUB,id:'megajump',title:'Mega Jump',noPanel:true,playing:()=>G.state==='play'||G.state==='launch'||G.state==='count',isTitle:()=>false,theme:{bg:'#2a1d5c',fg:'#fff',ac:'#9b6bff',on:'#fff',line:'rgba(255,255,255,.25)',r:'20px',top:80}});
+if(window.AWE)AWE.init({retours:!!window.AWEHUB,id:'megajump',title:'Plein Ciel',noPanel:true,onVolume:()=>applyVol(),still:()=>G.state==='pause'&&stackScr[stackScr.length-1]!=='sShop',playing:()=>G.state==='play'||G.state==='launch'||G.state==='count',isTitle:()=>false,theme:{bg:'#2a1d5c',fg:'#fff',ac:'#9b6bff',on:'#fff',line:'rgba(255,255,255,.25)',r:'20px',top:80}});
 tap('#bAwe1',toAwe);tap('#bAwe2',toAwe);tap('#bBug',()=>AWE.report());
 
 function toTitle(){musicMuffle(false);musicWant('menu');G.state='title';stackScr=['sTitle'];show('sTitle',false);$('#hud').style.opacity=0;$('#boostbar').innerHTML='';resetWorld();G.y=1.6;placeHeroIdle()}
@@ -756,8 +760,9 @@ function renderShop(){
 }
 /* settings */
 function openSet(){show('sSet');renderVols();
-  $('#vMus').value=save.set.mus;$('#vSfx').value=save.set.sfx;$('#vSens').value=save.set.sens;
-  $$('#ctrlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===save.set.ctrl));$$('#hapSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===save.set.hap));}
+  $('#vGen').value=Math.round(AWE.vol.g*100);$('#hapRow').style.display=AWE.canVib?'':'none';$('#vMus').value=save.set.mus;$('#vSfx').value=save.set.sfx;$('#vSens').value=save.set.sens;
+  $$('#ctrlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===save.set.ctrl));$$('#hapSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(AWE.vib?1:0)));}
+$('#vGen').oninput=e=>{audioInit();AWE.volSet('g',+e.target.value/100)};
 $('#vMus').oninput=e=>{save.set.mus=+e.target.value;audioInit();applyVol();persist()};
 $('#vSfx').oninput=e=>{save.set.sfx=+e.target.value;audioInit();applyVol();persist()};
 $('#vSfx').onchange=()=>{combo=5;sfx.coin();combo=0};

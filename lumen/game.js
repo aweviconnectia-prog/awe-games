@@ -111,7 +111,7 @@ let duckV = 1;
 function duck(amount=.45, dur=1.8){ if (!AC) return; duckV = amount; applyVolumes(); setTimeout(()=>{ duckV = 1; if (AC) musBus.gain.setTargetAtTime((S.mus/100)**2*1.45, AC.currentTime, .4); }, dur*1000); }
 function applyVolumes(){
   if (!AC) return;
-  const m = (S.mus/100), s = (S.sfx/100);
+  const g = window.AWE ? AWE.vol.g : 1, m = (S.mus/100)*g, s = (S.sfx/100)*g;
   musBus.gain.setTargetAtTime(m*m*1.45*duckV, AC.currentTime, .05);
   sfxBus.gain.setTargetAtTime(s*s*1.0, AC.currentTime, .05);
 }
@@ -209,7 +209,7 @@ function popOut(step, pan=0){
 }
 function coinTick(i){ if (!AC) return; const t = AC.currentTime; const o = AC.createOscillator(); o.type='sine'; o.frequency.value = noteFreq(i%10, 36); const g = AC.createGain(); g.gain.setValueAtTime(.09*MIX.coin, t); g.gain.exponentialRampToValueAtTime(.001, t+.12); o.connect(g); g.connect(sfxBus); g.connect(verb); o.start(t); o.stop(t+.14); }
 
-function vib(p){ if (S.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch(e){} } }
+function vib(p){ if (navigator.vibrate) { try { navigator.vibrate(p); } catch(e){} } }
 
 /* ---------- aide : fiche « règles du jeu », astuces, suivi du temps de jeu — socle commun AWE (../awe-base.js) ----------
    LUMEN garde ses propres écrans Pause et Réglages (habillage synthwave) : le socle tourne sans son panneau. */
@@ -768,13 +768,15 @@ tap('endMenu', () => { $('mEnd').classList.remove('on'); G = null; show('menu');
 
 $('track').innerHTML = TRACKS.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
 $('track').value = S.track; $('pack').value = S.pack; $('vMus').value = S.mus; $('vSfx').value = S.sfx;
-$('swVib').setAttribute('aria-checked', S.vib); $('swCb').setAttribute('aria-checked', S.cb);
+$('swVib').setAttribute('aria-checked', AWE.vib); $('rowVib').classList.toggle('gone', !AWE.canVib); $('vGen').value = Math.round(AWE.vol.g*100);
+$('vGen').addEventListener('input', e => { initAudio(); AWE.volSet('g', +e.target.value/100); }); $('vGen').addEventListener('change', () => arrowOk(2, 0));
+$('swCb').setAttribute('aria-checked', S.cb);
 $('pack').addEventListener('change', e => { S.pack = e.target.value; save(); initAudio(); setTimeout(()=>{ [0,1,2].forEach((s,i)=>setTimeout(()=>arrowOk(s, 0), i*180)); }, 60); });
 $('track').addEventListener('change', e => { S.track = +e.target.value; save(); initAudio(); startMusic(); });
 $('vMus').addEventListener('input', e => { S.mus = +e.target.value; save(); initAudio(); applyVolumes(); });
 $('vSfx').addEventListener('input', e => { S.sfx = +e.target.value; save(); initAudio(); applyVolumes(); });
 $('vSfx').addEventListener('change', () => arrowOk(2, 0));
-$('swVib').addEventListener('click', e => { S.vib = !S.vib; save(); e.currentTarget.setAttribute('aria-checked', S.vib); initAudio(); play(S.vib?'ui_toggle_on':'ui_toggle_off', .5); vib(20); });
+$('swVib').addEventListener('click', e => { AWE.vibSet(!AWE.vib); e.currentTarget.setAttribute('aria-checked', AWE.vib); initAudio(); play(AWE.vib?'ui_toggle_on':'ui_toggle_off', .5); });
 $('swCb').addEventListener('click', e => { S.cb = !S.cb; save(); e.currentTarget.setAttribute('aria-checked', S.cb); initAudio(); play(S.cb?'ui_toggle_on':'ui_toggle_off', .5); drawStatic(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over && $('game').classList.contains('on')) { G.paused = true; $('mPause').classList.add('on'); } if (musicEl) document.hidden ? musicEl.pause() : (AC && musicEl.play().catch(()=>{})); });
 addEventListener('resize', () => { layout(); SKY.size(); });
@@ -786,7 +788,7 @@ const toHub = () => { save(); if (musicEl) musicEl.pause(); location.replace('..
 if (HUB){ $('bHub').classList.remove('gone'); $('pHub').classList.remove('gone'); $('pBug').classList.remove('gone'); }
 tap('pBug', () => AWE.report());
 tap('bHub', toHub); tap('pHub', toHub);
-AIDE.init({ retours:HUB, id:'lumen', title:'Lumen', idle:45,
+AIDE.init({ onVolume:applyVolumes, still:()=>!!G && G.paused && $('mPause').classList.contains('on'), retours:HUB, id:'lumen', title:'Lumen', idle:45,
   playing:()=>!!G && !G.over && !G.paused && $('game').classList.contains('on'),
   theme:{ bg:'rgba(16,13,36,.96)', fg:'#eeeaff', ac:'#4dd8ff', on:'#0a0918', line:'rgba(180,160,255,.45)', r:'22px', top:118 },
   rules:['Chaque tube de verre se termine par une flèche : touche-le pour l\'allumer.',

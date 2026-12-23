@@ -775,7 +775,7 @@ let HUB=false;try{HUB=location.hash==="#awe"||/\/petitbac\/(index\.html)?$/.test
 AWE.init({id:"petitbac",title:"Petit Bac",idle:45,hub:HUB,
  playing:()=>cur==="s-round"&&!AWE.paused&&S.mode!=="online",
  isTitle:()=>cur==="s-home"||cur==="s-setup"||cur==="s-online",
- onTitle:()=>home(),
+ onTitle:()=>home(),canRestart:()=>S.mode!=="online",restart:()=>{stopTimer();startGame()},
  onPause:()=>{paused=true},onResume:()=>{paused=false},
  onVolume:()=>setMusic(),testSound:()=>SND.ok(),
  audioInit:()=>{audioReady();if(!musicStarted){musicStarted=true;setMusic()}},

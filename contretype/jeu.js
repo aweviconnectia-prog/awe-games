@@ -10,7 +10,7 @@ const pl=(n,s,p)=>n+' '+(n>1?p||s+'s':s);
 const de=n=>(/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n)?'d\u2019':'de ')+n;
 D.title=TITRE.nom+' · AWE Games';
 let sv=Object.assign({nom:'',tutos:[],vib:true,gen:1,parties:0,gagnees:0,points:0,vues:0},(()=>{ try{ return JSON.parse(localStorage.getItem('contretype.save'))||{}; }catch(e){ return {}; } })());
-const garde=()=>{ try{ localStorage.setItem('contretype.save',JSON.stringify(sv)); }catch(e){} }; FX.general=sv.gen; FX.vibre=sv.vib;
+const garde=()=>{ try{ localStorage.setItem('contretype.save',JSON.stringify(sv)); }catch(e){} }; FX.general=1; FX.vibre=true; // v14 : volume général et vibrations viennent du socle, communs à tous les jeux
 const profil=(()=>{ try{ return JSON.parse(localStorage.getItem('awe.profile'))||{}; }catch(e){ return {}; } })();
 const image=i=>(i[0]==='t'?'essai/':'banque/')+i+'.webp', vignette=i=>image(i).replace('.webp','-s.webp');
 let monPortrait=null,ecranCle='',v=null,local={},tempsT=0,avisVu=null,pause=false;
@@ -216,9 +216,8 @@ AWE.init({id:'contretype',title:TITRE.nom,idle:9e9,hub:HUB,
  playing:()=>A.en()&&!!v&&v.phase!=='salon',isTitle:()=>!A.en(),pauseWhen:()=>false,onTitle:()=>quitter(),onPause:()=>{ pause=true; },onResume:()=>{ pause=false; },
  beforeLeave:()=>{ if(A.en())A.sort(); },onVolume:()=>FX.volume(),testSound:()=>FX.son('pince',1),audioInit:()=>FX.audio(),
  info:()=>A.en()&&v?'<p style="margin:0 0 10px;font-size:15px">La partie continue pour les autres.</p>':'',
- settings:[{type:'range',label:'Général',min:0,max:100,step:5,get:()=>Math.round(sv.gen*100),set:x=>{ sv.gen=x/100; FX.general=sv.gen; garde(); },format:x=>x+' %'},{type:'toggle',label:'Vibrations',get:()=>sv.vib,set:x=>{ sv.vib=x; FX.vibre=x; garde(); FX.vib(20); }},
-  {type:'button',label:'Recommencer',action:()=>{ if(!A.en()||!v||v.phase==='salon')return dit('Aucune partie en cours.'); if(!hote())return dit('Seul l’hôte peut recommencer.'); feuille('<h2>Recommencer ?</h2><p>Nouvelles photos, nouveaux rôles, pour toute la table. Les points gagnés restent.</p><button class="et vif" id="nO">Recommencer</button><br><button class="lien" id="nN">Continuer</button>',()=>{ $('nO').onclick=async()=>{ touche('cordon'); ferme(); const r=await A.agir('recommencer'); if(r&&r.refus)dit('Il manque des joueurs.'); }; $('nN').onclick=()=>{ touche(); ferme(); }; }); }},
-  {type:'button',label:'Règles et tuto',action:()=>regles()}],
+ canRestart:()=>A.en()&&!!v&&v.phase!=='salon',restart:()=>{ if(!A.en()||!v||v.phase==='salon')return dit('Aucune partie en cours.'); if(!hote())return dit('Seul l’hôte peut recommencer.'); feuille('<h2>Recommencer ?</h2><p>Nouvelles photos, nouveaux rôles, pour toute la table. Les points gagnés restent.</p><button class="et vif" id="nO">Recommencer</button><br><button class="lien" id="nN">Continuer</button>',()=>{ $('nO').onclick=async()=>{ touche('cordon'); ferme(); const r=await A.agir('recommencer'); if(r&&r.refus)dit('Il manque des joueurs.'); }; $('nN').onclick=()=>{ touche(); ferme(); }; }); },
+ settings:[{type:'button',label:'Règles et tuto',action:()=>regles()}],
  preload:['goutte','bain','pince','retire','declic','lampe','cordon','enveloppe','craie','brule','tic','boum'].map(n=>'audio/'+n+'.mp3'),warm:['audio/salon.mp3','audio/labo.mp3'],
  theme:{bg:'#1c0c0b',fg:'#efe2cd',ac:'#ff3a2c',on:'#1a0c09',line:'rgba(255,58,44,.45)',r:'4px',top:66},
  panel:{loadBg:'#050203',veil:'rgba(5,2,3,.8)',fg:'#efe2cd',ac:'#ff3a2c',track:'rgba(239,226,205,.2)',tr:'3px',thr:'50%',thumb:'#efe2cd',thb:'0',card:'padding:22px 20px 16px;background:linear-gradient(#1c0c0b,#100606);box-shadow:inset 0 0 0 1px rgba(255,58,44,.35),0 20px 60px #000',title:'font:400 50px/1 Titre,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#efe2cd',b1:'et',b2:'lien',bm:'12px',

@@ -17,7 +17,7 @@ for f in ('awe-core.js','petitbac/index.html','contretype/reseau.js'): change(f,
 # Netlify pose son badge en bas à droite : sur la zone d'essai, les boutons de « Pas net » passent au-dessus
 if os.path.exists(OUT+'/contretype/style.css'): change('contretype/style.css',lambda s:s.replace('--bdg:0px','--bdg:52px'))
 change('manifest.webmanifest',lambda s:re.sub(r'"(name|short_name)": "AWE Games"',r'"\1": "AWE Essai"',s))
-change('sw.js',lambda s:s.replace("'awegames-",f"'awegames-essai-{int(time.time())}-"))
+change('sw.js',lambda s:s.replace("'awegames-","'awegames-essai-").replace('/^awegames-/','/^awegames-essai-/'))
 change('index.html',lambda s:s.replace('content="AWE Games"','content="AWE Essai"').replace('<title>AWE Games','<title>ESSAI · AWE Games').replace('AWE.GAMES · v','ESSAI · AWE.GAMES · v').replace('</body>','<div style="position:fixed;z-index:50;left:0;top:50%;translate:0 -50%;padding:9px 4px;border-radius:0 8px 8px 0;background:#ffd21f;color:#111;font:800 10px/1 Arial;letter-spacing:.12em;writing-mode:vertical-rl;pointer-events:none">ESSAI</div>\n</body>'))
 for f in os.listdir(OUT+'/img'):
     if re.match(r'(icon|apple).*\.png$',f):
@@ -26,4 +26,5 @@ open(OUT+'/robots.txt','w').write('User-agent: *\nDisallow: /\n'); open(OUT+'/_h
 for r,_,F in os.walk(OUT):
     for f in F:
         if f.endswith(('.js','.html')) and VRAIE.split('//')[1] in open(os.path.join(r,f),encoding='utf-8',errors='ignore').read(): sys.exit(f'Refusé : la vraie base est encore citée dans {f}')
+subprocess.check_call([sys.executable,os.path.join(ICI,'outils','cache.py'),OUT])
 print('Zone d\'essai prête :',OUT,'· base :',URL or 'aucune (en ligne coupé)')

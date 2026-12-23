@@ -5,7 +5,7 @@
 <script>try{ if(sessionStorage.getItem("awe.hub")==="test/") location.replace("test/"+location.search); }catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AWE Games</title>
-<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil, avec un profil joueur (pseudo, avatar, niveau, étoiles, série de jours, succès) et un classement entre amis. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Chaque jeu affiche son genre (survie, casse-tête, adresse…). Jeux : Astromine, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet, Lumen et Petit Bac.">
+<meta name="claude:search" content="AWE Games est une petite appli qui regroupe des mini-jeux mobiles, à installer sur l'écran d'accueil, avec un profil joueur (pseudo, avatar, niveau, étoiles, série de jours, succès) et un classement entre amis. L'accueil est une grille bento : une grande tuile pour reprendre le dernier jeu, un défi du jour, puis une tuile par jeu, chacun présenté comme une maquette 3D sur un socle, avec un mode clair et un mode sombre. Chaque jeu affiche son genre (survie, casse-tête, adresse…). Jeux : Astromine, Haute Pression, Prisme, Élixir, Maquette, Argile, Ricochet, Lumen et Petit Bac.">
 <meta name="description" content="AWE Games : les petits jeux de Clément, à installer sur l'écran d'accueil.">
 <meta name="theme-color" content="#f6f3ed" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -543,6 +543,7 @@ dialog.k::backdrop{background:var(--paper)}
 @media(max-height:500px) and (orientation:landscape){#whoK{margin-bottom:4px}#whoI,#enterK{height:48px}#whoE{margin-top:4px}#whoC{margin-top:0}}
 .typ .kInner{min-height:0;padding-bottom:12px}.typ .kTop,.typ #whoC,.typ h1{display:none}.typ .kFigure{margin-bottom:8px}
 .night #whoI{background:#0d1526;color:#f6f1e7;box-shadow:inset 0 0 0 1.5px #c7daff40}.night #whoI::placeholder{color:#bcc6d9b0}.night #whoI:focus{box-shadow:inset 0 0 0 2.5px var(--red)}
+#datK p{font-size:14px;line-height:1.45;color:var(--sub)}.lnkK{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}.lnkK a,.lnkK button{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--ink);font:600 14px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}.lnkK button:disabled{opacity:.45}.lnkK :focus-visible{outline:2px solid var(--red);border-radius:6px}
 /* v13.1 : tirer pour actualiser */
 #vRank{position:relative;translate:0 var(--py,0px)}#vRank.ptrE{transition:translate .42s cubic-bezier(.2,.9,.3,1)}
 #ptr{position:absolute;left:50%;top:-54px;width:42px;height:42px;margin-left:-21px;opacity:calc(var(--pp,0)*1.4);scale:calc(.6 + var(--pp,0)*.4);pointer-events:none}
@@ -949,7 +950,9 @@ html{background:#f6f3ed}html.night{background:#101828}
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · v13.3</footer>
+    <div class="h2">Mes données</div>
+    <div class="card" id="datK"><p>Ton score et tes groupes sont en ligne pour le classement. Tu peux les effacer quand tu veux.</p><div class="err" id="datE" role="alert"></div><div class="lnkK"><a href="confidentialite.html">Confidentialité</a><button type="button" id="datB">Effacer mes données en ligne</button></div></div>
+    <footer id="ver">AWE.GAMES · v14.0</footer>
   </main>
 </div></div>
 
@@ -984,7 +987,7 @@ html{background:#f6f3ed}html.night{background:#101828}
   <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12.4 2c1 3.6-.8 5.7-2.4 7.5C8.6 11.1 7 13 7 15.6a5 5 0 0 0 10 0c0-2.4-1-4.3-2.3-5.9.1 1.7-.5 2.9-1.7 3.5.5-3.7-.2-7.6-.6-11.2z"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3a1 1 0 0 1 1 1v1.5A4.5 4.5 0 0 1 16.8 12 5 5 0 0 1 13 15v3h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-3a5 5 0 0 1-3.8-3A4.5 4.5 0 0 1 3 7.5V6a1 1 0 0 1 1-1h3zm10 4v3a2.5 2.5 0 0 0 2-2.5V7zM5 7v.5A2.5 2.5 0 0 0 7 10V7z"/></symbol>
 </svg>
-<script src="awe-core.js?v=13.1"></script>
+<script src="awe-core.js?v=14.0"></script>
 <script src="awe-retours.js?v=11.5"></script>
 <script src="awe-save.js?v=13.1"></script>
 <script>
@@ -1317,6 +1320,10 @@ $('rkLeave').onclick=()=>{ const c=P.group; if(!confirm('Quitter « '+gName(c)+'
   $('rkRe').onclick=()=>{ tick8(); run(true); };
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!busy&&!d&&pret()&&document.activeElement!==$('rkGName'))renderRank(); }); // retour dans l'appli : classement frais
 })();
+
+/* ---------- effacer ses données en ligne (v14, supabase/protection.sql) : le score, les groupes, le nom laissé dans les retours. La partie du téléphone reste. ---------- */
+$('datB').onclick=()=>{ $('datE').textContent=''; if(!C.cloud.on())return; if(!confirm('Effacer ton score et te retirer de tous tes groupes ? Tes parties restent sur ce téléphone.'))return; const b=$('datB'); b.disabled=true;
+  C.cloud.wipe().then(()=>{ P.group='';P.groups=[];delete P.pend;for(const k in RKC)delete RKC[k];C.saveProfile(P);b.disabled=false;$('datE').textContent='C\'est effacé.'; },e=>{ b.disabled=false; $('datE').textContent=/404/.test(e&&e.message)?'Pas encore possible d\'ici. Écris-nous dans Retours › Un message, on le fait pour toi.':'Pas de connexion, rien n\'a été effacé.'; }); };
 
 /* ---------- succès débloqués ---------- */
 function toast(list){ if(!list.length)return; const b=X.badges.find(x=>x.id===list[0]); if(!b)return;

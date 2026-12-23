@@ -48,9 +48,9 @@
 (function(){
 'use strict';
 var W=window,D=document,C=null,T=null,panel=null,box=null,toast=null,isOpen=false,tm=0,ti=0,lastTip=-1e9,idle=0,wait=40,misses=0,seen=false;
-var VOL=(function(){ try{ var v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s}; }catch(e){} return {m:.8,s:1}; })();
+var VOL=(function(){ try{ var v=JSON.parse(localStorage.getItem('awe.vol')); if(v&&v.m>=0&&v.m<=1&&v.s>=0&&v.s<=1)return {m:+v.m,s:+v.s,g:v.g>=0&&v.g<=1?+v.g:1,v:v.v===0?0:1}; }catch(e){} return {m:.8,s:1,g:1,v:1}; })();
 function now(){ return performance.now()/1000; }
-function gain(k){ return VOL[k]*VOL[k]; }
+function gain(k){ return VOL[k]*VOL[k]*VOL.g*VOL.g; }
 function q(id){ return D.getElementById(id); }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 
@@ -59,7 +59,10 @@ var ASSET={};
 function pull(u){ return fetch(u).then(function(r){ if(!r.ok)throw new Error(u); return r.arrayBuffer(); }); }
 function grab(u){ return ASSET[u]||(ASSET[u]=pull(u)); }
 function asset(u){ var p=ASSET[u]; if(!p)return pull(u); return p.then(function(b){ return b.slice(0); },function(){ delete ASSET[u]; return pull(u); }); }
-function warmUp(){ (C.warm||[]).forEach(function(u){ if(C.keepWarm)grab(u).catch(function(){}); else fetch(u).then(function(r){ return r.blob(); }).catch(function(){}); }); }
+/* musiques mises de côté pour le hors-ligne : une par une, après 12 s de jeu, jamais en mode « économie de données » (v14).
+   Avant, chaque jeu téléchargeait toutes ses musiques dès l'ouverture, même pour une visite de 5 secondes. */
+function warmUp(){ var L=(C.warm||[]).slice(),k=navigator.connection; if(C.keepWarm){ L.forEach(function(u){ grab(u).catch(function(){}); }); return; } if(k&&k.saveData)return;
+  (function next(d){ setTimeout(function(){ if(D.hidden)return next(4000); var u=L.shift(); if(!u)return; fetch(u).then(function(r){ return r.blob(); }).catch(function(){}).then(function(){ next(1500); }); },d); })(12000); }
 function preload(){ var L=C.preload||[]; if(W.__KTEST&&!W.__AWELOAD){ L.forEach(function(u){ grab(u).catch(function(){}); }); return; } if(!L.length)return warmUp();
   var r=T.rules,ov=D.createElement('div'),n=0,total=L.length+1,done=false,t0=now(); ov.id='awe-load'; ov.setAttribute('role','status');
   ov.innerHTML='<div class="lt">'+C.title+'</div><div class="lb"><i></i></div><div class="ls">Chargement des sons…</div>'; D.body.appendChild(ov);
@@ -92,6 +95,7 @@ function css(t){ var r=t.rules||{};
   +'.awe-sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:'+t.thumb+';box-shadow:0 1px 5px rgba(0,0,0,.4);transition:transform .2s}'
   +'.awe-sw[aria-checked="true"]{background:'+t.ac+'}.awe-sw[aria-checked="true"]::after{transform:translateX(22px)}'
   +'.awe-ch{flex:none;min-height:36px;padding:6px 14px;border-radius:20px;border:1px solid '+t.ac+';background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;pointer-events:auto}'
+  +'#set.reg:not(.tit) .act,#set.reg:not(.tit) .agi,#set:not(.reg) .setr{display:none!important}#set.tit #sSet{display:none!important}#set.reg:not(.tit) .seti{display:none}'
   +'.setb{display:flex;flex-direction:column;align-items:center;margin-top:'+(t.bm||'10px')+';'+(t.bx||'')+'}'
   +(t.extra||'')
   +'#awe-maj{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:70;max-width:calc(100% - 28px);white-space:nowrap;background:'+r.ac+';color:'+r.on+';border:0;border-radius:30px;padding:11px 18px;font:inherit;font-size:13px;letter-spacing:.02em;text-transform:none;box-shadow:0 8px 26px rgba(0,0,0,.45);cursor:pointer;pointer-events:auto}#awe-maj b{font-weight:700}'
@@ -107,28 +111,50 @@ function css(t){ var r=t.rules||{};
   +'#astuce.off{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#astuce b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:'+r.ac+';margin-bottom:2px;font-weight:700}';
 }
 
-function volUI(){ if(!panel)return; [['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(function(a){ var p=Math.round(a[2]*100),i=q(a[0]); if(!i)return; i.value=p; i.style.setProperty('--p',p+'%'); q(a[1]).textContent=p+' %'; }); }
-/* les jeux qui ont leur propre panneau de volume (noPanel) restent toujours audibles */
-function sound(){ W.__aweSound(!(C&&C.noPanel)&&VOL.m===0&&VOL.s===0); }
-function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); sound(); if(C&&C.onVolume)C.onVolume(gain('m'),gain('s')); volUI(); try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
-function refresh(){ if(!panel)return; var t=C.isTitle?!!C.isTitle():false; q('setk').textContent=t?'Réglages':'Pause'; q('sResume').textContent=t?'Fermer':'Reprendre'; q('sTitle').classList.toggle('gone',t||!C.onTitle); if(C.info)q('seti').innerHTML=C.info(); (C.settings||[]).forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.setAttribute('aria-checked',s.get()?'true':'false'); else if(s.type==='range'){ var v=s.get(); e.value=v; e.style.setProperty('--p',((v-(s.min||0))/((s.max||100)-(s.min||0))*100)+'%'); var o=q('awe-o'+i); if(o)o.textContent=s.format?s.format(v):v; } else if(s.type==='choice')e.textContent=s.get(); else if(s.type==='button'&&typeof s.label==='function')e.textContent=s.label(); }); }
+function volUI(){ if(!panel)return; [['vG','oG',VOL.g],['vM','oM',VOL.m],['vS','oS',VOL.s]].forEach(function(a){ var p=Math.round(a[2]*100),i=q(a[0]); if(!i)return; i.value=p; i.style.setProperty('--p',p+'%'); q(a[1]).textContent=p+' %'; }); }
+/* les jeux qui ont leur propre panneau (noPanel) gardent leurs volumes ; seul le volume général les coupe */
+function sound(){ W.__aweSound(VOL.g===0||!(C&&C.noPanel)&&VOL.m===0&&VOL.s===0); }
+function volSave(){ try{ localStorage.setItem('awe.vol',JSON.stringify(VOL)); }catch(e){} }
+function volSet(k,v){ VOL[k]=Math.max(0,Math.min(1,v)); sound(); if(C&&C.onVolume)C.onVolume(gain('m'),gain('s')); volUI(); volSave(); }
+/* vibrations : un seul réglage pour tous les jeux. L'iPhone ne laisse pas un site vibrer : l'interrupteur n'y est pas montré. */
+var vibre=navigator.vibrate&&navigator.vibrate.bind(navigator),canVib=!!vibre&&W.matchMedia('(pointer:coarse)').matches;
+if(vibre)try{ navigator.vibrate=function(p){ return VOL.v===0?false:vibre(p); }; }catch(e){}
+function vibSet(on){ VOL.v=on?1:0; volSave(); if(on&&vibre)vibre(20); }
+
+/* deux vues dans le même panneau (v14) : « Pause » (les actions) et « Réglages » (sons, vibrations, réglages du jeu) */
+var vue='pause';
+function onTitle(){ return C.isTitle?!!C.isTitle():false; }
+function refresh(){ if(!panel)return; var t=onTitle(),reg=t||vue==='reglages'; panel.classList.toggle('reg',reg); panel.classList.toggle('tit',t);
+  q('setk').textContent=reg?'Réglages':'Pause'; q('sResume').textContent=t?'Fermer':reg?'Retour':'Reprendre';
+  if(q('sTitle'))q('sTitle').classList.toggle('gone',t||!C.onTitle); if(C.info)q('seti').innerHTML=C.info(); if(q('awe-vib'))q('awe-vib').setAttribute('aria-checked',VOL.v?'true':'false');
+  if(q('sAgain')){ q('sAgain').textContent='Recommencer'; q('sAgain').dataset.sur=''; q('sAgain').classList.toggle('gone',t||!!C.canRestart&&!C.canRestart()); }
+  (C.settings||[]).forEach(function(s,i){ var e=q('awe-s'+i); if(!e)return; if(s.type==='toggle')e.setAttribute('aria-checked',s.get()?'true':'false'); else if(s.type==='choice')e.textContent=s.get(); else if(s.type==='button'){ if(typeof s.label==='function')e.textContent=s.label(); if(s.show)e.classList.toggle('gone',!s.show()); } else if(s.type==='range'){ var v=s.get(),p=(v-(s.min||0))/((s.max||100)-(s.min||0))*100; e.value=v; e.style.setProperty('--p',p+'%'); q('awe-o'+i).textContent=s.format?s.format(v):v; } }); }
 
 function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns='';
   S.forEach(function(s,i){ if(s.type==='toggle')rows+='<div class="setr wide"><span id="awe-l'+i+'">'+esc(s.label)+'</span><button type="button" class="awe-sw" id="awe-s'+i+'" role="switch" aria-labelledby="awe-l'+i+'"></button></div>';
     else if(s.type==='range')rows+='<label class="setr"><span>'+esc(s.label)+'</span><input type="range" id="awe-s'+i+'" min="'+(s.min||0)+'" max="'+(s.max||100)+'" step="'+(s.step||1)+'"><output id="awe-o'+i+'"></output></label>';
     else if(s.type==='choice')rows+='<div class="setr wide"><span id="awe-l'+i+'">'+esc(s.label)+'</span><button type="button" class="awe-ch '+(t.chcls||'')+'" id="awe-s'+i+'" aria-describedby="awe-l'+i+'"></button></div>';
-    else if(s.type==='button')btns+='<button type="button" class="'+b2+'" id="awe-s'+i+'">'+esc(typeof s.label==='function'?s.label():s.label)+'</button>'; });
+    else if(s.type==='button')btns+='<button type="button" class="'+b2+' agi" id="awe-s'+i+'">'+esc(typeof s.label==='function'?s.label():s.label)+'</button>'; });
   if(!C.noPanel){ panel=D.createElement('div'); panel.id='set'; panel.className='hide'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true'); panel.setAttribute('aria-labelledby','setk');
   panel.innerHTML='<div class="setc '+(t.cardcls||'')+'"><div class="setk" id="setk">Pause</div>'+(C.info?'<div class="seti" id="seti"></div>':'')
+   +'<label class="setr"><span>Général</span><input type="range" id="vG" min="0" max="100" step="5" aria-label="Volume général"><output id="oG"></output></label>'
    +'<label class="setr"><span>Musique</span><input type="range" id="vM" min="0" max="100" step="5" aria-label="Volume de la musique"><output id="oM"></output></label>'
-   +'<label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>'+rows
-   +'<div class="setb"><button type="button" class="'+b1+'" id="sResume">Reprendre</button>'+btns
-   +(C.rules?'<button type="button" class="'+b2+'" id="sRules">Règles du jeu</button>':'')
-   +(C.hub?'<button type="button" class="'+b2+'" id="sBug">Signaler un bug</button>':'')
-   +'<button type="button" class="'+b2+'" id="sTitle">Menu principal</button><button type="button" class="'+b2+' gone" id="sHub">← AWE Games</button></div></div>';
+   +'<label class="setr"><span>Effets</span><input type="range" id="vS" min="0" max="100" step="5" aria-label="Volume des effets"><output id="oS"></output></label>'
+   +(canVib?'<div class="setr wide"><span id="awe-lvib">Vibrations</span><button type="button" class="awe-sw" id="awe-vib" role="switch" aria-labelledby="awe-lvib"></button></div>':'')+rows
+   +'<div class="setb"><button type="button" class="'+b1+'" id="sResume">Reprendre</button>'
+   +(C.restart?'<button type="button" class="'+b2+' act" id="sAgain">Recommencer</button>':'')
+   +'<button type="button" class="'+b2+' act" id="sSet">Réglages</button>'+btns
+   +(C.rules?'<button type="button" class="'+b2+' agi" id="sRules">Règles du jeu</button>':'')
+   +(C.hub?'<button type="button" class="'+b2+' agi" id="sBug">Signaler un bug</button>':'')
+   +'<button type="button" class="'+b2+' act" id="sTitle">Menu principal</button><button type="button" class="'+b2+' agi gone" id="sHub">← AWE Games</button></div></div>';
   D.body.appendChild(panel);
   q('vM').oninput=function(){ volSet('m',this.value/100); }; q('vS').oninput=function(){ volSet('s',this.value/100); }; q('vS').onchange=function(){ if(C.testSound)C.testSound(); };
-  q('sResume').onclick=close; q('sTitle').onclick=function(){ close(); if(C.onTitle)C.onTitle(); };
+  q('vG').oninput=function(){ volSet('g',this.value/100); }; q('vG').onchange=function(){ if(C.testSound)C.testSound(); };
+  if(q('awe-vib'))q('awe-vib').onclick=function(){ vibSet(!VOL.v); refresh(); };
+  q('sSet').onclick=function(){ vue='reglages'; refresh(); panel.firstChild.scrollTop=0; };
+  // recommencer efface la partie en cours : il faut toucher deux fois
+  if(q('sAgain'))q('sAgain').onclick=function(){ var b=this; if(!b.dataset.sur){ b.dataset.sur='1'; b.textContent='Toucher encore pour confirmer'; setTimeout(function(){ if(b.dataset.sur){ b.dataset.sur=''; b.textContent='Recommencer'; } },3500); return; } b.dataset.sur=''; close(); C.restart(); };
+  q('sResume').onclick=function(){ if(vue==='reglages'&&!onTitle()&&!direct){ vue='pause'; refresh(); panel.firstChild.scrollTop=0; } else close(); }; q('sTitle').onclick=function(){ close(); if(C.onTitle)C.onTitle(); };
   if(C.rules)q('sRules').onclick=function(){ close(); rules(); };
   if(q('sBug'))q('sBug').onclick=report;
   if(C.hub){ q('sHub').classList.remove('gone'); q('sHub').onclick=function(){ if(C.beforeLeave)C.beforeLeave(); location.replace(C.hubUrl||'../index.html'); }; }
@@ -140,14 +166,16 @@ function build(){ var t=T,b1=t.b1||'',b2=t.b2||'',S=C.settings||[],rows='',btns=
   toast=D.createElement('div'); toast.id='astuce'; toast.className='off'; toast.setAttribute('role','status'); toast.innerHTML='<b>Astuce</b><span></span>'; toast.onclick=function(){ toast.classList.add('off'); }; D.body.appendChild(toast);
 }
 
-function open(){ if(!C||!panel||isOpen)return; if(C.audioInit)C.audioInit(); isOpen=true; if(C.onPause)C.onPause(); volUI(); refresh(); panel.classList.remove('hide'); }
+var direct=false;
+function openSound(){ direct=true; open('reglages'); } // bouton « son » d'un jeu : droit aux réglages, et « Retour » ramène au jeu
+function open(v){ if(!C||!panel||isOpen)return; if(v!=='reglages')direct=false; vue=v==='reglages'?v:'pause'; if(C.audioInit)C.audioInit(); isOpen=true; if(C.onPause)C.onPause(); volUI(); refresh(); panel.classList.remove('hide'); }
 function cover(b){ if(panel&&isOpen)panel.classList.toggle('hide',!!b); }
-function close(){ if(!isOpen)return; isOpen=false; panel.classList.add('hide'); if(C.onResume)C.onResume(); }
+function close(){ if(!isOpen)return; isOpen=false; panel.classList.add('hide'); if(C.onResume)C.onResume(); degele(); }
 /* ---------- retours : la page « Signaler un bug » s'ouvre par-dessus le jeu, la partie reste en pause dessous ---------- */
 var rep=null;
 function report(){ if(rep||!C)return; rep=D.createElement('iframe'); rep.id='awe-retour'; rep.title='Signaler un bug'; rep.src='../retours/index.html?jeu='+encodeURIComponent(C.id);
   rep.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#f6f3ed;opacity:0;transition:opacity .22s'; rep.onload=function(){ if(rep)rep.style.opacity=1; }; D.body.appendChild(rep); }
-function reportClose(){ if(!rep)return; rep.remove(); rep=null; idle=0; W.focus(); }
+function reportClose(){ if(!rep)return; rep.remove(); rep=null; idle=0; W.focus(); degele(); }
 /* les dernières erreurs du jeu sont gardées sur le téléphone et jointes au retour */
 (function(){ var last='';
   function log(m,src){ m=String(m||'').slice(0,300); if(!m||m===last||W.__KTEST)return; last=m; try{ var L=JSON.parse(localStorage.getItem('awe.errs')||'[]'); L.push({g:C?C.id:'',t:new Date().toISOString(),m:m,s:String(src||'').split('/').slice(-2).join('/').slice(0,90)}); localStorage.setItem('awe.errs',JSON.stringify(L.slice(-10))); }catch(e){} }
@@ -160,7 +188,7 @@ function remind(){ if(asked||!C.hub&&!C.retours||++played<150||now()-lastTip<20)
 
 function rulesOpen(){ return !!box&&!box.classList.contains('off'); }
 function rules(){ if(!box)return; box.classList.remove('off'); toast.classList.add('off'); seen=true; try{ localStorage.setItem('awe.regles.'+C.id,'1'); }catch(e){} }
-function rulesClose(){ box.classList.add('off'); idle=0; if(C.onResume)C.onResume(); }
+function rulesClose(){ box.classList.add('off'); idle=0; if(C.onResume)C.onResume(); degele(); }
 function first(){ if(!C)return; idle=0; misses=0; if(!seen&&!W.__KTEST)rules(); }
 function say(txt){ if(!toast)return; toast.lastChild.textContent=txt; toast.classList.remove('off'); clearTimeout(tm); tm=setTimeout(function(){ toast.classList.add('off'); },8000); lastTip=now(); }
 function tip(i,force){ if(!C||!C.tips||!C.tips.length||rulesOpen()||isOpen||(!force&&now()-lastTip<20))return false; if(i===undefined){ i=ti%C.tips.length; ti++; } say(C.tips[i]); return true; }
@@ -187,6 +215,18 @@ function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; soun
   addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(rulesOpen())rulesClose(); else if(isOpen)close(); else open(); } });
   D.addEventListener('visibilitychange',function(){ if(D.hidden&&!W.__KTEST&&!isOpen&&(c.pauseWhen?c.pauseWhen():(c.playing&&c.playing())))open(); }); }
 
+/* ---------- batterie (v14) : en pause, le jeu arrête de dessiner ----------
+   Les images demandées pendant la pause sont mises de côté et rendues à la reprise. Un jeu à écrans maison donne « still » (vrai = pause).
+   Un toucher dans le panneau, ou un écran qui change de taille, laisse passer quelques images : un réglage graphique se voit tout de suite. */
+var raf=W.requestAnimationFrame.bind(W),caf=W.cancelAnimationFrame.bind(W),garde=[],gid=0,depuis=0,libre=0,veille=0;
+function pose(){ return !!C&&!W.__KTEST&&(rulesOpen()||!!rep||!!tour||isOpen&&panel&&!panel.classList.contains('hide')||!!C.still&&!!C.still()); }
+function gele(){ var t=performance.now(); if(!pose()){ depuis=0; return false; } if(!depuis)depuis=t; return t-depuis>600&&t>libre; }
+function degele(){ clearInterval(veille); veille=0; depuis=0; garde.splice(0).forEach(function(g){ raf(g[1]); }); }
+function laisse(){ libre=performance.now()+400; if(garde.length)garde.splice(0).forEach(function(g){ raf(g[1]); }); }
+W.requestAnimationFrame=function(f){ if(!gele())return raf(f); garde.push([--gid,f]); if(!veille)veille=setInterval(function(){ if(!gele())degele(); },150); return gid; };
+W.cancelAnimationFrame=function(i){ if(i<0)garde=garde.filter(function(g){ return g[0]!==i; }); else caf(i); };
+W.addEventListener('resize',laisse); D.addEventListener('input',laisse,true); D.addEventListener('click',laisse,true);
+
 /* ---------- téléphone couché (v13.2) : ces jeux sont dessinés pour l'écran droit ; couchés, ils perdaient des boutons ---------- */
 var DROIT=['megajump','helios','ricochet','contretype','g2048','sudoku','morpion','motscroises','elixir'],tour=null;
 function couche(){ var o=W.screen&&screen.orientation&&screen.orientation.type; // le sens réel de l'appareil : un clavier ouvert ne doit pas compter comme un écran couché
@@ -198,7 +238,7 @@ function tourne(){ if(!C||DROIT.indexOf(C.id)<0)return; var c=couche(); if(!c){ 
   D.body.appendChild(tour); }
 W.addEventListener('resize',tourne); W.addEventListener('orientationchange',function(){ setTimeout(tourne,250); });
 
-W.AWE={version:8,report:report,reportClose:reportClose,dayKey:dayKey,banner:banner,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
-  get vol(){ return {m:VOL.m,s:VOL.s}; }, get isOpen(){ return isOpen; }, get paused(){ return isOpen||rulesOpen()||!!rep; },
+W.AWE={version:9,openSound:openSound,vibSet:vibSet,get vib(){ return !!VOL.v; },get canVib(){ return canVib; },get gele(){ return garde.length>0; },report:report,reportClose:reportClose,dayKey:dayKey,banner:banner,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
+  get vol(){ return {m:VOL.m*VOL.g,s:VOL.s*VOL.g,g:VOL.g}; }, get isOpen(){ return isOpen; }, get paused(){ return isOpen||rulesOpen()||!!rep; },
   get state(){ return {idle:idle,wait:wait,misses:misses,ti:ti,tipOn:!!toast&&!toast.classList.contains('off'),txt:toast?toast.lastChild.textContent:'',rulesOn:rulesOpen(),open:isOpen}; }};
 })();

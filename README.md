@@ -2,7 +2,7 @@
 
 Les mini-jeux de Clément, installables sur téléphone.
 
-Jeux : Astromine 3D, Karcher, Prisme, Élixir, Maquette, Argile, Ricochet **LUMEN** (puzzle de tubes de verre néon à libérer) **Petit Bac** (jeu de mots au chrono, solo ou entre potes) et **Mega Jump** (saut vertical infini du sol aux étoiles) et **Hélios** (flipper d'arcade 3D, quatre tables : Hélios, Abysses, Horlogerie, Club de nuit).
+Jeux : Astromine 3D, Haute Pression (dossier `karcher`), Prisme, Élixir, Maquette, Argile, Ricochet **LUMEN** (puzzle de tubes de verre néon à libérer) **Petit Bac** (jeu de mots au chrono, solo ou entre potes) et **Plein Ciel** (dossier `megajump`) **** (saut vertical infini du sol aux étoiles) et **Hélios** (flipper d'arcade 3D, quatre tables : Hélios, Abysses, Horlogerie, Club de nuit).
 
 Jouer : https://aweviconnectia-prog.github.io/awe-games/
 
@@ -52,3 +52,13 @@ Jouer : https://aweviconnectia-prog.github.io/awe-games/
 - **Astromine** : le mode test est caché. Pour l'ouvrir : `astromine/index.html?admin`.
 - **Téléphone couché** : `DROIT` dans `awe-base.js` liste les jeux qui demandent de redresser l'écran.
 - **Polices** d'Astromine et de Lumen servies depuis `fonts/`, plus d'appel à Google.
+
+## Batterie, données, menus et stores (v14.0)
+
+- **Avant chaque publication : `python3 outils/cache.py`** (vérifier : `--verif`). Les joueurs ne retéléchargent que les fichiers modifiés. Changer le numéro à la main marche encore, mais fait tout retélécharger.
+- **Pause** : `awe-base.js` arrête le dessin quand le panneau est ouvert. Un jeu à écrans maison donne `still`.
+- **Menu pause commun** : Reprendre, Recommencer (`restart`, deux touchers), Réglages, actions du jeu, Règles, Bug, Menu principal, AWE Games. Volume général et vibrations sont dans le socle : ne pas les refaire dans un jeu.
+- **Noms** : Karcher s'appelle « Haute Pression », Mega Jump « Plein Ciel ». Les dossiers, identifiants et clés de sauvegarde ne changent pas.
+- **Base** : exécuter `supabase/protection.sql` AVANT de publier. Plafond d'étoiles par jeu : `etoiles_max()`, à relever quand un jeu gagne des niveaux.
+- **Confidentialité** : `confidentialite.html`, à tenir à jour quand une donnée nouvelle part en ligne.
+- **Tests** : `tests/classement.sh`, `tests/pause_test.py`, `tests/cache_test.py`.

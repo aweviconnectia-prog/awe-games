@@ -20,7 +20,7 @@ class Tel:
         if r.request.method=='OPTIONS': return r.fulfill(status=204,headers=COR)
         if not s.reseau: return r.abort()
         f=m.group(1); s.appels.append(f)
-        if f not in ('submit_score','my_groups','group_exists','group_board','group_rename','group_leave','save_get','save_head','save_put'): return r.fulfill(status=200,headers=COR,content_type='application/json',body='[]')
+        if f not in ('submit_score','my_groups','group_exists','group_board','group_rename','group_leave','player_delete','save_get','save_head','save_put'): return r.fulfill(status=200,headers=COR,content_type='application/json',body='[]')
         b=json.loads(r.request.post_data)
         o=sql("set role anon;\nselect public.%s(%s);"%(f,','.join(f'{k} => {lit(v)}' for k,v in b.items())))
         return r.fulfill(status=400 if o.returncode else 200,headers=COR,content_type='application/json',body=json.dumps(o.stderr) if o.returncode else {'t':'true','f':'false'}.get(o.stdout.strip(),o.stdout.strip()))

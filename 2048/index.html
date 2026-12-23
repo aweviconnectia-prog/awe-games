@@ -237,7 +237,7 @@ function duck(v,s){ if(!AU.ctx)return; const g=AU.mg.gain,t=AU.ctx.currentTime; 
 function play(n,vol=1,rate=1,delay=0){ const c=AU.ctx,b=AU.buf[n]; if(!c||!b||c.state!=='running')return; const s=c.createBufferSource(),g=c.createGain(); s.buffer=b; s.playbackRate.value=rate*(1+(Math.random()-.5)*.05); g.gain.value=vol; s.connect(g); g.connect(AU.vs); s.start(c.currentTime+delay); }
 document.addEventListener('visibilitychange',()=>{ if(!AU.mus)return; if(document.hidden)AU.mus.pause(); else AU.mus.play().catch(()=>{}); });
 const canVib=typeof navigator.vibrate==='function'&&matchMedia('(pointer:coarse)').matches;
-function vib(p){ if(canVib&&SV.vib)try{ navigator.vibrate(p); }catch(e){} }
+function vib(p){ if(canVib)try{ navigator.vibrate(p); }catch(e){} }
 
 /* ---------- règles du jeu ---------- */
 function line(d,k){ const a=[]; for(let j=0;j<N;j++)a.push(d===0?j*N+k:d===2?(N-1-j)*N+k:d===3?k*N+j:k*N+N-1-j); return a; } // 0 haut, 1 droite, 2 bas, 3 gauche
@@ -318,7 +318,7 @@ addEventListener('contextmenu',e=>e.preventDefault()); addEventListener('pagehid
 AWE.init({id:'g2048',title:'2048',idle:35,hub:HUB,preload:SFX.map(n=>'sfx/'+n+'.mp3'),warm:MUS.map(n=>'music/'+n+'.mp3'),audioInit,
  playing:()=>S.mode==='play'&&!S.over&&!AWE.paused&&$('end').classList.contains('hide'),isTitle:()=>S.mode!=='play',onTitle:title,beforeLeave:()=>{ if(S.mode==='play')persist(); },
  onPause:()=>duck(.22),onResume:()=>duck(.5),onVolume:(m,s)=>{ if(AU.vm){ AU.vm.gain.value=m; AU.vs.gain.value=s; } },testSound:()=>play('hit1',.8),
- settings:[{type:'button',label:'Recommencer',action:()=>{ play('key',.7); fresh(); }}].concat(canVib?[{type:'toggle',label:'Vibrations',get:()=>SV.vib,set:v=>{ SV.vib=v; persist(); vib(20); }}]:[]),
+ restart:()=>{ play('key',.7); fresh(); },
  rules:['Glisse le doigt : tous les volets partent <b>dans cette direction</b>.','Deux volets <b>identiques</b> qui se touchent fusionnent et doublent.','Un nouveau volet arrive à chaque coup. Quand tout est bloqué, c\'est fini.','<b>Annuler</b> revient un coup en arrière, <b>Retirer</b> enlève un volet gênant. Les réserves sont limitées.'],
  tips:['Garde ton plus gros volet dans un coin et ne l\'en bouge plus.','Joue surtout deux directions, par exemple gauche et bas.','Range tes gros volets en ligne, du plus grand au plus petit.','Avant de monter, vérifie que ton coin restera occupé.','Coincé ? « Retirer » enlève un petit volet qui bloque la chaîne.'],
  theme:{bg:'#f3eddf',fg:'#2b2824',ac:'#b9310f',on:'#fff8ee',line:'#b9b09b',r:'16px',top:74},

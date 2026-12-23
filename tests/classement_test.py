@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 rate=0
 def t(nom,ok,info=''):
     global rate; rate+=not ok; print(('ok     ' if ok else 'ÉCHEC  ')+nom+('' if ok else f'  → {info}'),flush=True)
-def joueur(code,n,e): sql(f"select public.submit_score(gen_random_uuid(),'{'k'*40}','{code}','{n}',1,{e},2,1,60,'{{}}'::jsonb)")
+def joueur(code,n,e): sql(f"select public.submit_score(gen_random_uuid(),'{'k'*40}','{code}','{n}',1,{e},2,1,60,'{{\"lumen\":{{\"s\":{e}}}}}'::jsonb)")
 def membre(tel,code): return sql(f"select count(*) from members where group_code='{code}' and player_id='{tel.profil()['id']}'").stdout.strip()=='1'
 def tire(tel,dy,dx=0,x=195,y=260,lache=True,avant=None):
     c=tel.c.new_cdp_session(tel.p); f=lambda k,p:c.send('Input.dispatchTouchEvent',{'type':k,'touchPoints':p})
@@ -62,6 +62,10 @@ with sync_playwright() as pw:
     for nom,k in (('11-petit',dict(taille=(320,568))),('12-nuit',dict(nuit=True)),('13-paysage',dict(taille=(740,360))),('14-ordi',dict(taille=(1280,800)))):
         x=tel(**k); x.ouvre(); x.photo(nom); R=x.js("()=>['whoI','enterK','whoC'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth})"); t(nom+' : champ et boutons visibles',all(R),R)
         x.p.locator('#whoI').focus(); x.p.set_viewport_size({'width':x.p.viewport_size['width'],'height':max(200,x.p.viewport_size['height']-300)}); x.p.wait_for_timeout(500); x.photo(nom+'-clavier'); R=x.js("()=>['whoI','enterK'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})"); t(nom+' : clavier ouvert, rien de caché',all(R),R)
+    print('\n— Effacer ses données')
+    a.onglet('vProfil'); a.p.on('dialog',lambda d:d.accept()); a.p.locator('#datB').scroll_into_view_if_needed(); a.photo('15-donnees'); a.tap('#datB',1200); t('score et groupes effacés en base',not membre(a,'POTES') and sql(f"select count(*) from scores where player_id='{a.profil()['id']}'").stdout.strip()=='0' and a.profil()['groups']==[],a.txt('#datE'))
+    a.onglet('vRank'); code(a,'POTES'); t('on peut revenir ensuite',membre(a,'POTES')); a.p.goto(URL+'confidentialite.html'); a.p.wait_for_timeout(300); a.photo('16-confidentialite'); t('page de confidentialité','Confidentialité' in a.txt('h1')); a.ouvre()
+
     print('\n— Jeux : téléphone couché, mode test caché')
     k=tel(entre=True); k.ouvre(); nomme(k,'Kim'); k.p.goto(URL+'2048/index.html#awe'); k.p.wait_for_timeout(1500); t('droit : pas de message',not k.p.locator('#awe-tour').count())
     k.p.set_viewport_size({'width':844,'height':390}); k.p.wait_for_timeout(700); t('couché : « Tourne ton téléphone »',k.p.locator('#awe-tour').count()==1)

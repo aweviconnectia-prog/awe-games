@@ -218,7 +218,8 @@ function audioInit(){ if(AU.ctx){ if(AU.ctx.state==='suspended')AU.ctx.resume();
   SFX.forEach(n=>AWE.asset('sfx/'+n+'.mp3').then(a=>c.decodeAudioData(a)).then(b=>{ AU.buf[n]=b; }).catch(()=>{})); AU.mi=Math.floor(Math.random()*3); nextTrack(); }
 function nextTrack(){ if(!AU.ctx)return; const a=new Audio('music/'+MUS[AU.mi%3]+'.mp3'); AU.mi++; a.crossOrigin='anonymous'; try{ AU.ctx.createMediaElementSource(a).connect(AU.mg); }catch(e){} a.onended=nextTrack; a.onerror=()=>setTimeout(nextTrack,4000); AU.mus=a; a.play().catch(()=>{});
   const t=AU.ctx.currentTime; AU.mg.gain.cancelScheduledValues(t); AU.mg.gain.setValueAtTime(0,t); AU.mg.gain.linearRampToValueAtTime(.42,t+2); }
-let voices=0; function play(n,vol=1,rate=1){ const c=AU.ctx,b=AU.buf[n]; if(!c||!b||voices>10)return; const s=c.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=c.createGain(); g.gain.value=vol; s.connect(g); g.connect(AU.sg); voices++; s.onended=()=>voices--; s.start(); }
+let voices=0; const VB={suck:14,up:[18,30,18]},vbz=n=>{ if(VB[n]&&navigator.vibrate)try{ navigator.vibrate(VB[n]); }catch(e){} };
+function play(n,vol=1,rate=1){ vbz(n); const c=AU.ctx,b=AU.buf[n]; if(!c||!b||voices>10)return; const s=c.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=c.createGain(); g.gain.value=vol; s.connect(g); g.connect(AU.sg); voices++; s.onended=()=>voices--; s.start(); }
 function setMute(m){ SV.mute=m; persist(); if(AU.out)AU.out.gain.value=m?0:1; $('sw').setAttribute('d',m?'M15.5 9.5l5 5M20.5 9.5l-5 5':'M15 9.5a3.5 3.5 0 010 5M17.5 7a7 7 0 010 10'); }
 document.addEventListener('visibilitychange',()=>{ if(AU.mus){ document.hidden?AU.mus.pause():AU.mus.play().catch(()=>{}); } });
 
@@ -284,10 +285,10 @@ const goTitle=()=>{ audioInit(); if(S.mode==='play'){ S.dirty=true; } S.mode='ti
 if(window.__KTEST)window.__au=AU;
 AWE.init(Object.assign({id:"maquette",title:"Maquette",idle:9,playing:()=>S.mode==='play'&&!AWE.paused,theme:{"bg": "#fbf8f1", "fg": "#1d2733", "ac": "#ff5a3c", "on": "#ffffff", "line": "rgba(29,39,51,.18)", "r": "3px", "top": 118},
  rules:["Glisse ton doigt n'importe où sur l'écran : le trou se déplace dans cette direction.", "Passe sous les objets <b>plus petits que le trou</b> pour les avaler.", "Chaque objet avalé fait grossir le trou : tu peux alors avaler plus gros.", "Tu as 80 secondes pour engloutir le plus possible de la ville."],
- tips:["Commence par les petits : arbres, bancs, voitures. Les immeubles viendront ensuite.", "Un objet vacille sans tomber ? Le trou est encore trop petit, reviens plus tard.", "Enchaîne les objets proches les uns des autres pour garder ta série.", "Reste dans les coins bien remplis plutôt que de traverser toute la planche."]},{hub:HUB,preload:SFX.map(n=>'sfx/'+n+'.mp3'),warm:MUS.map(n=>'music/'+n+'.mp3'),audioInit,isTitle:()=>S.mode==='title',onTitle:()=>goTitle(),beforeLeave:()=>persist(),
+ tips:["Commence par les petits : arbres, bancs, voitures. Les immeubles viendront ensuite.", "Un objet vacille sans tomber ? Le trou est encore trop petit, reviens plus tard.", "Enchaîne les objets proches les uns des autres pour garder ta série.", "Reste dans les coins bien remplis plutôt que de traverser toute la planche."]},{hub:HUB,preload:SFX.map(n=>'sfx/'+n+'.mp3'),warm:MUS.map(n=>'music/'+n+'.mp3'),audioInit,isTitle:()=>S.mode==='title',onTitle:()=>goTitle(),restart:()=>start(S.q),beforeLeave:()=>persist(),
  onPause:()=>{ jo=null; S.jx=S.jz=0; joy.style.display='none'; },onVolume:(m,s)=>{ if(AU.vm)AU.vm.gain.value=m; if(AU.vs)AU.vs.gain.value=s; },testSound:()=>{ play('pop2',.8); },
  panel:{"loadBg": "#fbf8f1", "veil": "rgba(24,34,46,.62)", "fg": "var(--ink)", "ac": "var(--coral)", "track": "rgba(29,39,51,.16)", "tr": "0", "thr": "0", "thumb": "var(--ink)", "thb": "0", "card": "", "title": "font-size:34px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1", "bm": "8px", "bx": "", "cardcls": "card", "b1": "big", "b2": "lnk", "extra": ".setb .lnk{margin-top:16px}"}}));
-$('bMenu').onclick=AWE.open; $('bSnd').onclick=AWE.open;
+$('bMenu').onclick=()=>AWE.open(); $('bSnd').onclick=()=>AWE.openSound();
 if(HUB){ $('bHub').classList.remove('gone'); $('bHub').onclick=()=>{ persist(); location.replace('../index.html'); }; }
 if(SV.eco){ renderer.shadowMap.enabled=false; sun.castShadow=false; }
 setMute(false); resize(); S.q=SV.q; build(SV.q); S.first=true; titleUI();

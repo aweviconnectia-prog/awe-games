@@ -27,14 +27,14 @@ function fmt(m){ return (m>=1e9?(m/1e9).toFixed(1)+' Md':m>=1e6?(m/1e6).toFixed(
 /* ---------- catalogue ---------- */
 var G={
   astromine:{genre:'Gestion · Survie',name:'ASTROMINE',title:'Astromine',sub:'Minage lunaire',short:'Minage lunaire',c:'#4F7CFF',url:'astromine/index.html#awe'},
-  karcher:{genre:'Détente',name:'KARCHER',title:'Karcher',sub:'Nettoyage sous pression',short:'Haute pression',c:'#F5B301',url:'karcher/index.html#awe'},
+  karcher:{genre:'Détente',name:'HAUTE PRESSION',title:'Haute Pression',sub:'Nettoyage au jet',short:'Nettoyage',c:'#F5B301',url:'karcher/index.html#awe'},
   prisme:{genre:'Adresse',name:'PRISME',title:'Prisme',sub:'Jeu de lumière',short:'Lumière',c:'linear-gradient(90deg,#ff4d6d,#ffb020,#3ddc84,#3aa0ff,#a46bff)',dot:'#ff4d6d',url:'prisme/index.html#awe'},
   elixir:{genre:'Casse-tête',name:'ÉLIXIR',title:'Élixir',sub:'Alchimie des couleurs',short:'Alchimie',c:'#9B5CFF',url:'elixir/index.html#awe'},
   maquette:{genre:'Arcade',name:'MAQUETTE',title:'Maquette',sub:'Trou noir urbain',short:'Trou noir',c:'#7C8798',url:'maquette/index.html#awe'},
   argile:{genre:'Créatif',name:'ARGILE',title:'Argile',sub:'Atelier de poterie',short:'Poterie',c:'#C9703D',url:'argile/index.html#awe'},
   ricochet:{genre:'Casse-tête',name:'RICOCHET',title:'Ricochet',sub:'Parcours nocturne',short:'Parcours néon',c:'#FF4FA3',url:'ricochet/index.html#awe'},
   lumen:{genre:'Casse-tête',name:'LUMEN',title:'Lumen',sub:'Puzzle de néons',short:'Néons',c:'#22D3EE',url:'lumen/index.html#awe'},
-  megajump:{genre:'Arcade · Saut',name:'MEGA JUMP',title:'Mega Jump',sub:'Du sol aux étoiles',short:'Saut infini',c:'#9B6BFF',url:'megajump/index.html#awe'},
+  megajump:{genre:'Arcade · Saut',name:'PLEIN CIEL',title:'Plein Ciel',sub:'Du sol aux étoiles',short:'Saut infini',c:'#9B6BFF',url:'megajump/index.html#awe'},
   helios:{genre:'Arcade · Flipper',name:'HÉLIOS',title:'Hélios',sub:'Flipper · 4 tables',short:'Flipper',c:'#FF6A2B',url:'helios/index.html#awe'},
   petitbac:{genre:'Jeu de mots',name:'PETIT BAC',title:'Petit Bac',sub:'Une lettre, un chrono',short:'Jeu de mots',c:'#1F3A9A',url:'petitbac/index.html#awe'},
   g2048:{genre:'Casse-tête',name:'2048',title:'2048',sub:'Volets mécaniques',short:'Fusion',c:'#E2431E',url:'2048/index.html#awe'},
@@ -160,8 +160,9 @@ function board(code){ return rpc('group_board',{p_code:code}); }
 function groupExists(code){ return rpc('group_exists',{p_code:code}); }
 function myGroups(){ return rpc('my_groups',me()); }
 function renameGroup(code,name){ return rpc('group_rename',me({p_code:code,p_name:name})); }
+function wipe(){ return rpc('player_delete',me()); }
 function leaveGroup(code){ return rpc('group_leave',me({p_code:code})); }
 
 W.AWEC={G:G,ALL:ALL,read:read,snapshot:snapshot,profile:profile,saveProfile:saveProfile,AVATARS:AVATARS,avatarSVG:avatarSVG,BADGES:BADGES,fmt:fmt,dayKey:dayKey,
-  cloud:{on:cloudOn,push:push,board:board,exists:groupExists,mine:myGroups,rename:renameGroup,leave:leaveGroup,newCode:newCode,config:CLOUD}};
+  cloud:{on:cloudOn,push:push,board:board,exists:groupExists,mine:myGroups,rename:renameGroup,leave:leaveGroup,wipe:wipe,newCode:newCode,config:CLOUD}};
 })();

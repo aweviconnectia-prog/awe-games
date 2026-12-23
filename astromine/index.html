@@ -1009,7 +1009,7 @@ function ambTick(dt){ if(!ac||OPT.sfx<=0)return; try{ if(!amb)ambInit();
   const dx=P.x-stepX,dy=P.y-stepY,d=Math.hypot(dx,dy); stepX=P.x; stepY=P.y; if(d>.5&&d<40&&S.landed){ stepAcc+=d; if(stepAcc>62){ stepAcc=0; snd('step'); } }
   ambT-=dt; if(ambT>0)return; ambT=.3; let l=0; for(const b of B){ const q=Math.hypot(b.x-P.x,b.y-P.y); if(q>460)continue; const w=b.t==='tapis'?.1:(isMach(b)&&b.pw>0)?1:(b.t==='gen'&&b.fuel>0)?.8:0; if(w){ const k=1-q/460; l+=w*k*k; } }
   amb.lvl=1-Math.exp(-l*.9); amb.hg.gain.setTargetAtTime(amb.lvl*.026,ac.currentTime,.4); }catch(e){} }
-function buzz(ms){ if(!OPT.vib)return; try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){} }
+function buzz(ms){ try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){} }
 
 // ---------- entrées : en jeu, un doigt pour marcher ; en plan, un doigt pour poser ou tracer, deux pour bouger la vue
 const ptrs=new Map(); let pinch=null,st=null;
@@ -1099,12 +1099,11 @@ $('vvib').onclick=()=>{ OPT.vib=!OPT.vib; saveOpt(); renderMenu(); buzz(30); };
     'Un gisement épuisé laisse un filon : pose une foreuse dessus pour une production sans fin.',
     'Tu peux déplacer ou démolir un bâtiment en le touchant sur la carte.',
     'Vends souvent : ton argent te sert à agrandir ta base plus vite.'],
-audioInit:wake,beforeLeave:()=>{ try{ save(); }catch(e){} },isTitle:()=>true,onVolume:volIn,testSound:()=>{ tone(660,.09,'sine',.07); tone(880,.12,'sine',.07,.08); },
+audioInit:wake,beforeLeave:()=>{ try{ save(); }catch(e){} },isTitle:()=>false,onVolume:volIn,testSound:()=>{ tone(660,.09,'sine',.07); tone(880,.12,'sine',.07,.08); },
    info:()=>{ const rk=defRank(); return '<div class="adef">Défense · '+(S.q>=ATKQ?'Rang '+RANKS[rk]+' · risque hors ligne '+Math.round(RISK[rk]*100)+' %':'pas encore d\'attaques')+'</div>'; },
    settings:[{type:'choice',label:'Ambiance musique',get:()=>MMODE[OPT.mm|0][0],next:()=>$('vmm').onclick()},
     {type:'choice',label:'Vue 1re personne',get:()=>OPT.fpm?'Manuel':'Automatique',next:()=>$('vfpm').onclick()},
     {type:'choice',label:'Insectes',get:()=>DIFF[S.df|0][0],next:()=>$('vdf').onclick()},
-    {type:'toggle',label:'Vibrations',get:()=>!!OPT.vib,set:()=>$('vvib').onclick()},
     {type:'button',label:'Parties et sauvegardes',action:()=>setMenu(true)}],
    theme:{bg:'#10262c',fg:'#effaf6',ac:'#4fd8cf',on:'#06181b',line:'#2b5661',r:'16px',top:96},
    panel:{veil:'rgba(4,8,12,.66)',fg:'var(--ink)',ac:'var(--site)',track:'var(--line)',tr:'6px',thr:'50%',thumb:'var(--ink)',thb:'0',

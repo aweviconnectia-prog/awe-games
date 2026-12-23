@@ -23,7 +23,7 @@ function play(n,vol=1,rate=1,delay=0){ const c=AU.ctx,b=AU.buf[n]; if(!c||!b||c.
 D.addEventListener('visibilitychange',()=>{ if(!AU.mus)return; if(D.hidden)AU.mus.pause(); else AU.mus.play().catch(()=>{}); });
 
 const canVib=typeof navigator.vibrate==='function'&&matchMedia('(pointer:coarse)').matches;
-function vib(p){ if(canVib&&O.sv.vib!==false)try{ navigator.vibrate(p); }catch(e){} }
+function vib(p){ if(canVib)try{ navigator.vibrate(p); }catch(e){} }
 let mt=0; function msg(x,ms){ clearTimeout(mt); $('msg').textContent=x; if(ms)mt=setTimeout(()=>{ $('msg').textContent=''; },ms); }
 const show=(id,on)=>$(id).classList.toggle('hide',!on), hush=()=>{ const t=$('astuce'); if(t)t.classList.add('off'); };
 const pips=(e,n,m)=>{ e.innerHTML='<u class="on"></u>'.repeat(n)+'<u></u>'.repeat(Math.max(0,m-n)); };
@@ -46,7 +46,7 @@ function init(o){ O=o; let hub=false; try{ hub=new RegExp('/'+o.id+'/(index\\.ht
   $('bMenu').onclick=()=>{ audio(); play('key',.6); AWE.open(); }; D.addEventListener('pointerdown',audio,{capture:true,passive:true}); addEventListener('contextmenu',e=>e.preventDefault()); addEventListener('pagehide',o.persist); addEventListener('resize',fit);
   AWE.init({id:o.id,title:o.name,idle:o.idle||45,hub,preload:O.sfx.map(n=>'audio/'+n+'.mp3'),warm:O.music.map(n=>'audio/'+n+'.mp3'),audioInit:audio,playing:o.playing,isTitle:o.isTitle,onTitle:o.title,beforeLeave:o.persist,
    onPause:()=>{ duck(.22); if(o.onPause)o.onPause(); },onResume:()=>{ duck(.5); if(o.onResume)o.onResume(); },onVolume:(m,s)=>{ if(AU.vm){ AU.vm.gain.value=m; AU.vs.gain.value=s; } },testSound:()=>play(o.sfx[1],.8),
-   settings:[{type:'button',label:'Recommencer',action:o.restart}].concat(o.settings||[],canVib?[{type:'toggle',label:'Vibrations',get:()=>o.sv.vib!==false,set:v=>{ o.sv.vib=v; o.persist(); vib(20); }}]:[]),rules:o.rules,tips:o.tips,
+   restart:o.restart,settings:o.settings||[],rules:o.rules,tips:o.tips,
    theme:o.theme,panel:o.panel});
   fit(); if(D.fonts)D.fonts.ready.then(fit); }
 window.K={$,RM,fmt,time,load,save,play,duck,audio,vib,msg,show,hush,pips,radio,fit,ending,shut,init,AU};
