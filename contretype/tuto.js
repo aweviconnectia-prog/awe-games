@@ -12,7 +12,7 @@ const ENT=bz(.22,1,.36,1),MV=bz(.65,0,.35,1),SOR=bz(.7,0,.84,0); // une courbe d
 const k=(t,a,d,e=ENT)=>e(c01((t-a)/d));
 /* image-clés : [[temps, valeur], …], déplacement lent entre deux */
 const K=(t,L,e=MV)=>{ if(t<=L[0][0])return L[0][1]; for(let i=1;i<L.length;i++)if(t<L[i][0])return L[i-1][1]+(L[i][1]-L[i-1][1])*e((t-L[i-1][0])/(L[i][0]-L[i-1][0])); return L[L.length-1][1]; };
-let H,u=4,E={},nom='',o={},raf=0,t0=0,son=null,joues=0,sfx=[],dern=-1;
+let H,u=4,E={},nom='',o={},raf=0,t0=0,joues=0,sfx=[],dern=-1;
 const P=(e,x,y,s=1,r=0,a=1)=>{ const S=e.style; S.opacity=a; S.visibility=a<.004?'hidden':'visible'; S.transform='translate(-50%,-50%) translate('+(x*u).toFixed(2)+'px,'+(y*u).toFixed(2)+'px) rotate('+r.toFixed(2)+'deg) scale('+s.toFixed(4)+')'; };
 const flou=(e,b)=>{ e.style.filter=b>.05?'blur('+(b*u/4).toFixed(2)+'px)':''; };
 const tirage=(id,l,c='')=>`<div class="tp ${c}" id="${id}"><div class="tir"><i class="pi"></i><div class="cad"><div class="im vide"><span>${l}</span></div><b></b></div></div><em></em></div>`;
@@ -76,13 +76,13 @@ const css=`#tuto{position:fixed;inset:0;z-index:15;background:#050203;overflow:h
 #tuto .tenv{filter:saturate(.72)}#tuto .braise{position:absolute;inset:0;background:radial-gradient(circle at 52% 66%,rgba(255,110,50,.7),transparent 42%);opacity:var(--fe,0);mix-blend-mode:screen;pointer-events:none}`;
 function mesure(){ u=Math.min(innerWidth/100,innerHeight/(innerHeight<700?232:200),5.4); H.style.setProperty('--u',u+'px'); }
 function dessine(t){ const F=FILMS[nom],L=VOIX[nom]; let i=0; while(i<L.length-1&&t>=L[i+1][0]-.15)i++; if(i!==dern){ dern=i; E.S.innerHTML='<p>'+L[i][2].map(m=>'<i class="'+(CLE[nom].test(m[1])?'c':'')+'">'+m[1]+'</i>').join(' ')+'</p>'; } const w=E.S.querySelectorAll('i'),rm=FX.RM; L[i][2].forEach((m,j)=>w[j].classList.toggle('d',rm||t>=m[0]-.06)); E.S.style.opacity=t>L[i][1]+(i<L.length-1?.5:1.2)?0:1; E.bar.style.transform='scaleX('+c01(t/FIN[nom]).toFixed(4)+')'; F.pose(rm?FIXE[nom][i]:t); }
-function boucle(){ raf=requestAnimationFrame(boucle); let t=(performance.now()-t0)/1000; if(son&&!son.paused&&son.currentTime>.1&&Math.abs(son.currentTime-t)>.09&&t<son.duration-.3){ t0=performance.now()-son.currentTime*1000; t=son.currentTime; }
+function boucle(){ raf=requestAnimationFrame(boucle); const t=(performance.now()-t0)/1000;
   if(o.voix)while(joues<sfx.length&&t>=sfx[joues][0]){ const s=sfx[joues++]; if(t-s[0]<.4)FX.son(s[1],s[2]*.62,s[3]||1); } if(t>=FIN[nom])return finit(); dessine(t); }
 function finit(){ const f=o.fin; Tuto.arrete(); if(f)f(); }
 window.Tuto={actif:null,salle:false,VOIX,FIN,
  joue(n,opt){ this.arrete(true); nom=n; o=opt||{}; this.actif=n; this.salle=!!o.salle; H=D.getElementById('tuto'); if(!D.getElementById('tcss')){ const s=D.createElement('style'); s.id='tcss'; s.textContent=css; D.head.appendChild(s); }
   H.className=''; H.hidden=false; H.innerHTML='<div class="tst">'+FILMS[n].html()+'</div><div class="braise"></div><div class="tsous" aria-live="polite"></div><div class="tbas"><div class="tbar"><i></i></div><button id="tP">Passer</button></div>'; E={S:H.querySelector('.tsous'),bar:H.querySelector('.tbar i')}; H.querySelectorAll('[id]').forEach(e=>E[e.id]=e); dern=-1; mesure(); if(FILMS[n].lie)FILMS[n].lie();
-  E.tP.onclick=()=>{ FX.son('retire',.8); finit(); }; const de=o.de?Math.min(o.de(),FIN[n]-.5):0; t0=performance.now()-de*1000; sfx=FILMS[n].sons; joues=0; while(joues<sfx.length&&sfx[joues][0]<de)joues++; if(o.voix){ FX.audio(); son=FX.parle(n,()=>(performance.now()-t0)/1000); } addEventListener('resize',mesure); dessine(de); boucle(); },
- arrete(vite){ if(!this.actif)return; this.actif=null; this.salle=false; cancelAnimationFrame(raf); removeEventListener('resize',mesure); FX.tais(); son=null; const h=H; if(vite){ h.hidden=true; return; } h.classList.add('off'); setTimeout(()=>{ if(!Tuto.actif){ h.hidden=true; h.innerHTML=''; } },360); },
+  E.tP.onclick=()=>{ FX.son('retire',.8); finit(); }; const de=o.de?Math.min(o.de(),FIN[n]-.5):0; t0=performance.now()-de*1000; sfx=FILMS[n].sons; joues=0; while(joues<sfx.length&&sfx[joues][0]<de)joues++; if(o.voix){ FX.audio(); FX.parle(n,()=>(performance.now()-t0)/1000); } addEventListener('resize',mesure); dessine(de); boucle(); },
+ arrete(vite){ if(!this.actif)return; this.actif=null; this.salle=false; cancelAnimationFrame(raf); removeEventListener('resize',mesure); FX.tais(); const h=H; if(vite){ h.hidden=true; return; } h.classList.add('off'); setTimeout(()=>{ if(!Tuto.actif){ h.hidden=true; h.innerHTML=''; } },360); },
  image(n,t){ if(this.actif!==n)this.joue(n,{}); cancelAnimationFrame(raf); dern=-1; dessine(t); }}; // image : une vue fixe, pour les contrôles
 })();

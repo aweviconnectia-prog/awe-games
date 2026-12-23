@@ -18,9 +18,13 @@ function musique(n){ if(piste===n)return; piste=n; if(!c)return; const a=mus; if
 /* la nappe : pleine au salon, étouffée dans le noir, très basse sous la voix */
 function nappe(){ if(!c)return; const t=c.currentTime; mg.gain.cancelScheduledValues(t); mg.gain.setTargetAtTime(.8*bas,t,bas<1?.12:.6); lp.frequency.setTargetAtTime(noir?260:18000,t,.25); }
 function ambiance(o){ if('noir' in o)noir=o.noir; if('bas' in o)bas=o.bas; nappe(); }
-/* voix du tuto : un seul téléphone parle */
-function parle(n,de){ tais(); if(!c)return null; const e=new Audio('audio/voix-'+n+'.mp3'); try{ c.createMediaElementSource(e).connect(vg); }catch(x){ return null; } voix=e; const go=()=>{ if(voix!==e)return; try{ e.currentTime=Math.max(0,de()); }catch(x){} e.play().catch(()=>{}); }; if(e.readyState>0)go(); else e.addEventListener('loadedmetadata',go,{once:true}); ambiance({bas:.48}); return e; }
-function tais(){ if(voix){ voix.pause(); voix=null; ambiance({bas:1}); } }
+/* voix du tuto, sur chaque téléphone. Elle passe par le son déjà débloqué du jeu : iOS refuse un lecteur <audio> lancé sans toucher.
+   L'image donne l'heure (celle de la base) ; la voix démarre au bon endroit et y revient après une coupure. */
+const voc={}; function charge(n){ if(c&&!voc[n])voc[n]=AWE.asset('audio/voix-'+n+'.mp3').then(a=>c.decodeAudioData(a)).catch(()=>{ delete voc[n]; return null; }); return voc[n]; }
+function parle(n,de){ tais(); if(!c)return; const V=voix={n,s:null}; ambiance({bas:.48});
+  const stop=()=>{ if(V.s){ V.s.onended=null; try{ V.s.stop(); }catch(e){} V.s=null; } },go=b=>{ if(voix!==V||V.s||!b||c.state!=='running')return; const d=de()+(c.outputLatency||c.baseLatency||0); if(d>=b.duration)return; const s=V.s=c.createBufferSource(); s.buffer=b; s.connect(vg); s.start(c.currentTime+Math.max(0,-d),Math.max(0,d)); V.pos=()=>d+c.currentTime-V.t; V.t=c.currentTime; };
+  V.etat=()=>{ if(c.state==='running')Promise.resolve(charge(n)).then(go); else stop(); }; V.fin=()=>{ c.removeEventListener('statechange',V.etat); stop(); delete voc[n]; }; c.addEventListener('statechange',V.etat); V.etat(); }
+function tais(){ if(voix){ const V=voix; voix=null; V.fin(); ambiance({bas:1}); } }
 /* ---------- vibrations ---------- */
 let vibOn=true; const canVib=typeof navigator.vibrate==='function'&&matchMedia('(pointer:coarse)').matches; function vib(p){ if(canVib&&vibOn)try{ navigator.vibrate(p); }catch(e){} }
 
@@ -40,5 +44,5 @@ function brule(cv,o){ const w=cv.width,h=cv.height,x=cv.getContext('2d',{willRea
 function anime(ms,f,fin){ let id=0,stop=false; const t0=performance.now(); (function pas(){ if(stop)return; const t=Math.min(1,(performance.now()-t0)/ms); f(t); if(t<1)id=requestAnimationFrame(pas); else if(fin)fin(); })(); return ()=>{ stop=true; cancelAnimationFrame(id); }; }
 /* ---------- fumée : peu de volutes, lentes ---------- */
 function fumee(cv,ms){ if(RM)return ()=>{}; const x=cv.getContext('2d'),w=cv.width,h=cv.height,P=[]; let n=0; return anime(ms,t=>{ x.clearRect(0,0,w,h); if(t<.62&&++n%4===0)P.push({x:w*(.62+Math.random()*.2),y:h*.86,r:5+Math.random()*7,a:.13,v:.7+Math.random()*.8,d:Math.random()*6}); for(const p of P){ p.y-=p.v; p.x+=Math.sin(p.y/26+p.d)*.6; p.r+=.22; p.a*=.985; const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); g.addColorStop(0,'rgba(232,214,206,'+p.a+')'); g.addColorStop(1,'rgba(232,214,206,0)'); x.fillStyle=g; x.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2); } },()=>x.clearRect(0,0,w,h)); }
-W.FX={RM,audio,volume,son,musique,ambiance,parle,tais,vib,argentique,brule,anime,fumee,bruit:N,set general(v){ gen=v*v; volume(); },set vibre(v){ vibOn=v; },get etat(){ return c?c.state:'aucun'; },get niveaux(){ return {mus:mg&&mg.gain.value,voix:vg&&vg.gain.value}; }};
+W.FX={RM,audio,volume,son,musique,ambiance,parle,tais,charge,vib,argentique,brule,anime,fumee,bruit:N,set general(v){ gen=v*v; volume(); },set vibre(v){ vibOn=v; },get etat(){ return c?c.state:'aucun'; },get niveaux(){ return {mus:mg&&mg.gain.value,voix:vg&&vg.gain.value,pos:voix&&voix.s?voix.pos():null}; }};
 })();

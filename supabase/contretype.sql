@@ -341,7 +341,8 @@ begin
   if s.phase in ('vote','duel') then v := v || jsonb_build_object('votants', (select count(*) from public.ct_votes where code = p_code and partie = s.partie and manche = s.manche and tour = t)); end if;
   if s.phase = 'messes' then v := v || jsonb_build_object('prets', (select count(*) from public.ct_messages where code = p_code and partie = s.partie and manche = s.manche)); end if;
   if s.phase in ('fuite','debat','vote','duel') and s.fuite is not null then v := v || jsonb_build_object('fuite', s.fuite); end if;
-  if s.phase in ('chance','verdict') then v := v || jsonb_build_object('choix', to_jsonb(s.choix)); end if;
+  -- les 6 photos ne partent que vers le Blanc grillé : montrées aux autres, elles révéleraient à la Copie qu'elle n'a pas la bonne
+  if s.phase in ('chance','verdict') then v := v || jsonb_build_object('choix', case when s.phase = 'chance' and s.bilan->>'grille' = p_num::text then to_jsonb(s.choix) else '[]'::jsonb end); end if;
   if s.reglages->>'mode' = 'corse' and s.phase not in ('photo','tuto') then v := v || jsonb_build_object('circule', exists (select 1 from public.ct_dossiers where code = p_code and partie = s.partie and manche = s.manche)); end if;
   if m.dedans and not f then
     me := jsonb_build_object('pret', m.pret, 'vivant', m.vivant, 'image', case m.role when 'blanc' then null when 'copie' then s.paire || case s.commune when 'a' then 'b' else 'a' end else s.paire || s.commune end);

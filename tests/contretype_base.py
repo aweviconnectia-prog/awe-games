@@ -31,7 +31,7 @@ def cles(o,p=''): # forme d'une vue, sans les valeurs
     return set()
 def secrets(T):
     """Relit la réponse réseau de chaque téléphone et la compare à la vérité de la base."""
-    T[0].voir(); code=T[0].code; s=dict(zip(('phase','paire','commune','choix','partie','manche','hote'),su('select phase,paire,commune,choix,partie,manche,hote from ct_salles where code=%s',code)[0]))
+    T[0].voir(); code=T[0].code; s=dict(zip(('phase','paire','commune','choix','partie','manche','hote','grille'),su("select phase,paire,commune,choix,partie,manche,hote,(bilan->>'grille')::int from ct_salles where code=%s",code)[0]))
     R={n:(r,m,viv) for n,r,m,viv in su('select num,role,montre,vivant from ct_joueurs where code=%s',code)}; formes={}
     for j in T:
         v=j.voir(); exige(v.get('ok'),'vue lisible',v); txt=json.dumps(v)
@@ -41,10 +41,13 @@ def secrets(T):
         if v['phase']!='tuto': exige(v['prive']['image']==juste,'chacun a sa photo',(r,v['prive']))
         for x in v['joueurs']: exige((x['role'] is None) or (R[x['n']][1] and x['role']==R[x['n']][0]),'aucun rôle avant élimination',x)
         exige('"vrai"' not in txt and 'commune' not in txt and 'resultat' not in v and '"paire"' not in txt,'rien ne dit quel dossier ou quelle photo est vrai')
-        if v['phase'] not in ('chance','verdict') :
+        lui=r=='blanc' and s['grille']==j.n; devine=lui and v['phase'] in ('chance','verdict')
+        if not(lui and v['phase']=='chance'):
+            exige(not v.get('choix'),'les 6 photos ne partent que vers le Blanc grillé',(r,v.get('choix')))
+        if not devine:
             for c in 'ab':
                 if s['paire']+c!=juste: exige(s['paire']+c not in txt,"la photo d'un autre n'arrive jamais")
-        else: exige(len(set(v['choix']))==6 and all(s['paire']+c in v['choix'] for c in 'ab') and collections.Counter(c[:-1] for c in v['choix']).most_common()[-1][1]==2,'6 vignettes, 3 paires entières',v['choix'])
+        elif v['phase']=='chance': exige(len(set(v['choix']))==6 and all(s['paire']+c in v['choix'] for c in 'ab') and collections.Counter(c[:-1] for c in v['choix']).most_common()[-1][1]==2,'6 vignettes, 3 paires entières',v['choix'])
         for d in v['prive'].get('dossiers',[]): exige(d['de'] in (j.n,v['prive']['allie']),'dossier : le mien ou celui de mon allié',d)
         if viv and v['hote']!=j.n and not v['prive'].get('dossiers') and not v['prive'].get('recus') and r!='blanc': formes[r]=cles(v)
     if len(formes)==2: exige(formes['original']==formes['copie'],'la vue de la Copie a la même forme que celle des Originaux',formes['original']^formes['copie'])
@@ -100,9 +103,9 @@ def partie(n,mode,rnd,p_absent=0.0):
         elif ph=='elimination':
             g=V['bilan']['grille']; exige(g in av and g not in viv and V['bilan']['role']==role[g],'élimination cohérente'); stats['grilles']+=1; stats['trahisons']+=len(V['bilan']['trahisons']); temps(code)
         elif ph=='chance':
-            b_=next(j for j in T if role[j.n]=='blanc'); o=next(j for j in T if j is not b_); exige(o.agit('choix',cle,image=V['choix'][0])['phase']=='chance','seul le Blanc choisit')
+            b_=next(j for j in T if role[j.n]=='blanc'); o=next(j for j in T if j is not b_); b_.voir(); exige(o.agit('choix',cle,image=b_.v['choix'][0])['phase']=='chance','seul le Blanc choisit')
             if rnd.random()<.15: temps(code)
-            else: b_.agit('choix',cle,image=rnd.choice(V['choix']))
+            else: b_.agit('choix',cle,image=rnd.choice(b_.v['choix']))
         elif ph=='verdict':
             for j in T: exige(('pioche' in j.v['prive'])==(role[j.n]=='blanc'),'le choix raté du Blanc reste chez lui'); 
             exige('pioche' not in {k for k in V},'rien dans la partie commune'); temps(code)
