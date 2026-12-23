@@ -8,6 +8,7 @@ create table if not exists public.ct_paires (           -- banque : ids seulemen
   niveau text not null check (niveau in ('facile','moyen','dur')),
   theme text not null default '', actif boolean not null default true
 );
+alter table public.ct_paires add column if not exists proches text[] not null default '{}'; -- voisines d'ambiance : supabase/contretype_proches.sql
 create table if not exists public.ct_salles (
   code text primary key check (code ~ '^[A-HJKMNP-Z2-9]{5}$'),
   hote int not null default 1,
@@ -275,7 +276,7 @@ begin
     elsif s.phase = 'elimination' then exit when not fini;
       if s.bilan->>'role' = 'blanc' then
         -- 3 paires entières : la bonne photo ne se repère pas à sa jumelle, et une Copie encore en jeu ne découvre rien
-        update public.ct_salles set pioche = null, choix = array(select z2.id || cote.l from (select id from (select s.paire id union all (select id from public.ct_paires where actif and id <> s.paire order by random() limit 2)) z) z2, unnest(array['a','b']) cote(l) order by random()) where code = p_code;
+        update public.ct_salles set pioche = null, choix = array(select z2.id || cote.l from (select id from (select s.paire id union all (select q.id from public.ct_paires q, public.ct_paires o where o.id = s.paire and q.actif and q.id <> s.paire order by q.id = any(o.proches) desc, q.theme = o.theme desc, random() limit 2)) z) z2, unnest(array['a','b']) cote(l) order by random()) where code = p_code;
         perform public.ct_phase(p_code, 'chance', public.ct_duree('chance'));
       else perform public.ct_continue(p_code); end if;
     elsif s.phase = 'chance' then exit when not fini and s.pioche is null;

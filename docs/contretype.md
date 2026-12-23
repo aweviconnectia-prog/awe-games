@@ -17,7 +17,7 @@
 
 ## Mettre en service
 1. Zone d'essai, **fait le 23/12/2026** : base installée (76 paires, pg_cron actif) et jeu en ligne sur `awe-games-essai.netlify.app/contretype/`. Refaire : `outils/essai.py`, puis envoi Netlify (voir `docs/sauvegarde-en-ligne.md`).
-2. Banque : `python3 outils/contretype_banque.py`, puis exécuter `supabase/contretype_banque.sql`.
+2. Banque : `python3 outils/contretype_banque.py`, puis exécuter `supabase/contretype_banque.sql`, puis `supabase/contretype_proches.sql` (voisines d'ambiance, à compléter à la main pour chaque nouvelle paire).
 3. Vraie appli, **publiée le 23/12/2026 (v13.0)** : base installée, catalogue, accueil, cache (sans la banque ni les musiques), sauvegarde. Affiche provisoire faite avec le décor du jeu : la refaire avec les autres affiches Higgsfield.
 
 ## Jamais testé ici

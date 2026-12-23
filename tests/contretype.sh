@@ -10,5 +10,5 @@ S="psql -h /tmp -p $AWE_PG -U postgres -qAtX -v ON_ERROR_STOP=1"
 $S -c 'create role anon; create role authenticated;'; $S -f supabase/contretype.sql; $S -f supabase/contretype.sql 2>/dev/null # relançable
 [ "$1" = jeu ] || python3 tests/contretype_base.py
 # le jeu est testé avec la vraie banque quand elle est là
-[ "$1" = base ] || [ ! -f supabase/contretype_banque.sql ] || $S -f supabase/contretype_banque.sql
+[ "$1" = base ] || [ ! -f supabase/contretype_banque.sql ] || { $S -f supabase/contretype_banque.sql; $S -f supabase/contretype_proches.sql; $S -f tests/contretype_proches.sql; }
 [ "$1" = base ] || [ ! -f tests/contretype_jeu.py ] || python3 tests/contretype_jeu.py
