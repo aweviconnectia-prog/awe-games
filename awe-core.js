@@ -40,7 +40,8 @@ var G={
   g2048:{genre:'Casse-tête',name:'2048',title:'2048',sub:'Volets mécaniques',short:'Fusion',c:'#E2431E',url:'2048/index.html#awe'},
   sudoku:{genre:'Casse-tête',name:'SUDOKU',title:'Sudoku',sub:'Jardin zen',short:'Jardin zen',c:'#5F7A3A',url:'sudoku/index.html#awe'},
   morpion:{genre:'Casse-tête',name:'MORPION',title:'Morpion',sub:'Croix et boutons',short:'Mercerie',c:'#E3A32B',url:'morpion/index.html#awe'},
-  motscroises:{genre:'Jeu de mots',name:'MOTS CROISÉS',title:'Mots croisés',sub:'Prochaine station',short:'Métro',c:'#123C86',url:'motscroises/index.html#awe'}};
+  motscroises:{genre:'Jeu de mots',name:'MOTS CROISÉS',title:'Mots croisés',sub:'Prochaine station',short:'Métro',c:'#123C86',url:'motscroises/index.html#awe'},
+  contretype:{genre:'Bluff · En ligne',name:'PAS NET',title:'Pas net',sub:'4 à 10 joueurs',short:'Bluff entre potes',c:'#E5322B',url:'contretype/index.html#awe'}};
 var ALL=Object.keys(G);
 
 /* ---------- lecture des sauvegardes : progression affichée, étoiles AWE, record, « parfaits » (niveaux à 3 étoiles) ---------- */
@@ -63,6 +64,7 @@ function read(){
   if((s=J('sudoku.save'))&&s.done){ var sn=sum(s.done); if(s.run)R.sudoku.prog='Grille en cours'; else if(sn>0)R.sudoku.prog=sn+(sn>1?' grilles terminées':' grille terminée'); R.sudoku.stars=sum(s.stars); R.sudoku.max=12; R.sudoku.best=sn||null; R.sudoku.perfect=(s.stars||[]).filter(function(v){ return v>=3; }).length; }
   if((s=J('morpion.save'))&&s.win){ var mw=sum(s.win); if(mw>0){ R.morpion.prog=mw+(mw>1?' matchs gagnés':' match gagné'); R.morpion.best=mw; } R.morpion.stars=s.win.reduce(function(a,v,i){ return a+steps(v,i<2?[1,5]:[1,3]); },0); R.morpion.max=6; }
   if((s=J('motscroises.save'))&&s.done){ var ma=[].concat.apply([],s.done),mn=ma.filter(Boolean).length; if(mn>0||s.run)R.motscroises.prog=mn>0?'Station '+mn+' sur 36':'Grille en cours'; R.motscroises.stars=sum(ma); R.motscroises.max=108; R.motscroises.best=mn||null; R.motscroises.perfect=ma.filter(function(v){ return v>=3; }).length; }
+  if((s=J('contretype.save'))&&s.parties>0){ R.contretype.prog=s.parties+(s.parties>1?' parties jouées':' partie jouée'); R.contretype.best=s.gagnees||null; R.contretype.stars=steps(s.gagnees|0,[1,3,6,10,15,25]); R.contretype.max=6; }
   return R;
 }
 

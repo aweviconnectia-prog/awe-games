@@ -22,11 +22,12 @@ var JEUX={
   g2048:['g2048.save'],
   sudoku:['sudoku.save'],
   morpion:['morpion.save'],
-  motscroises:['motscroises.save']};
+  motscroises:['motscroises.save'],
+  contretype:['contretype.save']};
 /* awe.profile porte l'identité du joueur (classement, groupes, retours, jetons) : ne jamais l'afficher. awe.achats va avec, sinon le Vestiaire redevient gratuit. */
 var APPLI=['awe.stats','awe.achats','~awe.profile','~awe.badges','~awe.look','~awe.outfits.v1','~awe.fav','~awe.retour.ids','~awe.retour.vu','~awe.regles.*'];
 /* Propres au téléphone, jamais envoyées (la liste sert au test qui repère une clé oubliée). */
-var LOCAL=['awe.save','awe.secours','awe.tel','awe.save.prop','awe.errs','awe.gains','awe.last','awe.sel','awe.night','awe.vol','awe.entered','awe.retour.brouillon','awe.retour.rappel','awe.retour.jeu','prisme.mute','pbac_onid','pbac_onname','pbac_onrounds'];
+var LOCAL=['awe.save','awe.secours','awe.tel','awe.save.prop','awe.errs','awe.gains','awe.last','awe.sel','awe.night','awe.vol','awe.entered','awe.retour.brouillon','awe.retour.rappel','awe.retour.jeu','prisme.mute','pbac_onid','pbac_onname','pbac_onrounds','contretype.salle'];
 var REGLES=[].concat.apply(APPLI,Object.keys(JEUX).map(function(k){ return JEUX[k]; })).map(function(r){ var doux=r[0]==='~'; if(doux)r=r.slice(1); var et=r.slice(-1)==='*'; return {k:et?r.slice(0,-1):r,et:et,doux:doux}; });
 function regle(k){ for(var i=0;i<REGLES.length;i++){ var r=REGLES[i]; if(r.et?k.indexOf(r.k)===0:k===r.k)return r; } return null; }
 

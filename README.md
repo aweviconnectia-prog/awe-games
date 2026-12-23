@@ -33,9 +33,9 @@ Jouer : https://aweviconnectia-prog.github.io/awe-games/
 - **Base** : exécuter `supabase/sauvegardes.sql` une fois AVANT de publier.
 - **Tests** : `tests/lancer.sh`. **Zone d'essai** : `outils/essai.py`.
 
-## Pas net (nom technique : contretype), en construction
+## Pas net (nom technique : contretype)
 
-- Jeu de déduction en ligne, 4 à 10 joueurs dans la même pièce. **Pas encore dans le catalogue** : page directe `contretype/`.
+- Jeu de déduction en ligne, 4 à 10 joueurs dans la même pièce. Dans le catalogue depuis la v13.0.
 - **La base distribue les rôles** (`supabase/contretype.sql`) ; chaque téléphone ne reçoit que sa vue. Tous les nombres du jeu sont dans `ct_config()`.
 - **Titre** : une seule ligne, `TITRE` dans `contretype/jeu.js`. Détails et reste à faire : `docs/contretype.md`.
 - **Tests** : `tests/contretype.sh` (base, puis navigateurs).

@@ -1,7 +1,7 @@
 /* Pas net : les écrans. Chaque écran se dessine depuis la vue envoyée par la base (reseau.js) ; aucun rôle n'est calculé ici. */
 (function(){
 'use strict';
-const VERSION='0.1';
+const VERSION='1.0';
 /* ═══ LE TITRE : écrit ici et nulle part ailleurs ═══ */
 const TITRE={net:'Pas',flou:'net',nom:'Pas net'};
 const D=document,W=window,$=i=>D.getElementById(i),A=Salle,RM=FX.RM;

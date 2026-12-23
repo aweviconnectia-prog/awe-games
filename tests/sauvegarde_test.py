@@ -53,7 +53,7 @@ PARTIE={'astromine3d-save-v1':{'v':40,'up':{'a':1},'q':12,'money':5400,'note':'�
  'karcher.save':{'m':[{'stars':3},{'stars':2}]},'prisme.save':{'best':31},'prisme.best':'31','elixir.save':{'lvl':8,'stars':LV(7),'max':8},'maquette.save':{'q':2,'best':{'1':90,'2':60}},
  'argile.save':{'order':4,'best':{'a':91}},'ricochet2.save':{'lvl':5,'stars':LV(4),'crown':{'1':True}},'lumen_settings':{'level':6,'lumens':40,'stars':LV(5)},'lumen_tipcube':True,
  'pleinciel.v1':{'best':1200,'coins':9},'helios.save':{'tables':{'helios':{'best':2500000}}},'petitbac.save':{'best':95},'pbac_record':95,'pbac_cats':['Ville'],
- 'g2048.save':{'best':9000,'top':1024},'sudoku.save':{'done':[2,1],'stars':[3,2]},'morpion.save':{'win':[6,1]},'motscroises.save':{'done':[[3,2],[1]]},
+ 'g2048.save':{'best':9000,'top':1024},'sudoku.save':{'done':[2,1],'stars':[3,2]},'morpion.save':{'win':[6,1]},'motscroises.save':{'done':[[3,2],[1]]},'contretype.save':{'parties':4,'gagnees':3},
  'awe.stats':{'g':{'lumen':{'t':4000,'n':6,'last':1766400000000}},'days':{'2026-12-20':300}},'awe.achats':['sweat-3'],'awe.look':'2','awe.outfits.v1':[1],'awe.fav':['lumen'],'awe.retour.ids':['x'],'awe.regles.lumen':'1',
  'awe.profile':{'id':'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','secret':'s'*72,'name':'Clem','avatar':3,'group':'','groups':[],'created':1}}
 AUTRES={'awe.night':'1','awe.sel':'lumen','awe.save.prop':{'n':1,'t':4e12}}
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     if not seul or 'jeux' in seul:
         print('\n— Chaque jeu : aucune clé oubliée')
         from_js=None; a=Tel(nav); a.ouvre(); J=a.js("()=>AWEC.ALL.map(k=>[k,AWEC.G[k].url])"); reg=a.js("()=>Object.keys(AWESave.JEUX)")
-        t('les 15 jeux sont dans la liste',sorted(k for k,_ in J)==sorted(reg),set(k for k,_ in J)^set(reg))
+        t('les 16 jeux sont dans la liste',sorted(k for k,_ in J)==sorted(reg),set(k for k,_ in J)^set(reg))
         for k,u in J:
             b=Tel(nav); b.ouvre(300); b.p.goto(URL+u,wait_until='load'); b.p.wait_for_timeout(2500)
             for x,y in ((195,560),(195,640),(195,700),(195,480),(120,400),(270,420)): b.p.mouse.click(x,y); b.p.wait_for_timeout(350)

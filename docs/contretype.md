@@ -18,7 +18,7 @@
 ## Mettre en service
 1. Zone d'essai, **fait le 23/12/2026** : base installée (76 paires, pg_cron actif) et jeu en ligne sur `awe-games-essai.netlify.app/contretype/`. Refaire : `outils/essai.py`, puis envoi Netlify (voir `docs/sauvegarde-en-ligne.md`).
 2. Banque : `python3 outils/contretype_banque.py`, puis exécuter `supabase/contretype_banque.sql`.
-3. Vraie appli, après l'accord de Clément : même SQL sur la vraie base, catalogue (`awe-core.js`), accueil (`index.html`), cache (`sw.js`, sans la banque), sauvegarde (`awe-save.js` : `contretype.save` ; `contretype.salle` reste sur le téléphone), affiche.
+3. Vraie appli, **publiée le 23/12/2026 (v13.0)** : base installée, catalogue, accueil, cache (sans la banque ni les musiques), sauvegarde. Affiche provisoire faite avec le décor du jeu : la refaire avec les autres affiches Higgsfield.
 
 ## Jamais testé ici
 - Le temps réel de Supabase, avec plusieurs vrais téléphones. S’il manque, le jeu relit la base toutes les 2 secondes.
