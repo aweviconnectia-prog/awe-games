@@ -62,5 +62,11 @@ with sync_playwright() as pw:
     for nom,k in (('11-petit',dict(taille=(320,568))),('12-nuit',dict(nuit=True)),('13-paysage',dict(taille=(740,360))),('14-ordi',dict(taille=(1280,800)))):
         x=tel(**k); x.ouvre(); x.photo(nom); R=x.js("()=>['whoI','enterK','whoC'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth})"); t(nom+' : champ et boutons visibles',all(R),R)
         x.p.locator('#whoI').focus(); x.p.set_viewport_size({'width':x.p.viewport_size['width'],'height':max(200,x.p.viewport_size['height']-300)}); x.p.wait_for_timeout(500); x.photo(nom+'-clavier'); R=x.js("()=>['whoI','enterK'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})"); t(nom+' : clavier ouvert, rien de caché',all(R),R)
+    print('\n— Jeux : téléphone couché, mode test caché')
+    k=tel(entre=True); k.ouvre(); nomme(k,'Kim'); k.p.goto(URL+'2048/index.html#awe'); k.p.wait_for_timeout(1500); t('droit : pas de message',not k.p.locator('#awe-tour').count())
+    k.p.set_viewport_size({'width':844,'height':390}); k.p.wait_for_timeout(700); t('couché : « Tourne ton téléphone »',k.p.locator('#awe-tour').count()==1)
+    k.p.set_viewport_size({'width':390,'height':844}); k.p.wait_for_timeout(700); t('redressé : le jeu revient',not k.p.locator('#awe-tour').count())
+    o=open(RACINE+'/astromine/index.html',encoding='utf-8').read(); t('Astromine : mode test caché aux joueurs','id="admin" hidden' in o)
+    t('aucun appel à Google Fonts',not any('fonts.googleapis' in open(f'{RACINE}/{d}/index.html',encoding='utf-8').read() for d in ('astromine','lumen')))
     er=[y for z in T for y in z.err]; t('aucune erreur JavaScript',not er,er[:3]); nav.close()
 print(f'\n{"TOUT EST BON" if not rate else str(rate)+" ÉCHEC(S)"}'); sys.exit(bool(rate))

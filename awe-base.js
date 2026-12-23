@@ -181,13 +181,24 @@ function track(id){ if(W.__KTEST||!id)return; var s=stats(),g=s.g[id]||(s.g[id]=
   setInterval(function(){ if(D.hidden||isOpen||rulesOpen())return; if(C.playing&&!C.playing()&&!(C.isTitle&&C.isTitle()))return; pend+=5; if(pend>=15)flush(); },5000);
   D.addEventListener('visibilitychange',function(){ if(D.hidden)flush(); }); addEventListener('pagehide',flush); }
 
-function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; sound(); var s=D.createElement('style'); s.id='awe-base-css'; s.textContent=css(T); D.head.appendChild(s); build(); preload(); updateWatch(); track(c.id);
+function init(c){ C=c; T=c.panel||{}; T.rules=c.theme||{}; wait=c.idle||40; sound(); var s=D.createElement('style'); s.id='awe-base-css'; s.textContent=css(T); D.head.appendChild(s); build(); preload(); updateWatch(); track(c.id); tourne();
   try{ seen=localStorage.getItem('awe.regles.'+c.id)==='1'; }catch(e){}
   if(!W.__KTEST)setInterval(tick,1000);
   addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(rulesOpen())rulesClose(); else if(isOpen)close(); else open(); } });
   D.addEventListener('visibilitychange',function(){ if(D.hidden&&!W.__KTEST&&!isOpen&&(c.pauseWhen?c.pauseWhen():(c.playing&&c.playing())))open(); }); }
 
-W.AWE={version:7,report:report,reportClose:reportClose,dayKey:dayKey,banner:banner,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
+/* ---------- téléphone couché (v13.2) : ces jeux sont dessinés pour l'écran droit ; couchés, ils perdaient des boutons ---------- */
+var DROIT=['megajump','helios','ricochet','contretype','g2048','sudoku','morpion','motscroises','elixir'],tour=null;
+function couche(){ var o=W.screen&&screen.orientation&&screen.orientation.type; // le sens réel de l'appareil : un clavier ouvert ne doit pas compter comme un écran couché
+  return D.documentElement.clientHeight<480&&W.matchMedia('(pointer:coarse)').matches&&(o?o.indexOf('landscape')===0:Math.abs(W.orientation||0)===90); }
+function tourne(){ if(!C||DROIT.indexOf(C.id)<0)return; var c=couche(); if(!c){ if(tour){ tour.remove(); tour=null; } return; } if(tour)return;
+  if(!isOpen&&!rulesOpen()&&C.playing&&C.playing())open(); // la partie attend
+  var r=T.rules; tour=D.createElement('div'); tour.id='awe-tour'; tour.setAttribute('role','alertdialog'); tour.setAttribute('aria-label','Tourne ton téléphone');
+  tour.innerHTML='<style>#awe-tour{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;gap:26px;padding:20px;background:'+(T.loadBg||r.bg||'#151412')+';color:'+(r.fg||'#fff')+';font-size:19px;line-height:1.3;pointer-events:auto}#awe-tour i{flex:none;width:44px;height:76px;border:4px solid '+(r.ac||'currentColor')+';border-radius:11px;transform:rotate(-90deg)}#awe-tour b{display:block;font-size:24px}@media(prefers-reduced-motion:no-preference){#awe-tour i{animation:aweT 2.2s cubic-bezier(.5,0,.2,1) infinite}}@keyframes aweT{0%,25%{transform:rotate(-90deg)}65%,100%{transform:none}}</style><i></i><div><b>Tourne ton téléphone</b>'+C.title+' se joue à la verticale.</div>';
+  D.body.appendChild(tour); }
+W.addEventListener('resize',tourne); W.addEventListener('orientationchange',function(){ setTimeout(tourne,250); });
+
+W.AWE={version:8,report:report,reportClose:reportClose,dayKey:dayKey,banner:banner,init:init,asset:asset,refresh:refresh,cover:cover,open:open,close:close,rules:rules,first:first,tip:tip,say:say,act:act,miss:miss,tick:tick,gain:gain,volSet:volSet,
   get vol(){ return {m:VOL.m,s:VOL.s}; }, get isOpen(){ return isOpen; }, get paused(){ return isOpen||rulesOpen()||!!rep; },
   get state(){ return {idle:idle,wait:wait,misses:misses,ti:ti,tipOn:!!toast&&!toast.classList.contains('off'),txt:toast?toast.lastChild.textContent:'',rulesOn:rulesOpen(),open:isOpen}; }};
 })();
