@@ -531,6 +531,29 @@ dialog.k::backdrop{background:var(--paper)}
 .kFigure .robotK{height:100%;position:absolute}
 .kGo{background:#151412;color:white;border:0;border-radius:50px;height:clamp(48px,7vh,66px);font:600 19px Arial;cursor:pointer;flex:none;width:100%}
 .kGo:active{scale:.98}
+/* v13.1 : pseudo obligatoire */
+#whoK{flex:none;margin-bottom:12px}#whoK[hidden],#whoC[hidden]{display:none}#goK{flex:none}
+#whoK label{display:block;margin:0 4px 9px;font:600 16px/1.3 Arial;letter-spacing:-.02em}
+#whoI{display:block;width:100%;height:58px;box-sizing:border-box;padding:0 22px;border:0;border-radius:29px;background:#fff;color:#151412;box-shadow:inset 0 0 0 1.5px #15141226;font:700 20px Arial;letter-spacing:-.02em;outline:none;-webkit-user-select:text;user-select:text;transition:box-shadow .2s}
+#whoI::placeholder{color:#15141280;font-weight:500}#whoI:focus{box-shadow:inset 0 0 0 2.5px var(--red)}
+#whoE{min-height:18px;margin:7px 6px 0;font:600 14px/18px Arial;color:var(--red)}
+#whoC{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:inherit;opacity:.72;font:500 14px Arial;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#whoC:focus-visible{outline:2px solid var(--red);outline-offset:-4px;border-radius:12px}
+.who .kTop{margin-bottom:clamp(10px,3vh,40px)}
+@media(max-height:500px) and (orientation:landscape){#whoK{margin-bottom:4px}#whoI,#enterK{height:48px}#whoE{margin-top:4px}#whoC{margin-top:0}}
+.typ .kInner{min-height:0;padding-bottom:12px}.typ .kTop,.typ #whoC,.typ h1{display:none}.typ .kFigure{margin-bottom:8px}
+.night #whoI{background:#0d1526;color:#f6f1e7;box-shadow:inset 0 0 0 1.5px #c7daff40}.night #whoI::placeholder{color:#bcc6d9b0}.night #whoI:focus{box-shadow:inset 0 0 0 2.5px var(--red)}
+/* v13.1 : tirer pour actualiser */
+#vRank{position:relative;translate:0 var(--py,0px)}#vRank.ptrE{transition:translate .42s cubic-bezier(.2,.9,.3,1)}
+#ptr{position:absolute;left:50%;top:-54px;width:42px;height:42px;margin-left:-21px;opacity:calc(var(--pp,0)*1.4);scale:calc(.6 + var(--pp,0)*.4);pointer-events:none}
+#ptr svg{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;fill:none;stroke-width:3.5;stroke-linecap:round}
+#ptr .r{stroke:var(--track,var(--line))}#ptr .a{stroke:var(--ink);stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--pp,0)*100)}
+#ptr i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ff9a80,#e8391f 45%,#b3220e)}
+.ptrG #ptr .a{stroke-dashoffset:72;transform-origin:50% 50%;animation:ptrT .8s linear infinite}.ptrG #ptr i{animation:ptrB .8s ease-in-out infinite}
+@keyframes ptrT{to{transform:rotate(360deg)}}@keyframes ptrB{50%{scale:.72}}
+#rkAt{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin-top:8px;font-size:13px;color:var(--sub)}
+#rkRe{min-height:44px;padding:0 10px;border:0;background:none;color:var(--ink);font:600 13px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}#rkRe:disabled{opacity:.45}#rkRe:focus-visible{outline:2px solid var(--red);border-radius:10px}
+@media(prefers-reduced-motion:reduce){#vRank.ptrE{transition:none}.ptrG #ptr .a,.ptrG #ptr i{animation-duration:2.4s}}
 #closeK{border:1px solid #0002;background:#fff7;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer;color:#111}
 #looksK{display:flex;gap:8px;padding:8px;background:#fff7;box-shadow:inset 0 0 0 1px #fff;border-radius:23px;margin-bottom:12px}
 #looksK button{flex:1;border:1px solid transparent;border-radius:16px;background:none;color:#141310;font:500 13px Arial;padding:8px 0;cursor:pointer}
@@ -820,9 +843,10 @@ html{background:#f6f3ed}html.night{background:#101828}
 <button id="miniK" aria-label="Ouvrir le vestiaire"><canvas class="robotK" width="525" height="700"></canvas></button>
 <dialog class="k" id="helloK" aria-label="Bienvenue dans AWE.GAMES"><div class="kInner">
 <div class="kTop"><span class="brandK">AWE.GAMES<i>.</i></span><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button></div>
-<h1>Bienvenue dans<strong>AWE.GAMES</strong></h1>
+<h1><span id="helloS">Bienvenue dans</span><strong id="helloT">AWE.GAMES</strong></h1>
 <div class="kFigure"><canvas class="robotK" width="525" height="700" aria-label="AWE te salue"></canvas></div>
-<button class="kGo" id="enterK">Entrer　↗</button></div></dialog>
+<div id="whoK" hidden><label for="whoI" id="whoL">Choisis ton pseudo pour jouer</label><input id="whoI" maxlength="18" autocomplete="nickname" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Ton pseudo" aria-describedby="whoE"><p id="whoE" role="alert"></p></div>
+<div id="goK"><button class="kGo" id="enterK">Entrer　↗</button><button type="button" id="whoC" hidden>J'ai déjà une partie sur un autre téléphone</button></div></div></dialog>
 <dialog class="k" id="shopK" aria-label="Vestiaire"><div class="kInner">
 <div class="kTop"><span class="brandK">AWE.GAMES<i>.</i></span><button id="closeK" aria-label="Fermer">×</button></div>
 <div class="row25"><h2>Vestiaire</h2><span id="jet25" role="img"></span><button id="undo25" type="button">Annuler ↶</button></div><div id="slots25" role="group" aria-label="Mes tenues"></div><div class="kFigure"><canvas id="tryK" class="robotK" width="525" height="700"></canvas></div>
@@ -840,6 +864,7 @@ html{background:#f6f3ed}html.night{background:#101828}
 
   <!-- ===== CLASSEMENT ===== -->
   <main class="view" id="vRank">
+    <div id="ptr" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="r" cx="24" cy="24" r="19"/><circle class="a" cx="24" cy="24" r="19" pathLength="100"/></svg><i></i></div>
     <div class="ptitle"><b>Classement</b><span>Entre potes, jeu par jeu</span></div>
     <div class="card" id="rkIntro">
       <div class="big"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div><div id="rkPod" aria-hidden="true"><div class="p2"><canvas class="robotK" width="525" height="700" data-rank="2"></canvas><span>2</span></div><div class="p1"><canvas class="robotK" width="525" height="700" data-rank="1"></canvas><span>1</span></div><div class="p3"><canvas class="robotK" width="525" height="700" data-rank="3"></canvas><span>3</span></div></div>
@@ -854,9 +879,9 @@ html{background:#f6f3ed}html.night{background:#101828}
     </div>
     <div id="rkHelp">
       <ol class="card" id="rkHow">
-        <li><i>1</i><div>Choisis ton pseudo<small>Dans l'onglet Profil</small></div></li>
-        <li><i>2</i><div>Crée un groupe ou entre un code<small>Jusqu'à 5 groupes, avec les mêmes étoiles</small></div></li>
-        <li><i>3</i><div>Joue et gagne des étoiles AWE<small>Le classement se met à jour tout seul</small></div></li>
+        <li><i>1</i><div>Crée un groupe ou entre un code<small>Jusqu'à 5 groupes, avec les mêmes étoiles</small></div></li>
+        <li><i>2</i><div>Invite tes potes<small>Un lien suffit, ils arrivent dans ton groupe</small></div></li>
+        <li><i>3</i><div>Joue et gagne des étoiles AWE<small>Tire le classement vers le bas pour l'actualiser</small></div></li>
       </ol>
     </div>
     <div class="card" id="rkName" hidden>
@@ -879,6 +904,7 @@ html{background:#f6f3ed}html.night{background:#101828}
       <div class="err" id="rkGE" role="alert"></div>
       <div id="rkTabs" role="toolbar" aria-label="Classement par jeu"></div>
       <div id="rkList" aria-live="polite"></div>
+      <div id="rkAt"><span id="rkAtT" role="status"></span><button type="button" id="rkRe">Actualiser</button></div>
     </div>
   </main>
 
@@ -923,7 +949,7 @@ html{background:#f6f3ed}html.night{background:#101828}
 
     <div class="h2">Apparence</div><button type="button" class="modeK" aria-label="Nuit paisible" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="moonK"><path d="M20.7 14.2A9.1 9.1 0 019.8 3.3a9.1 9.1 0 1010.9 10.9Z"/><path d="M17 3v5M14.5 5.5h5M21 10v1"/></g><g class="sunK"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>Nuit paisible</span></button>
     <div class="card rowb" id="pInst" role="button" hidden>Installer sur ce téléphone <small>›</small></div>
-    <footer id="ver">AWE.GAMES · v13.0</footer>
+    <footer id="ver">AWE.GAMES · v13.1</footer>
   </main>
 </div></div>
 
@@ -958,9 +984,9 @@ html{background:#f6f3ed}html.night{background:#101828}
   <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12.4 2c1 3.6-.8 5.7-2.4 7.5C8.6 11.1 7 13 7 15.6a5 5 0 0 0 10 0c0-2.4-1-4.3-2.3-5.9.1 1.7-.5 2.9-1.7 3.5.5-3.7-.2-7.6-.6-11.2z"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3a1 1 0 0 1 1 1v1.5A4.5 4.5 0 0 1 16.8 12 5 5 0 0 1 13 15v3h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-3a5 5 0 0 1-3.8-3A4.5 4.5 0 0 1 3 7.5V6a1 1 0 0 1 1-1h3zm10 4v3a2.5 2.5 0 0 0 2-2.5V7zM5 7v.5A2.5 2.5 0 0 0 7 10V7z"/></symbol>
 </svg>
-<script src="awe-core.js?v=11.3"></script>
+<script src="awe-core.js?v=13.1"></script>
 <script src="awe-retours.js?v=11.5"></script>
-<script src="awe-save.js?v=12.0"></script>
+<script src="awe-save.js?v=13.1"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1208,20 +1234,20 @@ function renderProfil(){ X=C.snapshot(); P=X.profile; const L=X.level,S=X.streak
   [...$('games').children].forEach(e=>e.onclick=()=>go(e.dataset.k,e)); }
 $('pAva').onclick=()=>{ const o=$('avs').classList.toggle('on'); $('pAva').setAttribute('aria-expanded',o); };
 $('avs').onclick=e=>{ const b=e.target.closest('button'); if(!b)return; P.avatar=+b.dataset.i; C.saveProfile(P); renderProfil(); head(); $('avs').classList.add('on'); sync(); };
-$('pName').addEventListener('input',()=>{ P.name=$('pName').value.replace(/\s+/g,' ').trimStart().slice(0,18); C.saveProfile(P); });
-$('pName').addEventListener('change',()=>{ P.name=P.name.trim(); $('pName').value=P.name; C.saveProfile(P); sync(); });
+const cleanName=v=>v.replace(/\s+/g,' ').trim().slice(0,18);
+$('pName').addEventListener('input',()=>{ const n=cleanName($('pName').value); if(n){ P.name=n; C.saveProfile(P); } }); // vidé : l'ancien pseudo reste
+$('pName').addEventListener('change',()=>{ $('pName').value=P.name; sync(); });
 $('pName').addEventListener('keydown',e=>{ if(e.key==='Enter')$('pName').blur(); });
 
 /* ---------- CLASSEMENT ---------- */
 let rkGame='total', rkTok=0; const RKC={}, GMAX=5;
-/* mes groupes : copie locale (P.groups) rafraîchie depuis la base ; P.group = celui qui est affiché */
-if(!Array.isArray(P.groups))P.groups=[];
-if(P.group&&!P.groups.some(g=>g.c===P.group))P.groups.push({c:P.group,n:''});
+/* mes groupes : copie locale (P.groups, garantie par awe-core.js) rafraîchie depuis la base ; P.group = celui qui est affiché */
 const gOf=c=>P.groups.find(g=>g.c===c), gName=c=>{ const g=gOf(c); return g&&g.n?g.n:'Groupe '+c; };
 function addGroup(c,name){ if(!gOf(c)){ if(P.groups.length>=GMAX)return 'Tu as déjà '+GMAX+' groupes. Quittes-en un pour en ajouter un autre.'; P.groups.push({c:c,n:name||''}); if(name)P.pend={c:c,n:name}; } P.group=c; C.saveProfile(P); return ''; }
 function sync(){ if(!C.cloud.on()||!P.group||!P.name) return Promise.resolve(false); return C.cloud.push(C.snapshot()).catch(()=>false); }
 /* envoie le score, puis récupère la vraie liste des groupes */
-function syncGroups(){ return sync().then(ok=>{ if(!ok)return; const p=P.pend; return (p?C.cloud.rename(p.c,p.n).then(()=>{ delete P.pend; },()=>{}):Promise.resolve()).then(()=>C.cloud.mine()).then(L=>{ if(!Array.isArray(L)||!L.length)return; P.groups=L; if(!gOf(P.group))P.group=L[0].c; C.saveProfile(P); }); }); }
+let sgN=0;
+function syncGroups(){ const n=++sgN; return sync().then(ok=>{ if(!ok)return false; const p=P.pend; return (p?C.cloud.rename(p.c,p.n).then(()=>{ delete P.pend; },()=>{}):Promise.resolve()).then(()=>C.cloud.mine()).then(L=>{ if(n!==sgN||!Array.isArray(L)||!L.length)return true; /* réponse dépassée : ne pas effacer un groupe ajouté entre-temps */ P.groups=L; if(!gOf(P.group))P.group=L[0].c; C.saveProfile(P); return true; }); }); }
 function renderGs(){ $('rkGs').innerHTML=P.groups.map(g=>'<button type="button" data-c="'+esc(g.c)+'" aria-pressed="'+(g.c===P.group)+'">'+esc(gName(g.c))+'</button>').join('')+(P.groups.length<GMAX?'<button type="button" class="plus" aria-expanded="'+!$('rkAdd').hidden+'" aria-controls="rkAdd">+ Groupe</button>':'');
   [...$('rkGs').children].forEach(b=>b.onclick=()=>{ tick8(); if(b.dataset.c){ $('rkAdd').hidden=true; if(P.group===b.dataset.c){ renderGs(); return; } P.group=b.dataset.c; C.saveProfile(P); renderRank(); } else { $('rkAdd').hidden=!$('rkAdd').hidden; $('rkAddE').textContent=''; renderGs(); } });
   const on=$('rkGs').querySelector('[aria-pressed=true]'); if(on){ const w=$('rkGs'); w.scrollLeft=Math.max(0,on.offsetLeft-w.offsetLeft-40); }
@@ -1232,19 +1258,21 @@ function drawBoard(rows){ const val=r=>rkGame==='total'?r.stars:((r.per_game||{}
   $('rkList').innerHTML=rows.map((r,i)=>'<div class="card rk g'+(i+1)+(r.player_id===P.id?' me':'')+'"><div class="p">'+(i+1)+'</div>'+C.avatarSVG(r.avatar,40)+'<div class="m"><b>'+esc(r.name)+(r.player_id===P.id?' (toi)':'')+'</b><span>Niv. '+(+r.level||1)+(r.streak?' · série '+(+r.streak)+' j':'')+'</span></div><div class="v"><svg class="ic st" viewBox="0 0 24 24"><use href="#i-star"/></svg>'+(+val(r)||0)+'</div></div>').join(''); }
 function renderRank(){ const on=C.cloud.on(); $('rkErr').textContent=''; $('rkGE').textContent='';
   $('rkName').hidden=true;
-  if(!on){ $('rkIntro').classList.add('pod'); $('rkIntro').hidden=false; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return; }
+  if(!on){ $('rkIntro').classList.add('pod'); $('rkIntro').hidden=false; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkH').textContent='Bientôt en ligne'; $('rkP').textContent='Le classement entre potes arrive : crée un groupe, partage son code, et comparez vos étoiles AWE jeu par jeu.'; $('rkActions').hidden=true; return Promise.resolve(false); }
   $('rkActions').hidden=false; $('rkIntro').classList.add('pod');
-  if(!P.group){ $('rkIntro').hidden=false; $('rkHelp').hidden=false; $('rkBoard').hidden=true; return; }
-  if(!P.name||!P.name.trim()){ $('rkIntro').hidden=true; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkName').hidden=false; $('rkNameH').textContent='Rejoindre le groupe '+P.group; return; }
+  if(!P.group){ $('rkIntro').hidden=false; $('rkHelp').hidden=false; $('rkBoard').hidden=true; return Promise.resolve(false); }
+  if(!named()){ $('rkIntro').hidden=true; $('rkHelp').hidden=true; $('rkBoard').hidden=true; $('rkName').hidden=false; $('rkNameH').textContent='Choisis ton pseudo'; return Promise.resolve(false); }
   $('rkIntro').hidden=true; $('rkHelp').hidden=true; $('rkBoard').hidden=false; renderGs();
   $('rkTabs').innerHTML=[['total','Total']].concat(ALL.map(k=>[k,G[k].title])).map(t=>'<button type="button" data-g="'+t[0]+'" aria-pressed="'+(t[0]===rkGame)+'">'+esc(t[1])+'</button>').join('');
   [...$('rkTabs').children].forEach(b=>b.onclick=()=>{ rkGame=b.dataset.g; [...$('rkTabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b)); if(RKC[P.group])drawBoard(RKC[P.group]); });
   if(RKC[P.group])drawBoard(RKC[P.group]); else $('rkList').innerHTML='<div class="empty">Chargement…</div>';
-  const tok=++rkTok; let c;
-  syncGroups().then(()=>{ if(tok!==rkTok)return; c=P.group; renderGs(); return C.cloud.board(c); }).then(rows=>{ if(tok!==rkTok||!rows)return; RKC[c]=rows; drawBoard(rows); })
-   .catch(()=>{ if(tok===rkTok&&!RKC[P.group])$('rkList').innerHTML='<div class="empty">Classement injoignable. Vérifie ta connexion.</div>'; }); }
+  const tok=++rkTok; let c,sent=true;
+  return syncGroups().then(ok=>{ sent=ok; if(tok!==rkTok)return; c=P.group; renderGs(); return C.cloud.board(c); }).then(rows=>{ if(tok!==rkTok||!rows)return; RKC[c]=rows; drawBoard(rows); rkAt(); if(!sent)$('rkGE').textContent='Ton score n\'est pas encore arrivé. Tire vers le bas pour réessayer.'; return sent; })
+   .catch(()=>{ if(tok!==rkTok)return; if(RKC[P.group])$('rkGE').textContent='Pas de connexion. Le classement affiché est le dernier reçu.'; else $('rkList').innerHTML='<div class="empty">Classement injoignable. Vérifie ta connexion, puis tire vers le bas.</div>'; return false; }); }
+function rkAt(){ $('rkAtT').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
 /* rejoindre avec un code, depuis l'accueil du classement ou « + Groupe » */
 function joinCode(inp,btn,err){ const c=inp.value.trim(); err.textContent=''; if(c.length!==5){ err.textContent='Le code fait 5 caractères.'; return; }
+  if(!needName(()=>joinCode(inp,btn,err)))return;
   if(gOf(c)){ inp.value=''; $('rkAdd').hidden=true; P.group=c; C.saveProfile(P); renderRank(); return; }
   btn.disabled=true; C.cloud.exists(c).then(ok=>{ btn.disabled=false; if(!ok){ err.textContent='Aucun groupe avec ce code.'; return; } const m=addGroup(c); if(m){ err.textContent=m; return; } inp.value=''; $('rkAdd').hidden=true; renderRank(); })
    .catch(()=>{ btn.disabled=false; err.textContent='Pas de connexion, réessaie.'; }); }
@@ -1258,9 +1286,9 @@ $('rkRen').onclick=()=>{ const i=$('rkGName'); i.focus(); i.select(); };
 $('rkGName').addEventListener('focus',e=>{ e.target.dataset.c=P.group; });
 $('rkGName').addEventListener('blur',e=>{ const c=e.target.dataset.c, g=gOf(c), n=e.target.value.replace(/\s+/g,' ').trim().slice(0,24); if(!g)return; if(!n||n===gName(c)){ e.target.value=gName(P.group); return; }
   const old=g.n; g.n=n; C.saveProfile(P); renderGs(); C.cloud.rename(c,n).catch(()=>{ const x=gOf(c); if(x)x.n=old; C.saveProfile(P); renderGs(); $('rkGE').textContent='Nom non enregistré, vérifie ta connexion.'; }); });
-function setName(){ const n=$('rkNameI').value.replace(/\s+/g,' ').trim().slice(0,18); if(!n){ $('rkNameErr').textContent='Écris un pseudo.'; return; } P.name=n; C.saveProfile(P); $('rkNameErr').textContent=''; head(); renderRank(); }
+function setName(){ const n=cleanName($('rkNameI').value); if(!n){ $('rkNameErr').textContent='Écris un pseudo.'; return; } P.name=n; C.saveProfile(P); $('rkNameErr').textContent=''; head(); renderRank(); }
 $('rkNameOk').onclick=setName; $('rkNameI').addEventListener('keydown',e=>{ if(e.key==='Enter')setName(); });
-$('rkCreate').onclick=()=>{ addGroup(C.cloud.newCode()); renderRank(); };
+$('rkCreate').onclick=function create(){ if(!needName(create))return; addGroup(C.cloud.newCode()); renderRank(); };
 $('rkJoinB').onclick=()=>{ $('join').classList.add('on'); $('rkJoinB').hidden=true; $('rkCode').focus(); };
 upper($('rkCode'));
 $('rkCode').addEventListener('keydown',e=>{ if(e.key==='Enter')$('rkJoin').click(); });
@@ -1272,15 +1300,38 @@ $('rkLeave').onclick=()=>{ const c=P.group; if(!confirm('Quitter « '+gName(c)+'
   C.cloud.leave(c).then(()=>{ $('rkLeave').disabled=false; delete RKC[c]; P.groups=P.groups.filter(g=>g.c!==c); if(P.pend&&P.pend.c===c)delete P.pend; P.group=P.groups.length?P.groups[0].c:''; C.saveProfile(P); $('rkAdd').hidden=true; renderRank(); },
    ()=>{ $('rkLeave').disabled=false; $('rkGE').textContent='Pas de connexion, tu es toujours dans le groupe.'; }); };
 
+/* ---------- tirer vers le bas pour actualiser (v13.1) ---------- */
+(()=>{ const sc=$('sc'),v=$('vRank'),ptr=$('ptr'),SEUIL=72,TENU=64; let d=null,busy=false;
+  const put=y=>{ v.style.setProperty('--py',y+'px'); ptr.style.setProperty('--pp',Math.min(1,y/SEUIL)); };
+  const back=()=>{ v.classList.add('ptrE'); put(0); v.classList.remove('ptrG'); };
+  const pret=()=>v.classList.contains('on')&&!$('rkBoard').hidden;
+  function run(tenu){ if(busy)return; busy=true; $('rkRe').disabled=true; v.classList.add('ptrE','ptrG'); if(tenu)put(TENU);
+    Promise.all([renderRank(),new Promise(r=>setTimeout(r,650))]).catch(()=>{}).then(()=>{ busy=false; $('rkRe').disabled=false; back(); }); }
+  sc.addEventListener('touchstart',e=>{ d=!busy&&pret()&&e.touches.length===1&&sc.scrollTop<=0&&e.target!==document.activeElement?{x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,p:0}:null; },{passive:true});
+  sc.addEventListener('touchmove',e=>{ if(!d)return; const t=e.touches[0],dx=t.clientX-d.x,dy=t.clientY-d.y;
+    if(!d.on){ if(!dx&&!dy)return; if(dy<=0||Math.abs(dx)>dy||sc.scrollTop>0||e.touches.length>1){ d=null; return; } d.on=true; v.classList.remove('ptrE'); }
+    if(e.cancelable)e.preventDefault(); const p=Math.max(0,130*(1-Math.exp(-dy/170))); // résistance : plus on tire, moins ça suit
+    if(p>=SEUIL&&d.p<SEUIL)tick8(); d.p=p; put(p); },{passive:false});
+  const fin=annule=>{ if(!d)return; const k=d; d=null; if(!k.on)return; if(!annule&&k.p>=SEUIL)run(true); else back(); };
+  sc.addEventListener('touchend',()=>fin(false)); sc.addEventListener('touchcancel',()=>fin(true));
+  $('rkRe').onclick=()=>{ tick8(); run(true); };
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!busy&&!d&&pret()&&document.activeElement!==$('rkGName'))renderRank(); }); // retour dans l'appli : classement frais
+})();
+
 /* ---------- succès débloqués ---------- */
 function toast(list){ if(!list.length)return; const b=X.badges.find(x=>x.id===list[0]); if(!b)return;
   const t=$('toast'); t.querySelector('.ico').innerHTML=ic(b.ico); t.querySelector('b').textContent=b.name; t.querySelector('em').textContent=list.length>1?'et '+(list.length-1)+' autre'+(list.length>2?'s':'')+' · voir mon profil':b.d;
   setTimeout(()=>t.classList.add('on'),700); setTimeout(()=>t.classList.remove('on'),4200); t.onclick=()=>{ t.classList.remove('on'); show('vProfil'); }; }
 toast(X.fresh); if(X.fresh.length) X.markSeen();
 
+/* ---------- pseudo obligatoire (v13.1) : sans lui, ni jeu, ni groupe, ni classement ---------- */
+const named=()=>!!(P.name&&P.name.trim());
+let whoThen=null;
+function needName(then){ if(named())return true; whoThen=then||null; window.openHelloK(); return false; }
+
 /* ---------- lancement d'un jeu : l'affiche grandit jusqu'à occuper tout l'écran ---------- */
 let going=false;
-function go(k,el){ if(going||!G[k])return; going=true; try{ localStorage.setItem('awe.last',k); sessionStorage.setItem('awe','1'); sessionStorage.setItem('awe.back',k); }catch(e){}
+function go(k,el){ if(going||!G[k])return; if(!needName(()=>go(k,el)))return; going=true; try{ localStorage.setItem('awe.last',k); sessionStorage.setItem('awe','1'); sessionStorage.setItem('awe.back',k); }catch(e){}
   const from=(el&&el.getBoundingClientRect)?el.getBoundingClientRect():{left:innerWidth*.2,top:innerHeight*.2,width:innerWidth*.6,height:innerHeight*.5};
   const z=document.createElement('div'); z.id='zoom'; z.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px;border-radius:26px';
   z.innerHTML='<img alt="" src="'+poster(k)+'">'; document.body.appendChild(z); document.body.classList.add('launching');
@@ -1323,7 +1374,7 @@ if(inv&&/^[A-Z0-9]{5}$/.test(inv)&&C.cloud.on()){
   const m=addGroup(inv); // v10.2 : l'invitation s'ajoute aux groupes déjà là
   if(m)setTimeout(()=>{ $('rkGE').textContent=m; },0);
   try{ sessionStorage.setItem('awe.tab','vRank'); }catch(e){}
-}
+} else inv=null;
 /* onglet gardé au retour d'un jeu */
 let tab=null; try{ tab=sessionStorage.getItem('awe.tab'); }catch(e){} show(tab&&$(tab)&&tab!=='vJeux'?tab:'vHome',true);
 { let k=null; try{ k=sessionStorage.getItem('awe.back'); sessionStorage.removeItem('awe.back'); }catch(e){} if(k&&document.body.classList.contains('home'))unzoom(k); }
@@ -1666,8 +1717,34 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
   }
   shop.close();feelK('heart',1250)
  };
- $('replayK').onclick=()=>hello.showModal();
+ /* pseudo obligatoire : le même écran d'accueil, avec un champ tant que le joueur n'a pas de nom */
+ const who=$('whoI'),vv=window.visualViewport;
+ function openHello(){
+   const sans=!named(); let vu=false;try{vu=!!localStorage.getItem('awe.entered')}catch{}
+   $('whoK').hidden=$('whoC').hidden=!sans; if(!C.cloud.on())$('whoC').hidden=true;
+   hello.classList.toggle('who',sans); $('whoE').textContent='';
+   $('helloS').textContent=sans&&inv?'Tes potes t\'attendent sur':sans&&vu?'Il te manque un nom sur':'Bienvenue dans';
+   $('whoL').textContent=sans&&inv?'Choisis ton pseudo pour rejoindre le groupe':'Choisis ton pseudo pour jouer';
+   if(sans&&!who.value){ // déjà donné dans un jeu en ligne : on le propose
+     let n='';try{n=JSON.parse(localStorage.getItem('pbac_onname')||'""')||(JSON.parse(localStorage.getItem('contretype.save')||'{}')||{}).nom||''}catch{} who.value=cleanName(String(n)) }
+   if(!hello.open)hello.showModal(); if(sans&&document.activeElement===who)who.blur(); }
+ window.openHelloK=openHello;
+ hello.addEventListener('cancel',e=>{if(!named())e.preventDefault()});
+ /* clavier ouvert : l'écran se cale sur la partie visible, champ et bouton restent sous les yeux */
+ const cale=()=>{ const on=hello.open&&document.activeElement===who; hello.classList.toggle('typ',on); hello.style.height=on&&vv?vv.height+'px':''; hello.style.top=on&&vv?vv.offsetTop+'px':''; if(on)hello.scrollTop=hello.scrollHeight };
+ who.addEventListener('focus',cale);who.addEventListener('blur',()=>setTimeout(cale,120));if(vv){vv.addEventListener('resize',cale);vv.addEventListener('scroll',cale)}
+ who.addEventListener('input',()=>{$('whoE').textContent=''});
+ who.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('enterK').click()}});
+ $('whoC').onclick=()=>window.AWESave.entre();
+ $('replayK').onclick=openHello;
  $('enterK').onclick=()=>{
+   if(!named()){
+     const n=cleanName(who.value);
+     if(!n){ $('whoE').textContent='Écris ton pseudo pour continuer.'; if(!REDUCE)who.animate([{translate:'0'},{translate:'-7px'},{translate:'6px'},{translate:'-3px'},{translate:'0'}],{duration:320}); who.focus(); return }
+     P.name=n;C.saveProfile(P);who.blur();head();sync();
+     const suite=whoThen;whoThen=null;
+     if(suite||!document.body.classList.contains('home')){ hello.close(); if(suite)suite(); else { const v=document.querySelector('.view.on'); if(v)show(v.id,true) } return }
+   }
    const r=hello.querySelector('canvas').getBoundingClientRect();hello.close();show('vHome');
    const end=buddy.getBoundingClientRect();
    if(!REDUCE&&end.width)buddy.animate([{transform:'translate('+(r.x+r.width/2-end.x-end.width/2)+'px,'+(r.y+r.height/2-end.y-end.height/2)+'px) scale('+Math.min(3,r.height/end.height)+')'},{transform:'none'}],{duration:680,easing:'cubic-bezier(.22,.85,.25,1)'});
@@ -1676,8 +1753,9 @@ document.addEventListener('awe:touch',e=>{e.detail.hit=overHeadK(e.detail.pointe
  hello.onclose=()=>{try{localStorage.setItem('awe.entered','1')}catch{}};
  if(document.body.classList.contains('home')&&!location.search.includes('group=')){
    let seen=false;try{seen=localStorage.getItem('awe.entered')}catch{}
-   if(!seen)hello.showModal()
+   if(!seen)openHello()
  }
+ if(!named()&&!hello.open)openHello();
 })();
 /* ---------- hors ligne ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){ try{

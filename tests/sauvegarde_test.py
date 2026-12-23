@@ -57,7 +57,7 @@ PARTIE={'astromine3d-save-v1':{'v':40,'up':{'a':1},'q':12,'money':5400,'note':'√
  'awe.stats':{'g':{'lumen':{'t':4000,'n':6,'last':1766400000000}},'days':{'2026-12-20':300}},'awe.achats':['sweat-3'],'awe.look':'2','awe.outfits.v1':[1],'awe.fav':['lumen'],'awe.retour.ids':['x'],'awe.regles.lumen':'1',
  'awe.profile':{'id':'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','secret':'s'*72,'name':'Clem','avatar':3,'group':'','groups':[],'created':1}}
 AUTRES={'awe.night':'1','awe.sel':'lumen','awe.save.prop':{'n':1,'t':4e12}}
-def joue(tel,lvl): tel.pose({'lumen_settings':{'level':lvl,'lumens':lvl,'stars':LV(lvl)}})
+def joue(tel,lvl): tel.pose({'lumen_settings':{'level':lvl,'lumens':lvl,'stars':LV(lvl)}}); tel.js("()=>{const p=AWEC.profile();if(!p.name){p.name='Test';AWEC.saveProfile(p)}}")  # v13.1 : le pseudo est obligatoire, un joueur qui a jou√© en a un
 
 with sync_playwright() as pw:
     nav=pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio'])

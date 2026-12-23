@@ -197,6 +197,6 @@ D.head.appendChild(st);
 D.addEventListener('visibilitychange',function(){ passe(D.hidden?'cache':'ouvre'); });
 W.addEventListener('online',function(){ passe('ouvre'); });
 W.addEventListener('pageshow',function(e){ if(e.persisted)passe('ouvre'); });
-W.AWESave={mount:function(h){ hote=h; h.onclick=clic; dessine(); },propose:propose,start:function(){ message(); setTimeout(function(){ passe('ouvre'); },900); },
+W.AWESave={mount:function(h){ hote=h; h.onclick=clic; dessine(); },entre:entre,propose:propose,start:function(){ message(); setTimeout(function(){ passe('ouvre'); },900); },
   JEUX:JEUX,LOCAL:LOCAL,connue:function(k){ return !!regle(k)||LOCAL.indexOf(k)>=0; },etat:function(){ return {S:S,etat:etat}; },passe:passe};
 })();

@@ -112,6 +112,10 @@ var AVATARS=[
 function uid(){ try{ if(crypto.randomUUID)return crypto.randomUUID(); }catch(e){} return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){ var r=Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }); }
 function profile(){ var p=J('awe.profile'); if(!p||!p.id){ p={id:uid(),name:'',avatar:Math.floor(Math.random()*AVATARS.length),group:'',created:Date.now()}; put('awe.profile',p); }
   if(!p.secret){ p.secret=uid()+uid(); put('awe.profile',p); } // clé privée du joueur : reste sur le téléphone, prouve au classement que la ligne est la sienne
+  // v13.1 : la liste des groupes existe toujours (sans elle, rejoindre ou créer un groupe plantait après un passage par le Profil)
+  if(!Array.isArray(p.groups))p.groups=[];
+  if(p.group&&!p.groups.some(function(g){ return g.c===p.group; }))p.groups.push({c:p.group,n:''});
+  p.name=String(p.name||'').trim();
   return p; }
 function saveProfile(p){ put('awe.profile',p); }
 function avatarSVG(i,size){ var a=AVATARS[((i|0)%AVATARS.length+AVATARS.length)%AVATARS.length],id='av'+i+'_'+Math.random().toString(36).slice(2,6),s=size||48,acc='';

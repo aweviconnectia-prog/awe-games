@@ -39,3 +39,10 @@ Jouer : https://aweviconnectia-prog.github.io/awe-games/
 - **La base distribue les rôles** (`supabase/contretype.sql`) ; chaque téléphone ne reçoit que sa vue. Tous les nombres du jeu sont dans `ct_config()`.
 - **Titre** : une seule ligne, `TITRE` dans `contretype/jeu.js`. Détails et reste à faire : `docs/contretype.md`.
 - **Tests** : `tests/contretype.sh` (base, puis navigateurs).
+
+## Pseudo obligatoire, groupes et actualisation (v13.1)
+
+- **Pseudo** : l'écran de bienvenue le demande tant qu'il manque. `needName(suite)` protège « Jouer », créer et rejoindre un groupe, puis reprend l'action.
+- **Bug corrigé** : sans groupe, `P.groups` disparaissait après un passage par le Profil et rejoindre plantait. `awe-core.js` garantit maintenant la liste.
+- **Classement** : tirer vers le bas, bouton « Actualiser », et mise à jour au retour dans l'appli.
+- **Tests** : `tests/classement.sh`.
