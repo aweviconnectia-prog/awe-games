@@ -16,10 +16,10 @@
 - **Textes** : tournures sans accord au masculin ou au féminin quand un prénom est cité.
 
 ## Mettre en service
-1. Zone d'essai : exécuter `supabase/contretype.sql` sur la base d'essai, puis `outils/essai.py` et mise en ligne sur awe-games-essai.
+1. Zone d'essai, **fait le 23/12/2026** : base installée (76 paires, pg_cron actif) et jeu en ligne sur `awe-games-essai.netlify.app/contretype/`. Refaire : `outils/essai.py`, puis envoi Netlify (voir `docs/sauvegarde-en-ligne.md`).
 2. Banque : `python3 outils/contretype_banque.py`, puis exécuter `supabase/contretype_banque.sql`.
 3. Vraie appli, après l'accord de Clément : même SQL sur la vraie base, catalogue (`awe-core.js`), accueil (`index.html`), cache (`sw.js`, sans la banque), sauvegarde (`awe-save.js` : `contretype.save` ; `contretype.salle` reste sur le téléphone), affiche.
 
 ## Jamais testé ici
-- Le temps réel de Supabase et `pg_cron` (indisponibles en local). Sans eux, le jeu relit la base toutes les 2 secondes et fait le ménage à chaque arrivée.
+- Le temps réel de Supabase, avec plusieurs vrais téléphones. S’il manque, le jeu relit la base toutes les 2 secondes.
 - Un vrai iPhone : appareil photo, mode silencieux, vibrations.

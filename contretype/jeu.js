@@ -50,7 +50,7 @@ setInterval(tictac,100);
 
 /* ═══════════ HORS PARTIE ═══════════ */
 const logo=()=>`<h1 class="logo" aria-label="${TITRE.nom}"><span>${TITRE.net}</span><i>${TITRE.flou}</i></h1>`;
-function accueil(){ v=null; A.en()||(avisVu=null); D.body.style.setProperty('--bas','0px'); FX.ambiance({noir:false}); FX.musique('salon');
+function accueil(){ v=null; A.en()||(avisVu=null); FX.ambiance({noir:false}); FX.musique('salon');
   ecran('accueil',{fond:'labo',calme:true,tete:'<div style="height:min(5vh,40px)"></div>'+logo()+'<p style="margin-top:12px">Une photo pour tous. Enfin, presque.</p>',corps:'<div class="fil trois" aria-hidden="true"><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 2 Q50 22 100 7"/></svg>'+['t01a','t01a','t01b'].map((x,i)=>`<div class="tir balance" style="--r:${[-2,1,3][i]}deg;animation-delay:${i*90}ms"><i class="pi"></i><div class="cad"><div class="im" style="background-image:url(${vignette(x)})"></div></div></div>`).join('')+'</div>',pied:'<div class="menu"><button class="et vif" id="aC">Créer une partie</button><button class="et" id="aR">Rejoindre</button><button class="lien" id="aT">Règles et tuto</button></div>',
    lie(){ $('aC').onclick=()=>{ touche(); portrait(''); }; $('aR').onclick=()=>{ touche(); codeEcran(); }; $('aT').onclick=()=>{ touche(); regles(); }; if(!A.dispo())dit('Le jeu en ligne est coupé dans cette version.',6000); }}); ver(true); }
 function ver(on){ let e=D.querySelector('.ver'); if(on&&!e){ e=D.createElement('div'); e.className='ver'; e.textContent='v'+VERSION; D.body.appendChild(e); } else if(!on&&e)e.remove(); }
