@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050203">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AWE Games</title>
+<link rel="preload" href="fonts/league-gothic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="fond" aria-hidden="true"><i class="f f-labo"></i><i class="f f-bac"></i><i class="f f-mur"></i><i class="f f-dossier"></i><i class="f f-table"></i></div>
+<main id="scene"></main>
+<div id="barre"><button id="bHub" class="rond" hidden aria-label="Retour à AWE Games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="temps" hidden><i></i><b></b></div><button id="bMenu" class="rond" aria-label="Menu pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></div>
+<div id="noirci" aria-hidden="true"></div>
+<div id="tuto" hidden></div>
+<div id="feuille" hidden></div>
+<div id="mot" role="status" aria-live="polite"></div>
+<script src="../awe-base.js"></script>
+<script src="reseau.js"></script>
+<script src="effets.js"></script>
+<script src="tuto.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

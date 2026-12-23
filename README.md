@@ -32,3 +32,10 @@ Jouer : https://aweviconnectia-prog.github.io/awe-games/
 - **`awe-save.js`** : code de récupération de 12 caractères, envoi, reprise, choix entre deux téléphones. **Ajouter un jeu = ajouter ses clés dans `JEUX`.**
 - **Base** : exécuter `supabase/sauvegardes.sql` une fois AVANT de publier.
 - **Tests** : `tests/lancer.sh`. **Zone d'essai** : `outils/essai.py`.
+
+## Pas net (nom technique : contretype), en construction
+
+- Jeu de déduction en ligne, 4 à 10 joueurs dans la même pièce. **Pas encore dans le catalogue** : page directe `contretype/`.
+- **La base distribue les rôles** (`supabase/contretype.sql`) ; chaque téléphone ne reçoit que sa vue. Tous les nombres du jeu sont dans `ct_config()`.
+- **Titre** : une seule ligne, `TITRE` dans `contretype/jeu.js`. Détails et reste à faire : `docs/contretype.md`.
+- **Tests** : `tests/contretype.sh` (base, puis navigateurs).

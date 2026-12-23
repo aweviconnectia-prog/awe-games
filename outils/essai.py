@@ -13,7 +13,7 @@ for f in subprocess.check_output(['git','-C',ICI,'ls-files','-co','--exclude-sta
     if f and not f.startswith(HORS): d=os.path.join(OUT,f); os.makedirs(os.path.dirname(d),exist_ok=True); shutil.copyfile(os.path.join(ICI,f),d)
 def change(f,g):
     p=os.path.join(OUT,f); s=open(p,encoding='utf-8').read(); n=g(s); assert n!=s,f'rien changé dans {f}'; open(p,'w',encoding='utf-8').write(n)
-for f in ('awe-core.js','petitbac/index.html'): change(f,lambda s:s.replace(VRAIE,URL).replace(VRAIE_CLE,KEY))
+for f in ('awe-core.js','petitbac/index.html','contretype/reseau.js'): change(f,lambda s:s.replace(VRAIE,URL).replace(VRAIE_CLE,KEY))
 change('manifest.webmanifest',lambda s:re.sub(r'"(name|short_name)": "AWE Games"',r'"\1": "AWE Essai"',s))
 change('sw.js',lambda s:s.replace("'awegames-","'awegames-essai-"))
 change('index.html',lambda s:s.replace('content="AWE Games"','content="AWE Essai"').replace('<title>AWE Games','<title>ESSAI · AWE Games').replace('AWE.GAMES · v','ESSAI · AWE.GAMES · v').replace('</body>','<div style="position:fixed;z-index:50;left:0;top:50%;translate:0 -50%;padding:9px 4px;border-radius:0 8px 8px 0;background:#ffd21f;color:#111;font:800 10px/1 Arial;letter-spacing:.12em;writing-mode:vertical-rl;pointer-events:none">ESSAI</div>\n</body>'))

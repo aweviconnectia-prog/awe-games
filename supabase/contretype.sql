@@ -115,7 +115,7 @@ begin
   select id into v_paire from public.ct_paires where actif and (v_niv = 'melange' or niveau = v_niv) and id <> all(s.jouees) order by random() limit 1;
   if v_paire is null then
     update public.ct_salles set jouees = array(select x from unnest(jouees) x where not exists (select 1 from public.ct_paires p where p.id = x and (v_niv = 'melange' or p.niveau = v_niv))) where code = p_code;
-    select id into v_paire from public.ct_paires where actif and (v_niv = 'melange' or niveau = v_niv) order by (id = s.paire), random() limit 1;
+    select id into v_paire from public.ct_paires where actif and (v_niv = 'melange' or niveau = v_niv) order by (id = s.jouees[cardinality(s.jouees)]), random() limit 1;
   end if;
   if v_paire is null then select id into v_paire from public.ct_paires where actif order by random() limit 1; end if;
   if v_paire is null then return false; end if;
