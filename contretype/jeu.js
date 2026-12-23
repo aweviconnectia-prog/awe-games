@@ -1,7 +1,7 @@
 /* Pas net : les écrans. Chaque écran se dessine depuis la vue envoyée par la base (reseau.js) ; aucun rôle n'est calculé ici. */
 (function(){
 'use strict';
-const VERSION='1.0';
+const VERSION='1.1';
 /* ═══ LE TITRE : écrit ici et nulle part ailleurs ═══ */
 const TITRE={net:'Pas',flou:'net',nom:'Pas net'};
 const D=document,W=window,$=i=>D.getElementById(i),A=Salle,RM=FX.RM;
@@ -51,8 +51,8 @@ setInterval(tictac,100);
 /* ═══════════ HORS PARTIE ═══════════ */
 const logo=()=>`<h1 class="logo" aria-label="${TITRE.nom}"><span>${TITRE.net}</span><i>${TITRE.flou}</i></h1>`;
 function accueil(){ v=null; A.en()||(avisVu=null); FX.ambiance({noir:false}); FX.musique('salon');
-  ecran('accueil',{fond:'labo',calme:true,tete:'<div style="height:min(5vh,40px)"></div>'+logo()+'<p style="margin-top:12px">Une photo pour tous. Enfin, presque.</p>',corps:'<div class="fil trois" aria-hidden="true"><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 2 Q50 22 100 7"/></svg>'+['t01a','t01a','t01b'].map((x,i)=>`<div class="tir balance" style="--r:${[-2,1,3][i]}deg;animation-delay:${i*90}ms"><i class="pi"></i><div class="cad"><div class="im" style="background-image:url(${vignette(x)})"></div></div></div>`).join('')+'</div>',pied:'<div class="menu"><button class="et vif" id="aC">Créer une partie</button><button class="et" id="aR">Rejoindre</button><button class="lien" id="aT">Règles et tuto</button></div>',
-   lie(){ $('aC').onclick=()=>{ touche(); portrait(''); }; $('aR').onclick=()=>{ touche(); codeEcran(); }; $('aT').onclick=()=>{ touche(); regles(); }; if(!A.dispo())dit('Le jeu en ligne est coupé dans cette version.',6000); }}); ver(true); }
+  ecran('accueil',{fond:'labo',calme:true,tete:'<div style="height:min(5vh,40px)"></div>'+logo()+'<p style="margin-top:12px">Une photo pour tous. Enfin, presque.</p>',corps:'<div class="fil trois" aria-hidden="true"><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 2 Q50 22 100 7"/></svg>'+['t01a','t01a','t01b'].map((x,i)=>`<div class="tir balance" style="--r:${[-2,1,3][i]}deg;animation-delay:${i*90}ms"><i class="pi"></i><div class="cad"><div class="im" style="background-image:url(${vignette(x)})"></div></div></div>`).join('')+'</div>',pied:`<div class="menu"><button class="et vif" id="aC">Créer une partie</button><button class="et" id="aR">Rejoindre</button>${sv.tutos.includes('classique')?'<button class="lien" id="aT">Règles et tuto</button>':'<button class="et pte" id="aV">Voir le tuto</button>'}</div>`,
+   lie(){ $('aC').onclick=()=>{ touche(); portrait(''); }; $('aR').onclick=()=>{ touche(); codeEcran(); }; if($('aT'))$('aT').onclick=()=>{ touche(); regles(); }; if($('aV'))$('aV').onclick=()=>{ FX.audio(); ver(false); Tuto.joue('classique',{voix:true,fin(){ if(!sv.tutos.includes('classique'))sv.tutos.push('classique'); garde(); ecranCle=''; accueil(); }}); }; if(!A.dispo())dit('Le jeu en ligne est coupé dans cette version.',6000); }}); ver(true); }
 function ver(on){ let e=D.querySelector('.ver'); if(on&&!e){ e=D.createElement('div'); e.className='ver'; e.textContent='v'+VERSION; D.body.appendChild(e); } else if(!on&&e)e.remove(); }
 function codeEcran(){ ver(false); let c=''; ecran('code',{fond:'mur',titre:'Le code',sous:'Il est affiché sur le téléphone de l’hôte.',corps:'<div class="cases"><i></i><i></i><i></i><i></i><i></i><input id="cI" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Code de la partie, 5 caractères"></div><p class="erreur" id="cE" role="alert"></p>',pied:'<button class="et" id="cO" disabled>Continuer</button><button class="lien" id="cX">Retour</button>',
    lie(){ const i=$('cI'),cases=qa('.cases i'),mo=()=>{ cases.forEach((e,k)=>{ e.textContent=c[k]||''; e.classList.toggle('plein',!!c[k]); e.classList.toggle('ici',D.activeElement===i&&k===Math.min(c.length,4)); }); $('cO').disabled=c.length<5; };
