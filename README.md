@@ -46,3 +46,9 @@ Jouer : https://aweviconnectia-prog.github.io/awe-games/
 - **Bug corrigé** : sans groupe, `P.groups` disparaissait après un passage par le Profil et rejoindre plantait. `awe-core.js` garantit maintenant la liste.
 - **Classement** : tirer vers le bas, bouton « Actualiser », et mise à jour au retour dans l'appli.
 - **Tests** : `tests/classement.sh`.
+
+## Audit du 23/12/2026 (v13.2)
+
+- **Astromine** : le mode test est caché. Pour l'ouvrir : `astromine/index.html?admin`.
+- **Téléphone couché** : `DROIT` dans `awe-base.js` liste les jeux qui demandent de redresser l'écran.
+- **Polices** d'Astromine et de Lumen servies depuis `fonts/`, plus d'appel à Google.
